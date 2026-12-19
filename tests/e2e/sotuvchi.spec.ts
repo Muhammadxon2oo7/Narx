@@ -495,7 +495,7 @@ test("boshqa market: jadvaldan do'kon qo'shiladi, tannarx ketma-ket yoziladi, ja
 test("do'kondan topilgan narx: manzili bor, bir bosishda raqobatchiga aylanadi, o'xshashi alohida turadi", async ({ page }) => {
   await enter(page, 12);
   await page.goto("/dokon/tovarlar");
-  await page.getByRole("link", { name: /^Termos/ }).first().click();
+  await page.getByRole("link", { name: /^JBL Go 4/ }).first().click();
   await page.waitForURL(/\/dokon\/\d+$/);
   const box = page.getByRole("region", { name: "Do\u02BBkonlarda shu tovar" });
   await expect(box.getByRole("link", { name: /^Asaxiy/ })).toHaveAttribute("href", "https://asaxiy.uz/product/sinov-tovar");

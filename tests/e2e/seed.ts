@@ -7,6 +7,7 @@ import { searchTitle } from "@/server/offers";
 import { seal } from "@/server/crypto";
 import { createLoginLink } from "@/server/session";
 import { keyContext, syncShop } from "@/sync/shop";
+import { importTable } from "@/sync/table";
 import type { UzumReader } from "@/uzum/client";
 
 /** Har test uchun alohida sotuvchi: testlar bir-biriga xalaqit bermaydi. */
@@ -31,14 +32,19 @@ for (let n = 1; n <= 26; n++) {
   await syncShop(db(), repo.shop(shop)!, { reader });
   links.push(createLoginLink(db(), id));
 }
-// Yig'uvchi yozib qo'ygandek: termosga bitta aynan shu va bitta o'xshash taklif.
+// Yig'uvchi yozib qo'ygandek: oxirgi ikki sotuvchining tovariga bitta aynan shu va bitta o'xshash taklif.
+const own = { title: "JBL Go 4 kolonka", variant: null, price: 590_000 };
+for (const id of [links.length - 1, links.length]) {
+  const shop = ownerRepo(db(), id).addTableShop({ marketplace: "other", name: "Ovoz", commission: 0, delivery: 0 });
+  importTable(db(), id, shop, [{ ...own, code: null, cost: 400_000, stock: 5, sold: 3, commission: null, delivery: null }]);
+}
 const market = openMarket(process.env.MARKET_DB_PATH!);
-const first = demo.products.find((p) => p.title.startsWith("Termos"))!;
-market.prepare("INSERT INTO sources (id, read_at) VALUES ('asaxiy', ?), ('olcha', ?)").run(new Date().toISOString(), new Date().toISOString());
-const wanted = Number(market.prepare("INSERT INTO wants (title, asked_at) VALUES (?, ?)").run(searchTitle(first), new Date().toISOString()).lastInsertRowid);
-for (const [source, url, price, score] of [["asaxiy", "https://asaxiy.uz/product/sinov-tovar", first.price - 4_000, 94], ["olcha", "https://olcha.uz/ru/product/view/sinov-oxshash", first.price + 9_000, 66]] as const) {
-  const offer = saveOffer(market, source, url, { title: `${first.title} sinov`, brand: null, code: null, category: null, price, old: null, inStock: true, method: "jsonld+text" }, new Date(), { tag: null, changed: null });
-  market.prepare("INSERT INTO matches (want, offer, score) VALUES (?, ?, ?)").run(wanted, offer, score);
+const at = new Date();
+market.prepare("INSERT INTO sources (id, read_at) VALUES ('asaxiy', ?), ('olcha', ?)").run(at.toISOString(), at.toISOString());
+const wanted = Number(market.prepare("INSERT INTO wants (title, asked_at) VALUES (?, ?)").run(searchTitle(own), at.toISOString()).lastInsertRowid);
+for (const [source, url, title, price] of [["asaxiy", "https://asaxiy.uz/product/sinov-tovar", "JBL Go 4 Black simsiz kolonka", 560_000], ["olcha", "https://olcha.uz/ru/product/view/sinov-oxshash", "Портативная колонка JBL Go 4 Pro", 690_000]] as const) {
+  const offer = saveOffer(market, source, url, { title, brand: null, code: null, category: null, price, old: null, inStock: true, method: "jsonld+text" }, at, { tag: null, changed: null });
+  market.prepare("INSERT INTO matches (want, offer, score) VALUES (?, ?, 90)").run(wanted, offer);
 }
 market.close();
 writeFileSync("var/e2e/links.json", JSON.stringify(links));
