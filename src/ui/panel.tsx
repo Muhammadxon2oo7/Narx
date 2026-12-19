@@ -35,8 +35,8 @@ const Left = ({ t, o }: { t: Translator; o: Overview }) => o.left30 === null && 
   <li>
     <Link className="tile" href="/dokon/tannarx" transitionTypes={["yon"]}>
       <span>{t("kpi.nocost")}</span>
-      <b>{num(o.nocost)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
-      <i className="meter" aria-hidden="true"><i style={{ width: `${(o.nocost / o.groups) * 100}%` }} /></i>
+      <b className="attention">{num(o.nocost)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
+      <i className="meter attention" aria-hidden="true"><i style={{ width: `${(o.nocost / o.groups) * 100}%` }} /></i>
       <span className="muted">{t("kpi.nocost.text")}</span>
     </Link>
   </li>

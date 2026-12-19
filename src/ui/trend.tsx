@@ -68,7 +68,7 @@ export function Trend({ days: all, marks, costs }: { days: SeriesDay[]; marks: M
           {METRICS.map((m) => <button type="button" key={m} aria-pressed={metric === m} onClick={() => setMetric(m)}>{t(`trend.${m}`)}</button>)}
         </div>
         <div className="seg mini" role="group" aria-label={t("span.label")}>
-          {SPANS.filter((n, k) => k === 0 || all.length > SPANS[k - 1]!).map((n) => <button type="button" key={n} aria-pressed={span === Math.min(n, all.length)} onClick={() => { setSpan(Math.min(n, all.length)); setPicked(null); }}>{t("span.days", { n })}</button>)}
+          {SPANS.filter((n, k) => k === 0 || all.length > SPANS[k - 1]!).map((n) => <button type="button" key={n} aria-pressed={span === Math.min(n, all.length)} onClick={() => { setSpan(Math.min(n, all.length)); setPicked(null); }}>{t("span.days", { n: Math.min(n, all.length) })}</button>)}
         </div>
       </div>
       <div className="sumup">

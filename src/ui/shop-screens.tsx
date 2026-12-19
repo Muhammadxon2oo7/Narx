@@ -23,7 +23,7 @@ export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /**
       <div className="head">
         <header className="pagehead">
           <h1>{title}</h1>
-          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note ?? (o.rivals.seen && t("home.seen", { when: momentName(t.lang, o.rivals.seen) }))}</p>
+          <p className="muted">{o.rivals.all === 0 && o.kin > 0 ? t("home.count.kin", { n: num(o.groups), r: num(o.kin) }) : t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note ?? (o.rivals.seen && t("home.seen", { when: momentName(t.lang, o.rivals.seen) }))}</p>
         </header>
         {action}
       </div>

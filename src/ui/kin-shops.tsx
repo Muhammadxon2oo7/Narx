@@ -55,7 +55,7 @@ function Goods({ list }: { list: KinGood[] }) {
   );
 }
 
-function Shops({ list }: { list: KinShop[] }) {
+export function Shops({ list }: { list: KinShop[] }) {
   const t = useT();
   const [all, setAll] = useState(false);
   const { order, pick, setOrder } = useOrder(SHOPS);

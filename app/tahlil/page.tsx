@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const VIEWS = ["raqobat", "savdo", "sinov"] as const;
 async function screen(lang: Lang, view: (typeof VIEWS)[number]) {
   const mine = await api.statsPage();
-  if (mine?.stats) return { real: true, body: <StatsScreen view={view} foes={mine.foes!} stats={mine.stats} market={mine.market} base="/dokon" /> };
+  if (mine?.stats) return { real: true, body: <StatsScreen view={view} foes={mine.foes!} kin={mine.kin} stats={mine.stats} market={mine.market} base="/dokon" /> };
   await freshDemo();
   const demo = demoShop(lang);
   return { real: false, body: <StatsScreen view={view} foes={foesOf(demo.products, demo.rivals, demo.history, demo.rivalDays, demoAt())} stats={statistics(demo, demoAt())} market={marketTypes(await currentMarket(), demo.products, lang)} base="/namuna" /> };
