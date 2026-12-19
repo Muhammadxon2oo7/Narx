@@ -22,7 +22,7 @@ export function PriceMap({ data: { floor, rivals, high, low, advice }, t }: { da
   const lane = (kind: "shops" | "attention" | "loss" | "ok", name: string, prices: number[], note: string) => (
     <li className={kind}>
       <span className="who">{kind === "shops" ? <i className="pin" aria-hidden="true" /> : <span className={`mark-of ${kind}`}><StateIcon state={kind} /></span>}{name}</span>
-      <b>{prices.map(num).join(", ")}</b>
+      <b>{prices.length > 4 ? t("map.span", { low: num(Math.min(...prices)), high: num(Math.max(...prices)) }) : prices.map(num).join(", ")}</b>
       <span className="axis" aria-hidden="true">
         {kind !== "shops" && rivals.map((p) => <i className="tick" key={p} style={{ left: at(p) }} />)}
         {prices.map((p) => <i className="pin" key={p} style={{ left: at(p) }} />)}

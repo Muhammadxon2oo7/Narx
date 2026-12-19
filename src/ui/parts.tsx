@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type { Breakdown, CostKey } from "@/core/calc";
 import { MAX_SOM } from "@/core/money";
 import type { ItemState } from "@/core/portfolio";
@@ -35,9 +35,24 @@ const digits = (s: string) => s.replace(/\D/g, "").slice(0, 9);
 /** Pul maydoni: yozilayotganda mingliklar ajratiladi, kursor joyida qoladi. */
 export function MoneyInput({ id, value, onChange, invalid, describedBy, name, onEnter }: { onEnter?: () => void; id?: string; name?: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean; describedBy?: string }) {
   const t = useT();
+  const box = useRef<HTMLInputElement>(null);
+  /** Kursorning o'ng tomonida nechta raqam qolishi kerak. */
+  const right = useRef<number | null>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  // Kursor yangi qiymat bilan bir paytda qo'yiladi. Keyingi kadrga qoldirilsa, tez yozilgan raqam eskisining oxiriga qo'shilib qoladi.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const keep = right.current;
+    right.current = null;
+    if (!el || keep === null || document.activeElement !== el) return;
+    let pos = el.value.length;
+    for (let seen = 0; pos > 0 && seen < keep; pos--) if (/\d/.test(el.value[pos - 1]!)) seen++;
+    el.setSelectionRange(pos, pos);
+  });
   return (
     <div className="money">
       <input
+        ref={box}
         id={id}
         name={name}
         className="input"
@@ -50,14 +65,10 @@ export function MoneyInput({ id, value, onChange, invalid, describedBy, name, on
         aria-describedby={describedBy}
         onChange={(e) => {
           const el = e.currentTarget;
-          const right = el.value.slice(el.selectionStart ?? 0).replace(/\D/g, "").length;
+          right.current = el.value.slice(el.selectionStart ?? 0).replace(/\D/g, "").length;
           const d = digits(el.value);
           onChange(d === "" ? null : Math.min(Number(d), MAX_SOM));
-          requestAnimationFrame(() => {
-            let pos = el.value.length;
-            for (let seen = 0; pos > 0 && seen < right; pos--) if (/\d/.test(el.value[pos - 1]!)) seen++;
-            if (document.activeElement === el) el.setSelectionRange(pos, pos);
-          });
+          redraw();
         }}
       />
       <span aria-hidden="true">{t("som", { n: "" }).trim()}</span>

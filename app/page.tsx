@@ -7,7 +7,9 @@ import { breakdown } from "@/core/calc";
 import { dayName, translator } from "@/i18n";
 import { board } from "@/server/board";
 import { resolveInputs } from "@/server/inputs";
+import { rivalLabel, sourceOf } from "@/server/rival-shop";
 import { currentLang, me } from "@/server/web";
+import { shopName } from "@/sources/registry";
 import { Places, Tiles } from "@/ui/panel";
 import { PriceMap } from "@/ui/price-map";
 
@@ -34,10 +36,10 @@ export default async function Home({ searchParams }: Props) {
   const shops = [...kettle.rivals].sort((x, y) => x.price - y.price);
   const product = shop.products.find((p) => p.id === KETTLE)!;
   const inputs = resolveInputs(product, shop.user).inputs!;
-  const prices = shops.map((r) => r.price);
+  const prices = [...new Set(shops.map((r) => r.price))];
   const view = demoPage(lang);
   const day = dayName(lang, DEMO_DAY);
-  const sources = [...Map.groupBy(shop.rivals, (r) => r.seller!)].map(([name, list]) => [name, list.length] as const).sort((x, y) => y[1] - x[1]);
+  const sources = [...Map.groupBy(shop.rivals, (r) => shopName(sourceOf(r.url)!))].map(([name, list]) => [name, list.length] as const).sort((x, y) => y[1] - x[1]);
   return (
     <div className="wrap home">
       <div className="intro">
@@ -53,7 +55,7 @@ export default async function Home({ searchParams }: Props) {
         <section className="sheet stack" aria-labelledby="misol">
           <div><h2 id="misol">{t("map.title")}</h2><p className="muted">{t("home.case", { name: kettle.title })}</p></div>
           {kettle.advice.kind === "move" && (
-            <PriceMap t={t} data={{ floor: kettle.floor!, rivals: prices, high: { price: HIGH, cheaper: prices.filter((p) => p < HIGH).length }, low: { price: LOW, loss: -breakdown(inputs, LOW).profit }, advice: kettle.advice }} />
+            <PriceMap t={t} data={{ floor: kettle.floor!, rivals: prices, high: { price: HIGH, cheaper: shops.filter((r) => r.price < HIGH).length }, low: { price: LOW, loss: -breakdown(inputs, LOW).profit }, advice: kettle.advice }} />
           )}
         </section>
       </div>
@@ -82,7 +84,7 @@ export default async function Home({ searchParams }: Props) {
             <h3>{t("home.p1")}</h3><p>{t("home.p1.text")}</p>
             <dl className="proof pairs">
               <div><dt>{kettle.title}</dt><dd /></div>
-              {shops.map((r) => <div key={r.id}><dt><a href={r.url!} rel="noreferrer nofollow">{r.seller}</a></dt><dd><b>{t.som(r.price)}</b></dd></div>)}
+              {shops.map((r) => <div key={r.id}><dt><a href={r.url!} rel="noreferrer nofollow">{rivalLabel(r)}</a></dt><dd><b>{t.som(r.price)}</b></dd></div>)}
             </dl>
           </li>
           <li>
