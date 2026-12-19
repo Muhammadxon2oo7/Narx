@@ -32,11 +32,17 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
 | Tahlil | 30 kunda qancha qoladi, pul qayerga ketadi, qaysi tovar va qaysi market keltiradi, narx o'zgarishining natijasi |
-| Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi |
+| Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi, Uzumda ham, boshqa do'konda ham |
+| Raqobatchilar jadvali | Ko'p raqobatchi narxi bitta faylda yuklanadi |
+| Bozorda narxlar | Shu turdagi tovar bir yilda qancha o'zgargani, rasmiy ochiq statistikadan |
 | Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
 | Telegram bot | Xuddi shu hisob suhbatda, raqobatchi havolasini qabul qiladi, tavsiya va xavf haqida yozadi |
 
 Uch xil yozuvda: o'zbekcha lotin, o'zbekcha kirill, rus tili.
+
+## Ochiq ma'lumot
+
+Bozor narxlari: O'zbekiston Statistika qo'mitasi, [siat.stat.uz](https://siat.stat.uz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kerakli ko'rsatkichlar tanlab olingan va 12 oylik o'zgarish hisoblangan.
 
 ## Tekshirish
 
@@ -49,6 +55,7 @@ npm run e2e                      # brauzer testlari, avval build kerak
 ## Hujjatlar
 
 - [Hisob qanday ishlaydi](docs/hisob.md): formula, yaxlitlash, manbalar
+- [Narxlar qayerdan olinadi](docs/manbalar.md): raqobatchi, o'z narxi, ochiq davlat ma'lumoti
 - [Tuzilish va qarorlar](docs/qarorlar.md): sxema, nega shunday, qanday muqobillar bor edi
 - [Xavfsizlik](docs/xavfsizlik.md): nimadan himoyalanamiz va qanday
 - [Cheklovlar](docs/cheklovlar.md): nimani bilmaymiz, huquqiy ochiq savollar
