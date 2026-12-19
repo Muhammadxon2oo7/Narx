@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { breakdown, type CostInputs } from "@/core/calc";
 import { MAX_SOM } from "@/core/money";
 import { verdictOf } from "@/core/scenarios";
-import { pct } from "@/i18n/format";
+import { pctNum } from "@/i18n/format";
 import { useT } from "./i18n";
 import { Som } from "./parts";
 
@@ -41,7 +41,7 @@ export function PriceLine({ inputs, floor, suggested, value, onChange }: { input
         <span className={`row ${state}`} style={{ gap: 6, alignItems: "baseline" }}>
           <Som n={Math.abs(b.profit)} className="mid" /> {b.profit < 0 ? t("line.loss") : t("line.left")}
         </span>
-        <span className="muted">{b.profit >= 0 && t("line.margin", { p: pct(Math.trunc(b.margin / 100) * 100) })}</span>
+        <span className="muted">{b.profit >= 0 && t("line.margin", { p: pctNum(Math.trunc(b.margin / 100) * 100) })}</span>
       </output>
       <div className="track">
         <input

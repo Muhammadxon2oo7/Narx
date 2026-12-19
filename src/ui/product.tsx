@@ -7,7 +7,7 @@ import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from 
 import { ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
 import { floorRange, suggest, verdictOf } from "@/core/scenarios";
-import { dayName, num, pct } from "@/i18n/format";
+import { dayName, num, pctNum } from "@/i18n/format";
 import type { ProductView } from "@/server/board";
 import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
@@ -59,6 +59,20 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
     returns: t(`origin.${view.origins.returns ?? "assumed"}`),
   };
   const needCost = !cost;
+  // Tannarxi yo'q tovarda forma birinchi turadi va yozish paytida joyidan qimirlamaydi.
+  const [formFirst] = useState(needCost);
+  const data = (
+    <section className="sheet stack" style={{ gap: 20 }}>
+      <h2>{t("item.data")}</h2>
+      <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (cost) save({ cost }); }}>
+        <MoneyField label={t("item.cost")} hint={view.cost === null && view.uzumCost ? t("item.cost.uzum", { price: t.som(view.uzumCost) }) : t("item.cost.hint")} value={cost} onChange={(v) => { setCost(v); setSaved(null); }} />
+        {!demo && <div><button className="btn small" disabled={!cost || cost === view.cost || pending} aria-busy={pending}>{t("save")}</button></div>}
+      </form>
+      {!factCommission && <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={(c) => { setCat(c); if (c?.id) save({ category_id: c.id }); }} />}
+      {!factLogistics && <LitreField value={litres} onChange={setLitres} onCommit={(v) => save({ litres: v })} fees={fees} />}
+      <p className="saving muted" role="status">{demo ? t("item.demo.nosave") : saved ? <span className={saved.ok ? "" : "err"}>{t(saved.ok ? "saved" : saved.error!)}</span> : null}</p>
+    </section>
+  );
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <Link className="textbtn" href={demo ? "/namuna" : "/dokon"}>{t("back")}</Link>
@@ -68,6 +82,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
       </header>
       <div className="duo">
         <div className="stack">
+          {formFirst && data}
           <section className="sheet stack" style={{ gap: 22 }}>
             <div className="pair">
               <div className="stack tight"><h2 className="legend">{t("item.now")}</h2><Som n={view.price} className="big" /></div>
@@ -98,16 +113,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
           )}
         </div>
         <div className="stack">
-          <section className="sheet stack" style={{ gap: 20, order: needCost ? -1 : undefined }}>
-            <h2>{t("item.data")}</h2>
-            <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (cost) save({ cost }); }}>
-              <MoneyField label={t("item.cost")} hint={view.cost === null && view.uzumCost ? t("item.cost.uzum", { price: t.som(view.uzumCost) }) : t("item.cost.hint")} value={cost} onChange={(v) => { setCost(v); setSaved(null); }} />
-              {!demo && <div><button className="btn small" disabled={!cost || cost === view.cost || pending} aria-busy={pending}>{t("save")}</button></div>}
-            </form>
-            {!factCommission && <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={(c) => { setCat(c); if (c?.id) save({ category_id: c.id }); }} />}
-            {!factLogistics && <LitreField value={litres} onChange={setLitres} onCommit={(v) => save({ litres: v })} fees={fees} />}
-            <p className="saving muted" role="status">{demo ? t("item.demo.nosave") : saved ? <span className={saved.ok ? "" : "err"}>{t(saved.ok ? "saved" : saved.error!)}</span> : null}</p>
-          </section>
+          {!formFirst && data}
           {view.history.length > 0 && <section className="sheet"><History days={view.history} floor={floor?.ok ? floor.price : null} /></section>}
           <OldPrice view={view} demo={demo} save={save} />
         </div>
@@ -131,7 +137,7 @@ function Why({ state, inputs, price, floor }: { state: ReturnType<typeof verdict
   return (
     <div className="stack tight">
       <h3>{t("item.why")}</h3>
-      <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pct(share), m: pct(Math.trunc(b.margin / 100) * 100) })}</p>
+      <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pctNum(share), m: pctNum(Math.trunc(b.margin / 100) * 100) })}</p>
     </div>
   );
 }

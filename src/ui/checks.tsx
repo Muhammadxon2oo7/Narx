@@ -7,6 +7,12 @@ import { useT } from "./i18n";
 import { StateIcon } from "./icons";
 import { Choice, MoneyField } from "./parts";
 
+/** 10 barobardan oshsa aniq son aldaydi: bunga yetib bo'lmaydi. */
+function Times({ n }: { n: number }) {
+  const t = useT();
+  return <span>{n > 100 ? t("cut.times.many") : t("cut.times", { x: times10(n) })}</span>;
+}
+
 /** Chegirma va aksiya: ikkalasi ham "narx pasaysa nima bo'ladi" degan bitta savol. */
 export function DiscountCheck({ inputs, price }: { inputs: CostInputs; price: number }) {
   const t = useT();
@@ -19,7 +25,7 @@ export function DiscountCheck({ inputs, price }: { inputs: CostInputs; price: nu
       <div className={`verdict ${c.verdict}`} role="status">
         <b><StateIcon state={c.verdict} />{t("cut.price", { price: t.som(c.after.price) })}</b>
         <span>{c.verdict === "loss" ? t("cut.loss", { loss: t.som(-c.after.profit) }) : t("cut.left", { now: t.som(c.after.profit), was: t.som(c.before.profit) })}</span>
-        {c.salesTimes10 !== null && <span>{t("cut.times", { x: times10(c.salesTimes10) })}</span>}
+        {c.salesTimes10 !== null && <Times n={c.salesTimes10} />}
       </div>
       <p className="muted">{most === null ? t("cut.max.none") : t("cut.max", { p: pct(most) })}</p>
     </div>
@@ -39,7 +45,7 @@ export function PromoCheck({ inputs, price, floor, initial = null }: { inputs: C
             <b><StateIcon state={c.verdict} />{t(`promo.${c.verdict}`)}</b>
             <span>{c.verdict === "loss" ? t("cut.loss", { loss: t.som(-c.after.profit) }) : t("cut.left", { now: t.som(c.after.profit), was: t.som(c.before.profit) })}</span>
             {c.verdict === "loss" && <span>{t("promo.need", { price: t.som(floor) })}</span>}
-            {c.salesTimes10 !== null && c.salesTimes10 > 10 && <span>{t("cut.times", { x: times10(c.salesTimes10) })}</span>}
+            {c.salesTimes10 !== null && c.salesTimes10 > 10 && <Times n={c.salesTimes10} />}
           </div>
         )}
       </div>

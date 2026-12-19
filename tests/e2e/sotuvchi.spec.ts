@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { createHmac } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 /** Har sinovning o'z havolasi bor: havola bir martalik. */
 async function enter(page: Page, n: number) {
@@ -20,14 +21,14 @@ test.beforeEach(({ page }) => {
 test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Qanday tovar?").fill("termos");
-  await page.getByRole("button", { name: /^Термосы/ }).click();
+  await page.getByRole("button", { name: /Термосы/ }).click();
   await page.getByLabel("Bittasini qanchaga oldingiz?").pressSequentially("58000");
   await expect(page.getByLabel("Bittasini qanchaga oldingiz?")).toHaveValue("58\u00A0000");
   await expect(page.locator(".answer .big")).toContainText("93\u00A0300");
   await page.getByText("Batafsil hisob").click();
   await expect(page.locator(".parts li").filter({ hasText: "Tovarning o\u02BBzi" })).toContainText("58\u00A0000");
   // Yig'indi narxning o'ziga teng
-  const parts = await page.locator(".parts li > span:nth-child(2)").allInnerTexts();
+  const parts = await page.locator(".parts li > span:last-child").allInnerTexts();
   const sum = parts.map((s) => Number(s.replace(/\(.*\)/, "").replace(/\D/g, ""))).reduce((a, b) => a + b, 0);
   const price = Number((await page.locator("details[open] h3").first().innerText()).match(/^[\d\s\u00A0]+/)![0].replace(/\D/g, ""));
   expect(sum).toBe(price);
@@ -48,6 +49,63 @@ test("narx chizig'i klaviatura bilan: chapga surilsa zarar ko'rinadi", async ({ 
   while (Number(await line.inputValue()) > 34_000) await line.press("ArrowLeft");
   await expect(page.locator(".line")).toHaveAttribute("data-state", "loss");
   await expect(line).toHaveAttribute("aria-valuetext", /zarar/);
+});
+
+test("narx chizig'i sichqoncha va barmoq bilan suriladi", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Bolalar shapkasi" }).click();
+  await page.getByLabel("Bittasini qanchaga oldingiz?").fill("17500");
+  const line = page.getByLabel("Narxni surib ko\u02BBring");
+  await line.scrollIntoViewIfNeeded();
+  const before = Number(await line.inputValue());
+  const box = (await line.boundingBox())!;
+  const share = (before - Number(await line.getAttribute("min"))) / (Number(await line.getAttribute("max")) - Number(await line.getAttribute("min")));
+  const [x, y] = [box.x + box.width * share, box.y + box.height / 2];
+  const touch = test.info().project.name === "telefon";
+  const cdp = touch ? await page.context().newCDPSession(page) : null;
+  const at = async (type: "touchStart" | "touchMove" | "touchEnd", px: number) => cdp!.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y }] });
+  if (touch) {
+    await at("touchStart", x);
+    for (let i = 1; i <= 10; i++) await at("touchMove", x - (box.width * share * i) / 12);
+    await at("touchEnd", x);
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - (box.width * share * 10) / 12, y, { steps: 10 });
+    await page.mouse.up();
+  }
+  await expect.poll(async () => Number(await line.inputValue())).toBeLessThan(before - 5_000);
+  await expect(page.locator(".line")).toHaveAttribute("data-state", "loss");
+});
+
+test("telefonda klaviatura ochiq turganda ham eng past narx ko'rinadi, Enter natijaga olib boradi", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/");
+  await page.getByLabel("Qanday tovar?").fill("termos");
+  await page.getByRole("button", { name: /Термосы/ }).waitFor();
+  await page.getByLabel("Qanday tovar?").press("Enter");
+  const cost = page.locator("#summa");
+  await expect(cost).toBeFocused();
+  await cost.pressSequentially("50");
+  await page.getByRole("button", { name: /50.000 so.m qilish/ }).click();
+  await expect(page.locator(".peek")).toContainText("81\u00A0700");
+  await expect(page.locator(".peek")).toBeInViewport();
+  await cost.press("Enter");
+  await expect(page.locator(".answer .big")).toBeInViewport();
+});
+
+test("o'lcham rejim almashganda yo'qolmaydi", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Krossovka" }).click();
+  await page.locator("#summa").fill("90000");
+  await page.getByText("Aniqroq hisoblash").click();
+  await page.getByText(/^Katta/).click();
+  const size = () => page.getByRole("radio", { name: /^Katta/ });
+  await expect(size()).toBeChecked();
+  await page.getByRole("button", { name: "Endi olmoqchiman" }).click();
+  await page.locator("#summa").fill("300000");
+  await page.getByText("Aniqroq hisoblash").click();
+  await expect(size()).toBeChecked();
 });
 
 test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
@@ -145,6 +203,47 @@ test("kalit maydoni: belgisiz yuborilmaydi, kalit sahifada qaytmaydi", async ({ 
   await page.getByRole("button", { name: "Do\u02BBkonni ulash" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "belgilang" })).toBeVisible();
   expect(await page.content()).not.toContain("yashirin-sinov-qiymati");
+});
+
+const initData = (id: number, name: string) => {
+  const p: Record<string, string> = { auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id, first_name: name }) };
+  const secret = createHmac("sha256", "WebAppData").update("1:sinov").digest();
+  p.hash = createHmac("sha256", secret).update(Object.keys(p).sort().map((k) => `${k}=${p[k]}`).join("\n")).digest("hex");
+  return new URLSearchParams(p).toString();
+};
+
+test("begona havola ochiq akkauntni jim almashtirmaydi", async ({ page }) => {
+  await enter(page, 4);
+  const session = async () => (await page.context().cookies()).find((c) => c.name === "narxla")!.value;
+  const mine = await session();
+  await page.goto("about:blank");
+  await page.goto(`/tg#tgWebAppData=${encodeURIComponent(initData(900_001, "Begona"))}`);
+  await expect(page.getByRole("heading", { name: "Qaysi akkaunt?" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await session()).toBe(mine);
+  await page.getByRole("button", { name: /Begona/ }).click();
+  await page.waitForURL(/dokon|namuna/);
+  await page.goto("/dokon/ulash");
+  await expect(page.getByText("Akkaunt: Begona")).toBeVisible();
+});
+
+test("yig'ilgan dastur: ulash, o'qish va uzishda Uzumga faqat GET chiqadi, yozishga urinish to'xtatiladi", async ({ page }) => {
+  test.skip(test.info().project.name === "telefon", "bitta jarayonni bir marta tekshirish yetarli");
+  await enter(page, 5);
+  await page.goto("/dokon/ulash");
+  await page.getByLabel("API kalit").fill("soxta-kalit-0123456789");
+  await page.locator("input[name=agree]").check();
+  await page.getByRole("button", { name: "Do\u02BBkonni ulash" }).click();
+  await page.waitForURL("**/dokon");
+  await expect.poll(async () => { await page.reload(); return page.getByText("Soxta termos").count(); }, { timeout: 15_000 }).toBeGreaterThan(0);
+  writeFileSync("var/e2e/urinish", "");
+  await expect.poll(() => existsSync("var/e2e/urinish.json")).toBe(true);
+  const tries = JSON.parse(readFileSync("var/e2e/urinish.json", "utf8")) as Record<string, string>;
+  expect(Object.keys(tries)).toHaveLength(7);
+  expect(new Set(Object.values(tries))).toEqual(new Set(["ReadOnlyViolation"]));
+  const sent = readFileSync("var/e2e/tarmoq.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as { via: string; method: string; path: string; headers: string[] });
+  expect(new Set(sent.map((s) => `${s.via} ${s.method} ${s.path}`))).toEqual(new Set(["fetch GET /api/seller-openapi/v1/shops", "fetch GET /api/seller-openapi/v1/product/shop/7001", "fetch GET /api/seller-openapi/v1/finance/orders"]));
+  for (const s of sent) expect(s.headers.sort()).toEqual(["accept", "authorization"]);
 });
 
 test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ request }) => {

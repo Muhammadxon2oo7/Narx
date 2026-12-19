@@ -38,7 +38,7 @@ export default async function Shop() {
         <>
           <ShopHead view={view}>
             <h1>{shops.length === 1 ? shops[0]!.name : t("nav.shop")}</h1>
-            {synced && <p className="muted">{t("shop.updated", { when: momentName(t.lang, synced) })}. {t("shop.readonly")}</p>}
+            {synced && <p className="muted">{t("shop.updated", { when: momentName(t.lang, synced) })}</p>}
           </ShopHead>
           <Board view={view} base="/dokon" />
           <section className="sheet stack">

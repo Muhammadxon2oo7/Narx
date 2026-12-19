@@ -52,10 +52,9 @@ function Row({ item, href }: { item: ItemView; href: string }) {
       <span className="sub r">{item.floor !== null && t("shop.floor", { price: num(item.floor) })}</span>
       <span className="tags">
         <StateTag state={item.state} />
-        {item.state === "unknown" && <span className="tag">{t(need)}</span>}
-        {item.result && <span className="tag">{t(item.result.profit < 0 ? "shop.tagloss" : "shop.tagleft", { sum: t.som(Math.abs(item.result.profit)) })}</span>}
+        {item.state === "unknown" && <span>{t(need)}</span>}
+        {item.result && <span>{t(item.result.profit < 0 ? "shop.tagloss" : "shop.tagleft", { sum: `${item.approximate ? `${t("shop.approx")} ` : ""}${t.som(Math.abs(item.result.profit))}` })}</span>}
         {item.oldPrice === "too_high" && <span className="tag attention">{t("shop.oldrisk")}</span>}
-        {item.approximate && item.result && <span className="tag">{t("shop.approx")}</span>}
       </span>
     </Link>
   );
@@ -70,7 +69,7 @@ export function ShopHead({ view, children }: { view: BoardView; children: React.
         {view.left30 === null ? <p className="lead">{t("shop.left30.none")}</p> : (
           <>
             <p className="legend">{t("shop.left30")}</p>
-            <Som n={view.left30} className={`big ${view.left30 < 0 ? "loss" : ""}`} />
+            <Som n={Math.round(view.left30 / 1_000) * 1_000} className={`big ${view.left30 < 0 ? "loss" : ""}`} />
             <p className="muted">{t("shop.left30.note", { n: num(view.covered) })}</p>
           </>
         )}

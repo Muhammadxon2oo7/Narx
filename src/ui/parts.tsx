@@ -1,9 +1,9 @@
 "use client";
 import { useId, useState, type ReactNode } from "react";
-import { COST_KEYS, type Breakdown, type CostKey } from "@/core/calc";
+import type { Breakdown, CostKey } from "@/core/calc";
 import { MAX_SOM } from "@/core/money";
 import type { ItemState } from "@/core/portfolio";
-import { num, pct } from "@/i18n/format";
+import { num } from "@/i18n/format";
 import { useT } from "./i18n";
 import { StateIcon } from "./icons";
 
@@ -32,7 +32,7 @@ export function StateTag({ state }: { state: ItemState }) {
 const digits = (s: string) => s.replace(/\D/g, "").slice(0, 9);
 
 /** Pul maydoni: yozilayotganda mingliklar ajratiladi, kursor joyida qoladi. */
-export function MoneyInput({ id, value, onChange, invalid, describedBy, name }: { id?: string; name?: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean; describedBy?: string }) {
+export function MoneyInput({ id, value, onChange, invalid, describedBy, name, onEnter }: { onEnter?: () => void; id?: string; name?: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean; describedBy?: string }) {
   const t = useT();
   return (
     <div className="money">
@@ -41,7 +41,9 @@ export function MoneyInput({ id, value, onChange, invalid, describedBy, name }: 
         name={name}
         className="input"
         inputMode="numeric"
+        enterKeyHint="done"
         autoComplete="off"
+        onKeyDown={(e) => { if (e.key === "Enter" && onEnter) { e.preventDefault(); e.currentTarget.blur(); onEnter(); } }}
         value={value === null ? "" : num(value)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
@@ -62,12 +64,18 @@ export function MoneyInput({ id, value, onChange, invalid, describedBy, name }: 
   );
 }
 
-export function MoneyField({ label, hint, value, onChange, name }: { label: string; hint?: string; value: number | null; onChange: (v: number | null) => void; name?: string }) {
-  const id = useId();
+export function MoneyField({ label, hint, value, onChange, name, id: given, onEnter }: { label: string; hint?: string; value: number | null; onChange: (v: number | null) => void; name?: string; id?: string; onEnter?: () => void }) {
+  const t = useT();
+  const own = useId();
+  const id = given ?? own;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <MoneyInput id={id} name={name} value={value} onChange={onChange} describedBy={hint ? `${id}h` : undefined} />
+      <MoneyInput id={id} name={name} value={value} onChange={onChange} onEnter={onEnter} describedBy={hint ? `${id}h` : undefined} />
+      {/* "50" ko'pincha "50 ming" degani. Jimgina taxmin qilmaymiz, bir bosishda to'g'rilanadi. */}
+      {value !== null && value > 0 && value < 1_000 && (
+        <div className="row"><span className="attention">{t("thousand.ask", { price: t.som(value) })}</span><button type="button" className="btn soft small" onClick={() => onChange(value * 1_000)}>{t("thousand.fix", { price: t.som(value * 1_000) })}</button></div>
+      )}
       {hint && <span className="hint" id={`${id}h`}>{hint}</span>}
     </div>
   );
@@ -93,28 +101,32 @@ export function Choice<T extends string | number>({ legend, value, options, onCh
 
 const ORDER: CostKey[] = ["goods", "commission", "logistics", "ads", "tax", "returns", "payout", "other", "capital"];
 
-/** Narx qayerga ketadi: yig'indisi narxga so'migacha teng. */
+/** Narx qayerga ketadi: bitta tasma narxning o'zi, bo'laklari xarajatlar. Yig'indi narxga so'migacha teng. */
 export function Parts({ b, notes = {} }: { b: Breakdown; notes?: Partial<Record<CostKey, string>> }) {
   const t = useT();
-  const max = Math.max(...COST_KEYS.map((k) => Math.abs(b.parts[k])), Math.abs(b.profit), 1);
+  const shown = ORDER.filter((k) => b.parts[k] !== 0);
+  const spent = shown.reduce((s, k) => s + Math.max(0, b.parts[k]), 0);
+  const over = Math.max(0, -b.profit);
   return (
     <div>
       <h3>{t("more.from", { price: t.som(b.price) })}</h3>
+      <div className="tape" aria-hidden="true">
+        {shown.map((k, i) => <i key={k} style={{ flexGrow: Math.max(0, b.parts[k]), ["--n" as string]: i }} />)}
+        {b.profit > 0 && <i className="yours" style={{ flexGrow: b.profit }} />}
+        {over > 0 && <b style={{ width: `${(over / spent) * 100}%` }} />}
+      </div>
       <ul className="parts">
-        {ORDER.filter((k) => b.parts[k] !== 0).map((k) => (
+        {shown.map((k, i) => (
           <li key={k}>
-            <span>
-              {t(`part.${k}`)}
-              {notes[k] && <span className="tag in">{notes[k]}</span>}
-            </span>
+            <span className="key" style={{ ["--n" as string]: i }}>{t(`part.${k}`)}{notes[k] && <small>{notes[k]}</small>}</span>
+            <span className="dots" aria-hidden="true" />
             <span>{num(b.parts[k])}</span>
-            <span className="bar" aria-hidden="true"><i style={{ ["--w" as string]: Math.max(0, b.parts[k]) / max }} /></span>
           </li>
         ))}
-        <li className={b.profit < 0 ? "loss" : ""}>
-          <span>{b.profit < 0 ? t("part.loss") : t("part.profit")}</span>
-          <span>{num(b.profit)} <span className="muted">({pct(Math.trunc(b.margin / 100) * 100)})</span></span>
-          <span className="bar" aria-hidden="true"><i style={{ ["--w" as string]: Math.abs(b.profit) / max }} /></span>
+        <li className={`total ${b.profit < 0 ? "loss" : ""}`}>
+          <span className="key yours">{b.profit < 0 ? t("part.loss") : t("part.profit")}</span>
+          <span className="dots" aria-hidden="true" />
+          <span>{num(b.profit)}</span>
         </li>
       </ul>
     </div>

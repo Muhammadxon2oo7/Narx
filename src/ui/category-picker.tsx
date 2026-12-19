@@ -6,13 +6,15 @@ import { useT } from "./i18n";
 export interface PickedCategory {
   id: number | null;
   name: string;
+  /** Uzum jadvalidagi nomi. */
+  official: string;
   path: string;
   /** Uzum ombori orqali; yopiq bo'lsa o'zi yetkazish stavkasi. */
   commission: number;
   selfDelivery: boolean;
 }
 
-export function CategoryPicker({ value, popular, onPick, label }: { value: PickedCategory | null; popular: PickedCategory[]; onPick: (c: PickedCategory | null) => void; label: string }) {
+export function CategoryPicker({ value, popular, onPick, label, autoNext }: { autoNext?: string; value: PickedCategory | null; popular: PickedCategory[]; onPick: (c: PickedCategory | null) => void; label: string }) {
   const t = useT();
   const id = useId();
   const [query, setQuery] = useState("");
@@ -21,6 +23,11 @@ export function CategoryPicker({ value, popular, onPick, label }: { value: Picke
   const input = useRef<HTMLInputElement>(null);
   const refocus = useRef(false);
   const q = query.trim();
+  const pick = (c: PickedCategory) => {
+    onPick(c);
+    // Tanlangach fokus yo'qolmaydi: keyingi savolga o'tadi.
+    if (autoNext) requestAnimationFrame(() => document.getElementById(autoNext)?.focus());
+  };
 
   useEffect(() => {
     if (q.length < 2) return;
@@ -48,9 +55,9 @@ export function CategoryPicker({ value, popular, onPick, label }: { value: Picke
         <span className="legend">{label}</span>
         <div className="chosen">
           <span>
-            <b>{value.name}</b>
+            <b>{popular.find((p) => p.id !== null && p.id === value.id)?.name ?? value.name}</b>
             <br />
-            <span className="muted">{t("calc.commission", { p: pct(value.commission) })}{value.selfDelivery && `. ${t("calc.closed")}`}</span>
+            <span className="muted">{t("calc.commission", { p: pct(value.commission) })}{value.official && value.official !== value.name && <><br />{t("calc.official", { name: value.official })}</>}{value.selfDelivery && <><br />{t("calc.closed")}</>}</span>
           </span>
           <button type="button" className="btn soft small" onClick={() => { refocus.current = true; setQuery(""); onPick(null); }}>{t("calc.what.change")}</button>
         </div>
@@ -64,13 +71,13 @@ export function CategoryPicker({ value, popular, onPick, label }: { value: Picke
     <div className="stack tight">
       <div className="field">
         <label htmlFor={id}>{label}</label>
-        <input ref={input} id={id} className="input" type="text" enterKeyHint="search" autoComplete="off" maxLength={120} placeholder={t("calc.what.hint")} value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+        <input ref={input} id={id} className="input" type="text" enterKeyHint="search" autoComplete="off" maxLength={120} placeholder={t("calc.what.hint")} value={query} onChange={(e) => setQuery(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (found?.q === q && found.list[0]) pick(found.list[0]); } }} />
       </div>
       <div aria-live="polite">
         {list && list.length > 0 && (
           <div className="picks" role="group" aria-label={t("calc.what.results")}>
             {list.map((c) => (
-              <button type="button" className="pick" key={c.id} onClick={() => onPick(c)}>
+              <button type="button" className="pick" key={c.id} onClick={() => pick(c)}>
                 <b>{c.name}</b>
                 <small>{c.path}</small>
                 <span className="rate">{pct(c.commission)}</span>
@@ -84,7 +91,7 @@ export function CategoryPicker({ value, popular, onPick, label }: { value: Picke
             <p className="muted">{t("calc.what.none")}</p>
             <div className="row">
               <input className="input" style={{ width: 120 }} inputMode="decimal" aria-label={t("set.commission")} placeholder="20" value={manual} onChange={(e) => setManual(e.currentTarget.value)} />
-              <button type="button" className="btn small" disabled={!rate || rate > 5_000} onClick={() => onPick({ id: null, name: t("calc.what.manualName"), path: "", commission: rate!, selfDelivery: false })}>{t("calc.what.manual")}</button>
+              <button type="button" className="btn small" disabled={!rate || rate > 5_000} onClick={() => pick({ id: null, name: t("calc.what.manualName"), official: "", path: "", commission: rate!, selfDelivery: false })}>{t("calc.what.manual")}</button>
             </div>
           </div>
         )}
@@ -93,7 +100,7 @@ export function CategoryPicker({ value, popular, onPick, label }: { value: Picke
         <div className="stack tight">
           <span className="muted">{t("calc.what.popular")}</span>
           <div className="chips quick">
-            {popular.map((c) => <button type="button" className="chip" key={c.id} onClick={() => onPick(c)}>{c.name}</button>)}
+            {popular.map((c) => <button type="button" className="chip" key={c.id} onClick={() => pick(c)}>{c.name}</button>)}
           </div>
         </div>
       )}

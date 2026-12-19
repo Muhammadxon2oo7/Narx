@@ -18,7 +18,7 @@ export default async function Home() {
       <Calculator
         popular={popularCategories(lang)}
         fees={feePack()}
-        defaults={user && { litres: null, tax: user.tax_regime, ads: user.ads, returns: user.returns, payout: user.payout, other: 0 }}
+        defaults={user && { litres: null, tax: user.tax_regime, ads: user.ads, returns: user.returns, payout: user.payout, other: 0, delivery: null }}
         margin={user?.margin}
       />
       {!user && (
