@@ -397,7 +397,7 @@ details > .body { display: grid; gap: 20px; padding: 4px 0 22px; animation: appe
   .table tbody th, .table .prod { grid-column: 1 / -1; }
   .table td[data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: 0.8125rem; }
   .table .n, .table .act .textbtn { text-align: left; } .table td.n { white-space: normal; }
-  .table .act .btn { min-height: 44px; padding: 0 10px; } .table .act .textbtn { min-height: 44px; }
+  .table .act .btn { min-height: 44px; padding: 0 7px 0 9px; white-space: nowrap; } .table .act .btn .copy-svg { margin-left: 5px; } .table .act .textbtn { min-height: 44px; }
   .table .kind .what { padding-left: 0; }
 }
 .filters { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }

@@ -14,8 +14,8 @@ function Note({ month }: { month: string }) {
   return (
     <p className="muted">
       {t("market.note", { month: monthName(t.lang, month) })}{" "}
-      <a className="textbtn" href={SOURCE} target="_blank" rel="noreferrer noopener">siat.stat.uz</a>{", "}
-      <Link className="textbtn" href="/manbalar">{t("market.more")}</Link>
+      <a href={SOURCE} target="_blank" rel="noreferrer noopener">siat.stat.uz</a>{", "}
+      <Link href="/manbalar">{t("market.more")}</Link>
     </p>
   );
 }
