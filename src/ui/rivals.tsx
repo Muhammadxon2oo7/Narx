@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { addRival, removeRival, updateRival, type Outcome } from "../../app/actions";
 import { cheapest, RULES, type Advice, type Rule } from "@/core/advice";
+import { adviceText } from "@/i18n/advice";
 import { momentName } from "@/i18n/format";
 import type { RivalView } from "@/server/watch";
 import { useT } from "./i18n";
@@ -11,24 +12,16 @@ import { CopyButton, Choice, MoneyField, Som } from "./parts";
 /** Bitta asosiy maslahat: nima qilish kerak va nega. Raqobatchi bo'lmasa null qaytadi, sahifa o'z tavsiyasini ko'rsatadi. */
 export function AdviceCard({ advice, rivals, demo, onTrust }: { advice: Advice; rivals: RivalView[]; demo: boolean; onTrust: (id: number) => void }) {
   const t = useT();
-  const line = (head: string, text: string, extra?: React.ReactNode) => (
-    <div className="row between"><p><b>{head}</b><br /><span className="muted">{text}</span></p>{extra}</div>
+  const said = adviceText(t, advice);
+  if (!said) return null;
+  const who = advice.kind === "ask" && !demo ? rivals.find((r) => r.price === advice.rival && r.prev === advice.prev) : undefined;
+  return (
+    <div className="row between">
+      <p><b>{said.head}</b><br /><span className="muted">{said.text}</span></p>
+      {advice.kind === "move" && <CopyButton value={advice.price} />}
+      {who && <button type="button" className="btn soft small" onClick={() => onTrust(who.id)}>{t("advice.trust")}</button>}
+    </div>
   );
-  switch (advice.kind) {
-    case "move": {
-      const text = [advice.rival === null ? t("item.suggest.text", { profit: t.som(advice.profit) }) : t("advice.move.text", { rival: t.som(advice.rival), profit: t.som(advice.profit) }), advice.limited && t("advice.limited")].filter(Boolean).join(" ");
-      return line(t("advice.move", { price: t.som(advice.price) }), text, <CopyButton value={advice.price} />);
-    }
-    case "stay": return advice.rival === null ? null : line(t("advice.stay"), t("advice.stay.text", { rival: t.som(advice.rival) }));
-    case "below_floor": return line(t("advice.below_floor"), t("advice.below_floor.text", { rival: t.som(advice.rival), price: t.som(advice.price) }));
-    case "wait": return line(t("advice.wait"), t("advice.wait.text", { price: t.som(advice.price) }));
-    case "no_rival": return advice.stale ? line(t("advice.stale"), t("advice.stale.text")) : null;
-    case "ask": {
-      const who = rivals.find((r) => r.price === advice.rival && r.prev === advice.prev);
-      return line(t("advice.ask"), t("advice.ask.text", { prev: t.som(advice.prev), rival: t.som(advice.rival) }), !demo && who && <button type="button" className="btn soft small" onClick={() => onTrust(who.id)}>{t("advice.trust")}</button>);
-    }
-    default: return null;
-  }
 }
 
 export function Rivals({ productId, rivals, rule, onRule, now, demo }: { productId: number; rivals: RivalView[]; rule: Rule; onRule: (r: Rule) => void; now: number; demo: boolean }) {
