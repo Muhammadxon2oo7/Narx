@@ -20,7 +20,7 @@ export function Nav({ kind, unseen }: { kind: "nav" | "tabs"; unseen: number }) 
   return (
     <nav className={kind} aria-label={t(kind === "nav" ? "nav.main" : "nav.bottom")}>
       {ITEMS.map(({ key, href, match, Icon }) => (
-        <Link key={href} href={href} aria-current={match(path) ? "page" : undefined}>
+        <Link key={href} href={href} transitionTypes={["yon"]} aria-current={match(path) ? "page" : undefined}>
           {kind === "tabs" && <Icon />}
           {t(key)}
           {href === "/xabarlar" && unseen > 0 && <span className="dot"><span className="vh">{unseen}</span></span>}

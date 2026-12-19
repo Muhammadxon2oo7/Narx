@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
+import { DARK, hex, LIGHT } from "@/brand/tokens";
 import { LANGS, messages, translator } from "@/i18n";
 import { appUrl } from "@/server/url";
 import { currentLang, owner, THEME } from "@/server/web";
 import { I18n } from "@/ui/i18n";
+import { Met } from "@/ui/met";
 import { Mark } from "@/ui/icons";
 import { LangSwitch, Nav } from "@/ui/nav";
 import "./globals.css";
@@ -16,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(appUrl()),
     title: { default: `Narxla. ${t("app.tagline")}`, template: "%s. Narxla" },
     description: t("app.description"),
-    openGraph: { title: "Narxla", description: t("app.description"), type: "website" },
+    openGraph: { title: "Narxla", description: t("app.description"), type: "website", siteName: "Narxla", images: [{ url: `/api/karta?l=${t.lang}`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
   };
 }
 export const viewport: Viewport = {
@@ -24,8 +27,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0e11" },
+    { media: "(prefers-color-scheme: light)", color: hex(LIGHT.paper) },
+    { media: "(prefers-color-scheme: dark)", color: hex(DARK.paper) },
   ],
 };
 
@@ -33,7 +36,8 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const t = translator(lang);
   const unseen = (await owner())?.repo.unseen() ?? 0;
-  const theme = (await cookies()).get(THEME)?.value;
+  const jar = await cookies();
+  const theme = jar.get(THEME)?.value;
   return (
     <html lang={LANGS.find((l) => l.code === lang)!.html} data-theme={theme === "dark" || theme === "light" ? theme : undefined}>
       <body>
@@ -41,20 +45,22 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <a className="skip" href="#asosiy">{t("nav.skip")}</a>
           <header className="top">
             <div className="wrap">
-              <Link className="brand" href="/"><Mark />Narxla</Link>
+              <Link className="brand" href="/"><Mark live={!jar.has("tanish")} />Narxla</Link>
               <Nav kind="nav" unseen={unseen} />
               <span className="push" />
               <LangSwitch />
             </div>
           </header>
-          <main id="asosiy" tabIndex={-1}>{children}</main>
+          <main id="asosiy" tabIndex={-1}><ViewTransition default={{ yon: "yon", ichkari: "ichkari", orqaga: "orqaga", default: "none" }}>{children}</ViewTransition></main>
           <footer className="foot">
             <div className="wrap">
               <span>{t("shop.readonly")}</span>
               <Link href="/hisob">{t("nav.how")}</Link>
+              <Link href="/brend">{t("nav.brand")}</Link>
             </div>
           </footer>
           <Nav kind="tabs" unseen={unseen} />
+          <Met />
         </I18n>
       </body>
     </html>

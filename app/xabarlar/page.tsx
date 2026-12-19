@@ -5,7 +5,7 @@ import { demoAlerts } from "@/demo";
 import { momentName, translator, type Translator } from "@/i18n";
 import { currentLang, owner } from "@/server/web";
 import { DemoBanner } from "@/ui/demo-banner";
-import { StateIcon } from "@/ui/icons";
+import { Art, StateIcon } from "@/ui/icons";
 import { Seen } from "@/ui/seen";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +22,7 @@ export default async function Alerts() {
       {!real && <DemoBanner t={t} />}
       <h1>{t("alerts.title")}</h1>
       {list.length === 0 ? (
-        <section className="sheet wait"><h2>{t("alerts.empty")}</h2><p>{t("alerts.empty.text")}</p></section>
+        <section className="sheet wait"><Art kind="calm" /><h2>{t("alerts.empty")}</h2><p>{t("alerts.empty.text")}</p></section>
       ) : (
         <ul className="items">{list.map((a) => <li key={a.id}><Row a={a} t={t} base={real ? "/dokon" : "/namuna"} /></li>)}</ul>
       )}

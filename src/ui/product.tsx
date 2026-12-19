@@ -13,7 +13,7 @@ import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { DiscountCheck, PromoCheck } from "./checks";
 import { useT } from "./i18n";
-import { StateIcon } from "./icons";
+import { Share, StateIcon } from "./icons";
 import { CopyButton, MoneyField, Parts, Som, StateTag } from "./parts";
 import { PriceLine } from "./price-line";
 import { Sources } from "./sources";
@@ -75,7 +75,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   );
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
-      <Link className="textbtn" href={demo ? "/namuna" : "/dokon"}>{t("back")}</Link>
+      <Link className="textbtn" transitionTypes={["orqaga"]} href={demo ? "/namuna" : "/dokon"}>{t("back")}</Link>
       <header className="stack tight">
         <h1>{view.title}</h1>
         {view.variant && <p className="lead">{view.variant}</p>}
@@ -101,7 +101,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
           </section>
           {inputs && floor?.ok && (
             <section className="sheet stack" style={{ gap: 18 }}>
-              <PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={price} onChange={setPrice} />
+              <div className="withshare"><Share margin={breakdown(inputs, price).margin} state={verdictOf(breakdown(inputs, price))} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={price} onChange={setPrice} /></div>
               {range && range.low !== range.high && <p className="muted">{t("res.range.short", { low: t.som(range.low), high: t.som(range.high) })}</p>}
               <div>
                 <details><summary>{t("more.title")}</summary><div className="body"><Parts b={breakdown(inputs, price)} notes={notes} /><Sources fees={fees} /></div></details>

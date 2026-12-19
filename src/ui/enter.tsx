@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useT } from "./i18n";
+import { Art, Loader } from "./icons";
 import { inTelegram, isDark, tell } from "./telegram";
 
 interface Answer { ok: boolean; other?: { from: string; to: string } }
@@ -64,6 +65,7 @@ export function TelegramEnter() {
     <section className="sheet wait" aria-live="polite">
       {step.at === "choose" ? <Choose from={step.from} to={step.to} busy={busy} go={() => void enter(true)} /> : (
         <>
+          {step.at === "failed" ? <Art kind="broken" /> : <Loader label={t("tg.title")} size="56px" />}
           <h1>{t(step.at === "failed" ? "tg.fail" : "tg.title")}</h1>
           <p>{t(step.at === "failed" ? "tg.fail.text" : "tg.text")}</p>
           {step.at === "failed" && <Link className="btn soft" href="/">{t("notfound.home")}</Link>}
@@ -89,6 +91,7 @@ export function LinkEnter() {
     <section className="sheet wait" aria-live="polite">
       {other ? <Choose from={other.from} to={other.to} busy={state === "busy"} go={() => void go(true)} /> : (
         <>
+          <Art kind={state === "expired" ? "broken" : "done"} />
           <h1>{t(state === "expired" ? "link.expired" : "link.enter")}</h1>
           <p>{t(state === "expired" ? "link.expired.text" : "link.enter.text")}</p>
           {state !== "expired" && <button type="button" className="btn" aria-busy={state === "busy"} disabled={state === "busy"} onClick={() => void go(false)}>{t("link.enter.button")}</button>}

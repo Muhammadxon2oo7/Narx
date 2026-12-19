@@ -5,7 +5,7 @@ import type { ItemState } from "@/core/portfolio";
 import { num } from "@/i18n/format";
 import type { BoardView, ItemView } from "@/server/board";
 import { useT } from "./i18n";
-import { StateIcon } from "./icons";
+import { Art, StateIcon } from "./icons";
 import { Som, StateTag } from "./parts";
 import { Spark } from "./spark";
 
@@ -30,7 +30,7 @@ export function Board({ view, base }: { view: BoardView; base: "/namuna" | "/dok
       </div>
       {view.items.length > 12 && <input className="input" type="search" aria-label={t("shop.search")} placeholder={t("shop.search")} value={text} onChange={(e) => { setText(e.currentTarget.value); setShown(PAGE); }} />}
       {list.length === 0 ? (
-        <div className="sheet wait"><h2>{t("shop.nothing")}</h2><p>{t("shop.nothing.text")}</p></div>
+        <div className="sheet wait"><Art kind="nothing" /><h2>{t("shop.nothing")}</h2><p>{t("shop.nothing.text")}</p></div>
       ) : (
         <ul className="items">{list.slice(0, shown).map((i) => <li key={i.id}><Row item={i} href={`${base}/${i.id}`} /></li>)}</ul>
       )}
@@ -44,7 +44,7 @@ function Row({ item, href }: { item: ItemView; href: string }) {
   const moves = [item.sold30 === null ? null : t("shop.sold", { n: num(item.sold30) }), item.stock === null ? null : t("shop.stock", { n: num(item.stock) })].filter(Boolean).join(", ");
   const need = item.missing.includes("cost") ? "shop.needcost" : "shop.needcommission";
   return (
-    <Link className="item" href={href}>
+    <Link className="item" href={href} transitionTypes={["ichkari"]}>
       <span className="name">{item.title}</span>
       <Som n={item.price} className="sum" />
       <span className="spark"><Spark values={item.trend} floor={item.floor} /></span>

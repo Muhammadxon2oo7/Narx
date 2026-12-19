@@ -1,39 +1,76 @@
+import { CORNER, PIECE } from "@/brand/shape";
 import type { ItemState } from "@/core/portfolio";
 
-const S = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-
-/** Belgi: chiziq (eng past narx) va uning ustidagi nuqta (sizning narxingiz). */
-export const Mark = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3.5 17h17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-    <circle cx="14.8" cy="8.6" r="3.5" fill="currentColor" />
+/** Belgi. `live`: birinchi ochilishda bo'lak joyiga o'tiradi. */
+export const Mark = ({ live = false }: { live?: boolean }) => (
+  <svg viewBox="0 0 32 32" aria-hidden="true" className={live ? "mark-svg live" : "mark-svg"}>
+    <path d={CORNER} fill="currentColor" />
+    <rect x={PIECE.x} y={PIECE.y} width={PIECE.size} height={PIECE.size} rx={PIECE.r} fill="var(--rest)" />
   </svg>
 );
-/** Holat rangdan tashqari shakl bilan ham ajraladi: nuqta chiziqning ustida, ustiga tegib yoki ostida. */
+
+/** Holat rangdan tashqari shakl bilan ham ajraladi: bo'lak to'la, kichraygan, yo'qolgan yoki hali noma'lum. */
 export function StateIcon({ state }: { state: ItemState }) {
-  const y = { ok: 4.4, attention: 7.2, loss: 13, unknown: 5 }[state];
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
-      {state === "unknown" ? (
-        <path d="M2 10.5h2.2M6.9 10.5h2.2M11.8 10.5H14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      ) : (
+      <path d="M3 1.5h10A1.5 1.5 0 0 1 14.5 3v1.7H5.7a1 1 0 0 0-1 1v8.8H3A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5z" fill="currentColor" />
+      {state === "ok" && <rect x="6.5" y="6.5" width="8" height="8" rx="1.7" fill="currentColor" />}
+      {state === "attention" && <rect x="10.3" y="10.3" width="4.2" height="4.2" rx="1.1" fill="currentColor" />}
+      {state === "loss" && <path d="m7.6 7.6 6 6M13.6 7.6l-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
+      {state === "unknown" && <path d="M7.5 10.5h.01M10.5 10.5h.01M13.5 10.5h.01" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+const S = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/* Bo'limlar belgisi ham shu oiladan: burchak va uning ichidagi bo'lak. */
+export const CalcIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4 20V6a2 2 0 0 1 2-2h14" /><path d="M10 12h5M10 17h9" /><rect x="18" y="10.5" width="3" height="3" rx="1" fill="currentColor" stroke="none" /></svg>;
+export const ShopIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4 20V6a2 2 0 0 1 2-2h14" /><rect x="9" y="9" width="4.5" height="4.5" rx="1" /><rect x="16.5" y="9" width="4.5" height="4.5" rx="1" /><rect x="9" y="16.5" width="4.5" height="4.5" rx="1" /><rect x="15.5" y="15.5" width="6.5" height="6.5" rx="1.6" fill="currentColor" stroke="none" /></svg>;
+export const BellIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4 20V6a2 2 0 0 1 2-2h14" /><path d="M9.5 18.5c1.3-1 1.5-2.5 1.5-4.5a4 4 0 0 1 8 0c0 2 .2 3.5 1.5 4.5z" /><path d="M14 21.5h2" /></svg>;
+export const GearIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4 20V6a2 2 0 0 1 2-2h14" /><path d="M9 11h4M19 11h2M9 18h2M17 18h4" /><rect x="14" y="9" width="4" height="4" rx="1.2" fill="currentColor" stroke="none" /><rect x="12" y="16" width="4" height="4" rx="1.2" fill="currentColor" stroke="none" /></svg>;
+
+export type ArtKind = "empty" | "nothing" | "lost" | "broken" | "done" | "calm";
+/** Bo'sh, xato va tayyor holatlar uchun bitta oila. Har biri bo'lakning ahvolini aytadi. */
+export function Art({ kind }: { kind: ArtKind }) {
+  const frame = "M30 16h74a10 10 0 0 1 10 10v10a3 3 0 0 1-3 3H48a5 5 0 0 0-5 5v63a3 3 0 0 1-3 3H30a10 10 0 0 1-10-10V26a10 10 0 0 1 10-10z";
+  const dash = { fill: "none", stroke: "var(--line-2)", strokeWidth: 2.5, strokeDasharray: "5 6", strokeLinecap: "round" } as const;
+  return (
+    <svg className={`art ${kind}`} viewBox="0 0 168 128" aria-hidden="true">
+      {kind === "calm" ? (
         <>
-          <path d="M1.8 10h12.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="9.6" cy={y} r="2.3" fill="currentColor" />
+          {[0, 1, 2].map((i) => <g key={i} transform={`translate(${2 + i * 60} 42)`}><path d="M4 0h36a4 4 0 0 1 4 4v6H12a2 2 0 0 0-2 2v32H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="currentColor" /><rect className="piece" style={{ animationDelay: `${i * 80}ms` }} x="15" y="15" width="29" height="29" rx="5" fill="var(--rest)" /></g>)}
         </>
+      ) : (
+        <g transform={kind === "broken" ? "translate(12 0)" : "translate(12 2)"}>
+          {kind === "broken" ? (
+            <>
+              <path d="M30 16h28l-6 23h-4a5 5 0 0 0-5 5v63a3 3 0 0 1-3 3H30a10 10 0 0 1-10-10V26a10 10 0 0 1 10-10z" fill="currentColor" />
+              <path transform="rotate(9 90 28) translate(6 -3)" d="M68 16h36a10 10 0 0 1 10 10v10a3 3 0 0 1-3 3H62z" fill="currentColor" />
+            </>
+          ) : <path d={frame} fill="currentColor" />}
+          {kind !== "done" && <rect x="55" y="51" width="59" height="59" rx="11" {...dash} />}
+          {kind === "done" && <rect className="piece" x="55" y="51" width="59" height="59" rx="11" fill="var(--rest)" />}
+          {kind === "broken" && <rect className="piece" transform="rotate(-8 84 84)" x="68" y="70" width="32" height="32" rx="7" fill="var(--rest)" />}
+          {kind === "lost" && <rect className="piece" x="124" y="90" width="26" height="26" rx="6" fill="var(--rest)" />}
+          {kind === "nothing" && <><circle cx="84" cy="78" r="13" fill="none" stroke="currentColor" strokeWidth="5" /><path d="m94 88 9 9" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></>}
+        </g>
       )}
     </svg>
   );
 }
-export const CalcIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><rect x="5" y="3.5" width="14" height="17" rx="3" /><path d="M8.5 8h7M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 16.5h.01M12 16.5h3.5" /></svg>;
-export const ShopIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4.5 10.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7.500M3.500 8.500 5.500 4h13l2 4.500a2.800 2.800 0 0 1-5.600 0 2.900 2.900 0 0 1-5.800 0 2.800 2.800 0 0 1-5.600 0Z" /></svg>;
-export const BellIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M6.500 10a5.500 5.500 0 0 1 11 0c0 5 2 6 2 6h-15s2-1 2-6ZM10 19.500a2.200 2.200 0 0 0 4 0" /></svg>;
-export const GearIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><path d="M4 7.500h9M17 7.500h3M4 16.500h3M11 16.500h9" /><circle cx="15" cy="7.500" r="2.200" /><circle cx="9" cy="16.500" r="2.200" /></svg>;
-/** Bo'sh holat chizmasi: kutayotgan chiziq. */
-export const WaitArt = () => (
-  <svg viewBox="0 0 168 84" aria-hidden="true">
-    <path d="M14 58h140" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    <path d="M22 70l8-12M40 70l8-12M58 70l8-12M76 70l8-12M94 70l8-12M112 70l8-12M130 70l8-12" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" opacity=".35" />
-    <circle cx="104" cy="28" r="11" fill="none" stroke="currentColor" strokeWidth="2.500" strokeDasharray="4 5" />
-  </svg>
+
+/** Kutish: bo'lak burchakka kelib o'tiradi. O'lchami yozuvga moslashadi. */
+export const Loader = ({ label, size = "1.5em" }: { label: string; size?: string }) => (
+  <span className="loader" role="status" style={{ fontSize: "inherit", ["--s" as string]: size }}>
+    <Mark /><span className="vh">{label}</span>
+  </span>
 );
+
+/**
+ * Belgi ma'lumot sifatida: kvadrat butun narx, yashil bo'lakning yuzi sizga qoladigan ulush.
+ * Yuz ulushga teng bo'lishi uchun tomoni ildiz ostidan olinadi.
+ */
+export function Share({ margin, state }: { margin: number; state: ItemState }) {
+  const side = margin > 0 ? Math.sqrt(Math.min(1, margin / 10_000)) : 0;
+  return <span className="share" data-state={state} aria-hidden="true"><i style={{ transform: `scale(${side.toFixed(4)})` }} /></span>;
+}

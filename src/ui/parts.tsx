@@ -5,15 +5,16 @@ import { MAX_SOM } from "@/core/money";
 import type { ItemState } from "@/core/portfolio";
 import { num } from "@/i18n/format";
 import { useT } from "./i18n";
+import { Digits } from "./digits";
 import { StateIcon } from "./icons";
 
-export function Som({ n, className = "" }: { n: number; className?: string }) {
+export function Som({ n, className = "", live = false }: { n: number; className?: string; live?: boolean }) {
   const t = useT();
   const [before, after] = t("som", { n: "|" }).split("|");
   return (
     <span className={className}>
       {before}
-      {num(n)}
+      {live ? <Digits n={n} /> : num(n)}
       <span className="cur">{after?.trim()}</span>
     </span>
   );
@@ -102,28 +103,28 @@ export function Choice<T extends string | number>({ legend, value, options, onCh
 const ORDER: CostKey[] = ["goods", "commission", "logistics", "ads", "tax", "returns", "payout", "other", "capital"];
 
 /** Narx qayerga ketadi: bitta tasma narxning o'zi, bo'laklari xarajatlar. Yig'indi narxga so'migacha teng. */
-export function Parts({ b, notes = {} }: { b: Breakdown; notes?: Partial<Record<CostKey, string>> }) {
+export function Parts({ b, title, notes = {} }: { b: Breakdown; title?: string; notes?: Partial<Record<CostKey, string>> }) {
   const t = useT();
   const shown = ORDER.filter((k) => b.parts[k] !== 0);
   const spent = shown.reduce((s, k) => s + Math.max(0, b.parts[k]), 0);
   const over = Math.max(0, -b.profit);
   return (
     <div>
-      <h3>{t("more.from", { price: t.som(b.price) })}</h3>
-      <div className="tape" aria-hidden="true">
+      <h3>{title ?? t("more.from", { price: t.som(b.price) })}</h3>
+      <div className={over > 0 ? "tape over" : "tape"} aria-hidden="true" style={{ ["--count" as string]: shown.length }}>
         {shown.map((k, i) => <i key={k} style={{ flexGrow: Math.max(0, b.parts[k]), ["--n" as string]: i }} />)}
         {b.profit > 0 && <i className="yours" style={{ flexGrow: b.profit }} />}
         {over > 0 && <b style={{ width: `${(over / spent) * 100}%` }} />}
       </div>
       <ul className="parts">
         {shown.map((k, i) => (
-          <li key={k}>
-            <span className="key" style={{ ["--n" as string]: i }}>{t(`part.${k}`)}{notes[k] && <small>{notes[k]}</small>}</span>
+          <li key={k} style={{ ["--n" as string]: i }}>
+            <span className="key">{t(`part.${k}`)}{notes[k] && <small>{notes[k]}</small>}</span>
             <span className="dots" aria-hidden="true" />
             <span>{num(b.parts[k])}</span>
           </li>
         ))}
-        <li className={`total ${b.profit < 0 ? "loss" : ""}`}>
+        <li className={`total ${b.profit < 0 ? "loss" : ""}`} style={{ ["--n" as string]: shown.length }}>
           <span className="key yours">{b.profit < 0 ? t("part.loss") : t("part.profit")}</span>
           <span className="dots" aria-hidden="true" />
           <span>{num(b.profit)}</span>

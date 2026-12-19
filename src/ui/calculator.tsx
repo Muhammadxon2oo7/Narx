@@ -1,15 +1,17 @@
 "use client";
 import { useMemo, useState } from "react";
-import { breakdown, floorPrice, maxCost, type CostInputs, type CostKey } from "@/core/calc";
+import { breakdown, floorPrice, maxCost, type Breakdown, type CostInputs, type CostKey } from "@/core/calc";
 import { ASSUMED_LITRES, FORM_DEFAULTS, formAssumptions, formInputs, type CalcForm } from "@/core/form";
-import { DEFAULT_MARGIN, floorRange, suggest } from "@/core/scenarios";
+import { DEFAULT_MARGIN, floorRange, suggest, verdictOf } from "@/core/scenarios";
+import { encodeShare } from "@/core/share";
 import { num, pct } from "@/i18n/format";
 import type { PayoutKey, TaxRegime } from "@/tariffs";
 import { litresOf, logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { DiscountCheck, PromoCheck } from "./checks";
 import { useT } from "./i18n";
-import { WaitArt } from "./icons";
+import { Art, Share } from "./icons";
+import { ShareButton } from "./share";
 import { Choice, CopyButton, MoneyField, Parts, Som } from "./parts";
 import { PriceLine } from "./price-line";
 import { Sources } from "./sources";
@@ -19,17 +21,17 @@ type Size = "unknown" | "s" | "m" | "l" | "exact";
 interface SizeState { kind: Size; dims: [string, string, string] }
 type Mode = "sell" | "buy";
 
-export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wanted = DEFAULT_MARGIN }: { popular: PickedCategory[]; fees: FeePack; defaults?: Extra; margin?: number }) {
+export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wanted = DEFAULT_MARGIN, opened, example }: { popular: PickedCategory[]; fees: FeePack; defaults?: Extra; margin?: number; opened?: { cat: PickedCategory; cost: number; price: number } | undefined; example?: Breakdown }) {
   const t = useT();
   const [mode, setMode] = useState<Mode>("sell");
-  const [cat, setCat] = useState<PickedCategory | null>(null);
-  const [cost, setCost] = useState<number | null>(null);
+  const [cat, setCat] = useState<PickedCategory | null>(opened?.cat ?? null);
+  const [cost, setCost] = useState<number | null>(opened?.cost ?? null);
   const [market, setMarket] = useState<number | null>(null);
   const [extra, setExtra] = useState<Extra>(defaults);
   const [margin, setMargin] = useState(wanted);
-  const [size, setSize] = useState<SizeState>({ kind: "unknown", dims: ["", "", ""] });
+  const [size, setSize] = useState<SizeState>(() => sizeFrom(defaults.litres));
   // Sozlamada odatdagidan boshqa soliq turgan bo'lsa, uni odamning o'zi tanlagan.
-  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set(defaults.tax === FORM_DEFAULTS.tax ? [] : ["tax"]));
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set((["tax", "ads", "returns"] as const).filter((k) => defaults[k] !== FORM_DEFAULTS[k])));
   const set = <K extends keyof Extra>(key: K, value: Extra[K]) => {
     setExtra((e) => ({ ...e, [key]: value }));
     setTouched((s) => new Set(s).add(key));
@@ -66,12 +68,13 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
       <div className="stack" id="javob">
         {!ready ? (
           <section className="sheet wait">
-            <WaitArt />
+            {!example && <Art kind="empty" />}
             <h2>{t("calc.waiting")}</h2>
             <p>{t(mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy")}</p>
+            {example && <div className="example"><Parts b={example} title={t("home.example", { price: t.som(example.price) })} /></div>}
           </section>
         ) : mode === "sell" ? (
-          <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin}>
+          <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={cat!.id} start={opened?.price ?? null}>
             {precise}
           </SellAnswer>
         ) : (
@@ -94,7 +97,7 @@ function Nothing({ kind, children }: { kind: "res.none" | "res.big" | "res.buy.n
   );
 }
 
-function SellAnswer({ inputs, form, fees, touched, notes, margin, children }: { margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
+function SellAnswer({ cat, start, inputs, form, fees, touched, notes, margin, children }: { cat: number | null; start: number | null; margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
   const t = useT();
   const floor = floorPrice(inputs);
   const best = floor.ok ? suggest(inputs, margin) : null;
@@ -102,7 +105,7 @@ function SellAnswer({ inputs, form, fees, touched, notes, margin, children }: { 
     const a = formAssumptions(form, fees, touched);
     return a.length > 0 ? floorRange(inputs, a) : null;
   }, [form, fees, touched, inputs]);
-  const [price, setPrice] = useState<number | null>(null);
+  const [price, setPrice] = useState<number | null>(start);
   // Odam chiziqni surgan bo'lsa, o'sha narx qoladi; aks holda tavsiya narx.
   const now = `${inputs.cost}:${inputs.commission}`;
   const [basis, setBasis] = useState(now);
@@ -113,6 +116,7 @@ function SellAnswer({ inputs, form, fees, touched, notes, margin, children }: { 
   if (!floor.ok) return <Nothing kind={floor.reason === "price_too_high" ? "res.big" : "res.none"}>{children}</Nothing>;
   const shown = price ?? best?.price ?? floor.price;
   const b = breakdown(inputs, shown);
+  const code = cat === null ? null : encodeShare({ cat, price: shown, margin, form });
   return (
     <>
       <section className="sheet stack answer" style={{ gap: 26 }}>
@@ -120,26 +124,26 @@ function SellAnswer({ inputs, form, fees, touched, notes, margin, children }: { 
         <div className="pair">
           <div className="stack tight">
             <h2 className="legend">{t("res.atleast")}</h2>
-            <Som n={floor.price} className="big" />
+            <Som n={floor.price} className="big" live />
             <p>{range && range.low !== range.high ? t("res.range", { low: t.som(range.low), high: t.som(range.high) }) : t("res.atleast.note")}</p>
           </div>
           {best && (
             <div className="stack tight">
               <h2 className="legend">{t("res.suggest")}</h2>
-              <Som n={best.price} className="mid" />
+              <Som n={best.price} className="mid" live />
               <p className="muted">{t("res.suggest.note", { profit: t.som(breakdown(inputs, best.price).profit) })}</p>
             </div>
           )}
         </div>
         {best?.reduced && <p className="muted">{t("res.suggest.reduced", { want: pct(margin), got: pct(best.margin) })}</p>}
-        <PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={shown} onChange={setPrice} />
+        <div className="withshare"><Share margin={b.margin} state={verdictOf(b)} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={shown} onChange={setPrice} /></div>
         <div>
           <details><summary>{t("more.title")}</summary><div className="body"><Parts b={b} notes={notes} /><Sources fees={fees} /></div></details>
           <details><summary>{t("set.title")}</summary><div className="body">{children}</div></details>
           <details><summary>{t("cut.title")}</summary><div className="body"><DiscountCheck inputs={inputs} price={shown} /></div></details>
           <details><summary>{t("promo.title")}</summary><div className="body"><PromoCheck inputs={inputs} price={shown} floor={floor.price} /></div></details>
         </div>
-        <div className="row between"><p className="muted">{t("res.advice")}</p><CopyButton value={shown} /></div>
+        <div className="row between"><p className="muted">{t("res.advice")}</p><div className="row"><CopyButton value={shown} />{code && <ShareButton code={code} text={t("card.price", { price: t.som(shown) })} />}</div></div>
       </section>
     </>
   );
@@ -156,7 +160,7 @@ function BuyAnswer({ inputs, price, notes, margin, children }: { margin: number;
     <section className="sheet stack answer" style={{ gap: 26 }}>
       <div className="stack tight">
         <h2 className="legend">{t("res.buy")}</h2>
-        <Som n={buy} className="big" />
+        <Som n={buy} className="big" live />
         <p>{t("res.buy.note", { price: t.som(price), profit: t.som(b.profit) })}</p>
         <p className="muted">{t("res.buy.even", { cost: t.som(even) })}</p>
       </div>
@@ -169,6 +173,7 @@ function BuyAnswer({ inputs, price, notes, margin, children }: { margin: number;
   );
 }
 
+const sizeFrom = (litres: number | null): SizeState => ({ kind: litres === null ? "unknown" : ((["s", "m", "l"] as const).find((k) => SIZE_LITRES[k] === litres) ?? "exact"), dims: ["", "", ""] });
 const SIZE_LITRES: Record<Exclude<Size, "exact">, number | null> = { unknown: null, s: 1, m: 8, l: 30 };
 
 function Precise({ extra, set, fees, size, setSize, margin, setMargin, self }: { size: SizeState; setSize: (s: SizeState) => void; margin: number; setMargin: (v: number) => void; self: boolean; extra: Extra; set: <K extends keyof Extra>(k: K, v: Extra[K]) => void; fees: FeePack }) {

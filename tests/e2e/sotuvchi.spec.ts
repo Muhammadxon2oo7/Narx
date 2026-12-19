@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { encodeShare } from "../../src/core/share";
 import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -106,6 +107,38 @@ test("o'lcham rejim almashganda yo'qolmaydi", async ({ page }) => {
   await page.locator("#summa").fill("300000");
   await page.getByText("Aniqroq hisoblash").click();
   await expect(size()).toBeChecked();
+});
+
+test("raqamlar bir xil kenglikda: narx o'zgarganda qator sakramaydi", async ({ page }) => {
+  await page.goto("/");
+  const widths = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [..."0123456789"].map((c) => {
+      const s = document.createElement("span");
+      s.style.fontSize = "100px";
+      s.textContent = c;
+      document.body.append(s);
+      const w = s.getBoundingClientRect().width;
+      s.remove();
+      return Math.round(w);
+    });
+  });
+  expect(new Set(widths).size).toBe(1);
+});
+
+test("ulashilgan havola aynan o'sha hisobni ochadi, rasmi ham bor", async ({ page }) => {
+  const code = encodeShare({ cat: 11931, price: 109_000, margin: 2_000, form: { cost: 58_000, litres: null, tax: "yatt", ads: 1_000, returns: 500, payout: "biweekly", other: 0, delivery: null } })!;
+  await page.goto(`/?h=${code}`);
+  await expect(page.locator("#summa")).toHaveValue("58\u00A0000");
+  await expect(page.locator(".line output")).toContainText("109\u00A0000");
+  await page.getByText("Batafsil hisob").click();
+  await expect(page.locator(".parts li").filter({ hasText: "Reklamaga" })).toContainText("10\u00A0900");
+  const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(image).toContain(code);
+  const card = await page.request.get(new URL(image!).pathname + new URL(image!).search);
+  expect(card.headers()["content-type"]).toBe("image/png");
+  await page.goto("/?h=h-buzilgan");
+  await expect(page.locator("#summa")).toHaveValue("");
 });
 
 test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
@@ -257,7 +290,7 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/xabarlar", "/dokon/ulash", "/sozlamalar", "/hisob", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/xabarlar", "/dokon/ulash", "/sozlamalar", "/hisob", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path === "/") {
@@ -265,7 +298,8 @@ for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/xabarlar", "/dok
       await page.getByLabel("Bittasini qanchaga oldingiz?").fill("90000");
     }
     for (const s of await page.locator("summary").all()) await s.click();
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    // Cheksiz harakat (kutish belgisi) tugamaydi, almashgan sahifaniki esa bekor bo'ladi.
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)).then(() => {}));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
