@@ -12,6 +12,7 @@ import { gapOf } from "@/core/portfolio";
 import { dayName, num, pct, pctNum, times10 } from "@/i18n/format";
 import type { MarketView } from "@/market/pack";
 import type { ProductView } from "@/server/board";
+import type { OffersView } from "@/server/offers";
 import type { Proof } from "@/server/stats";
 import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
@@ -23,6 +24,7 @@ import { StateIcon } from "./icons";
 import { MarketFold } from "./market";
 import { CopyButton, MoneyField, Parts, Som } from "./parts";
 import { Levels } from "./levels";
+import { Offers } from "./offers";
 import { PriceLine } from "./price-line";
 import { Race } from "./race";
 import { AdviceCard, Rivals } from "./rivals";
@@ -31,7 +33,7 @@ import { Sources } from "./sources";
 const round = (n: number) => Math.round(n / 100) * 100;
 type Patch = Parameters<typeof saveItem>[1];
 
-export function ProductScreen({ view, proof, fees, market, margin, demo, popular, category }: { view: ProductView; proof?: Proof; fees: FeePack; market: MarketView; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
+export function ProductScreen({ view, proof, fees, market, margin, demo, popular, category, offers = null }: { offers?: OffersView | null; view: ProductView; proof?: Proof; fees: FeePack; market: MarketView; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -178,6 +180,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         </div>
         <div>
           <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />
+          {offers && <Offers productId={view.id} offers={offers} demo={demo} />}
           <section className="sheet folds">
             <Fold id="raqobatchilar" title={t("rival.edit")} open={rivalsFirst} value={view.rivals.length > 0 ? t("stats.changes.count", { n: view.rivals.length }) : t("rival.none")}>
               <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />

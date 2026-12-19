@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 /** Har sinovning o'z havolasi bor: havola bir martalik. */
 async function enter(page: Page, n: number) {
   const links = JSON.parse(readFileSync("var/e2e/links.json", "utf8")) as string[];
-  const token = links[n + (test.info().project.name === "telefon" ? 0 : 12)]!;
+  const token = links[n * 2 + (test.info().project.name === "telefon" ? 0 : 1)]!;
   await page.goto(`/kirish#${token}`);
   await page.getByRole("button", { name: "Kirish" }).click();
   await page.waitForURL("**/dokon");
@@ -408,8 +408,11 @@ test("raqobatchilar jadvali: to'ldirib qaytarilsa, tovar sahifasida chiqadi", as
 
 test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovarda bozor o'zgarishi bor", async ({ page }) => {
   await page.goto("/kalkulyator");
-  await page.locator(".foot").getByRole("link", { name: "Narxlar qayerdan olinadi" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Narxlar qayerdan olinadi");
+  await page.locator(".foot").getByRole("link", { name: "Ma\u02BClumot manbalari" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ma\u02BClumot manbalari");
+  await expect(page.getByRole("row", { name: /^Asaxiy/ })).toContainText("Ruxsat bor");
+  await expect(page.getByRole("row", { name: /^Uzum Market/ })).toContainText("Qaror kutyapti");
+  await expect(page.getByRole("row", { name: /^OLX/ })).toContainText("Olinmaydi");
   await expect(page.getByRole("link", { name: "siat.stat.uz" })).toHaveAttribute("href", "https://siat.stat.uz");
   await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
   await page.getByText("Do\u02BBkonlardagi o\u02BBrtacha narxlar").click();
@@ -487,6 +490,19 @@ test("boshqa market: jadvaldan do'kon qo'shiladi, tannarx ketma-ket yoziladi, ja
   const termos = page.locator(".goods tr").filter({ hasText: "Termos WB" });
   await expect(termos).toContainText("125\u00A0000");
   await expect(page.getByText("Kabel WB")).toHaveCount(0);
+});
+
+test("do'kondan topilgan narx: manzili bor, bir bosishda raqobatchiga aylanadi, o'xshashi alohida turadi", async ({ page }) => {
+  await enter(page, 12);
+  await page.goto("/dokon/tovarlar");
+  await page.getByRole("link", { name: /^Termos/ }).first().click();
+  await page.waitForURL(/\/dokon\/\d+$/);
+  const box = page.getByRole("region", { name: "Do\u02BBkonlarda shu tovar" });
+  await expect(box.getByRole("link", { name: /^Asaxiy/ })).toHaveAttribute("href", "https://asaxiy.uz/product/sinov-tovar");
+  await expect(box.getByRole("link", { name: /^Olcha/ })).toBeHidden();
+  await box.getByRole("button", { name: /^Kuzatish ?: Asaxiy/ }).click();
+  await expect(box.getByText("Kuzatuvda")).toBeVisible();
+  await expect(page.locator("#raqobatchilar")).toContainText("Asaxiy");
 });
 
 test("egasi: do'kon uzilsa hamma ma'lumot ketadi", async ({ page }) => {

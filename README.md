@@ -6,7 +6,7 @@ Sotuvchi raqobatchilarini ko'rsatadi. Narxla ularning narxini yozib boradi, soli
 
 Foyda hisobi yordamchi qism: komissiya, yetkazish, soliq va boshqa xarajatlarni ayirib, tavsiya narx zararga tushmasligini tekshiradi.
 
-Uzum do'koni kalit bilan ulanadi. Yandex Market, Wildberries, Ozon yoki boshqa joydagi tovarlar Excel yoki CSV jadvaldan qo'shiladi. Hammasi bitta ro'yxatda va bitta tahlilda turadi.
+Uzum do'koni kalit bilan ulanadi. Wildberries, Ozon yoki boshqa joydagi tovarlar Excel yoki CSV jadvaldan qo'shiladi. Hammasi bitta ro'yxatda va bitta tahlilda turadi.
 
 Narxla do'kondagi narxni o'zgartirmaydi. Uzum bilan faqat o'qish uchun gaplashadi, yozadigan kod yo'q.
 
@@ -36,6 +36,8 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Tahlil | 30 kunda qancha qoladi, pul qayerga ketadi, qaysi tovar va qaysi market keltiradi, narx o'zgarishining natijasi |
 | Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi, Uzumda ham, boshqa do'konda ham |
 | Raqobatchilar jadvali | Ko'p raqobatchi narxi bitta faylda yuklanadi |
+| Do'konlarda shu tovar | Olti ochiq do'kondan topilgan narx, har biri havolasi va o'qilgan vaqti bilan |
+| Manbalar | Har manbaning holati, huquqiy asosi va yangiligi bitta sahifada |
 | Bozorda narxlar | Shu turdagi tovar bir yilda qancha o'zgargani, rasmiy ochiq statistikadan |
 | Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
 | Telegram bot | Xuddi shu hisob suhbatda, raqobatchi havolasini qabul qiladi, tavsiya va xavf haqida yozadi |
@@ -48,7 +50,7 @@ Tovarni bir marta yuklab, Uzum, OLX, Birbir va boshqa marketlarga joylash hamda 
 
 ## Ochiq ma'lumot
 
-Bozor narxlari: O'zbekiston Statistika qo'mitasi, [siat.stat.uz](https://siat.stat.uz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kerakli ko'rsatkichlar tanlab olingan va 12 oylik o'zgarish hisoblangan.
+Valyuta kursi: O'zbekiston Markaziy banki, [cbu.uz](https://cbu.uz). Bozor narxlari: O'zbekiston Statistika qo'mitasi, [siat.stat.uz](https://siat.stat.uz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kerakli ko'rsatkichlar tanlab olingan va 12 oylik o'zgarish hisoblangan.
 
 ## Tekshirish
 

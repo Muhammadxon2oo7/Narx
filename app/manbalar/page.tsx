@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { dayName, monthName, num, signed, translator, type MessageKey } from "@/i18n";
+import { dayName, momentName, monthName, num, signed, translator } from "@/i18n";
 import { SOURCE, storePrice, typeChange } from "@/market";
+import { CCY, RATES } from "@/market/cbu";
 import { USED_CODES } from "@/market/map";
+import { api } from "@/server/api";
+import { enabled, SOURCES } from "@/sources/registry";
+import { groupOf, SourceTable } from "@/ui/source-table";
 import { currentMarket } from "@/server/market";
 import { currentLang } from "@/server/web";
 import { feePack } from "@/tariffs";
@@ -19,15 +23,32 @@ export default async function Where() {
   const pack = await currentMarket();
   const goods = Object.keys(pack.store.rows).flatMap((k) => storePrice(pack, Number(k), lang) ?? []);
   const types = [...USED_CODES.items].flatMap((c) => typeChange(pack, c, lang) ?? []).sort((a, b) => b.year - a.year);
-  const ways = (keys: readonly string[]) => (
-    <dl className="promise">{keys.map((k) => <div key={k}><dt>{t(`mnb.${k}` as MessageKey)}</dt><dd>{t(`mnb.${k}.text` as MessageKey)}</dd></div>)}</dl>
-  );
+  const shops = groupOf(SOURCES, "shops");
+  const live = await api.sources().catch(() => null);
+  const sum = (k: "pages" | "offers" | "fresh") => (live?.shops ?? []).reduce((n, h) => n + h[k], 0);
+  const last = (live?.shops ?? []).map((h) => h.read_at).filter((x) => x !== null).sort().at(-1) ?? null;
+  const rate = (live?.rates ?? RATES).at(-1)!;
   return (
     <div className="wrap">
       <article className="stack" style={{ gap: 44 }}>
-        <header className="stack tight"><h1>{t("market.more")}</h1><p className="lead">{t("mnb.lead")}</p></header>
-        <section className="stack"><h2>{t("mnb.rival")}</h2><p>{t("mnb.rival.text")}</p>{ways(["ext", "link", "table", "service"])}</section>
-        <section className="stack"><h2>{t("mnb.own")}</h2>{ways(["key", "file"])}</section>
+        <header className="stack tight"><h1>{t("market.more")}</h1><p className="lead">{t("so.lead")}</p></header>
+        {live ? (
+          <ul className="tiles">
+            {([["so.sum.on", num(shops.filter((s) => enabled(s.id)).length)], ["so.sum.pages", num(sum("pages"))], ["so.sum.read", num(sum("offers")), t("so.sum.fresh"), num(sum("fresh"))], ["so.sum.last", last ? momentName(lang, last) : t("so.none")]] as const).map(([k, v, note, n]) => (
+              <li className="tile" key={k}><span>{t(k)}</span><b>{v}</b>{note && <span className="muted">{note}: {n}</span>}</li>
+            ))}
+          </ul>
+        ) : <p className="muted">{t("so.nolive")}</p>}
+        <section className="stack"><h2>{t("so.shops")}</h2><p style={{ maxWidth: "64ch" }}>{t("so.shops.text")}</p><SourceTable t={t} list={shops} live={live?.shops ?? []} /></section>
+        <section className="stack">
+          <h2>{t("so.how")}</h2>
+          <dl className="promise">{([1, 2, 3, 4] as const).map((n) => <div key={n}><dt>{t(`so.how.${n}`)}</dt><dd>{t(`so.how.${n}.text`)}</dd></div>)}</dl>
+        </section>
+        {(["seller", "open", "rules"] as const).map((g) => <section className="stack" key={g}><h2>{t(`so.${g}`)}</h2><SourceTable t={t} list={groupOf(SOURCES, g)} /></section>)}
+        <section className="stack">
+          <h2>{t("so.rates", { day: dayName(lang, rate.day, true) })}</h2>
+          <dl className="three rates">{CCY.map((c) => <div key={c}><dt>{c}</dt><dd>{t.som(Math.round(rate.rates[c]))}</dd></div>)}</dl>
+        </section>
         <section className="stack">
           <h2>{t("mnb.market")}</h2>
           <p>{t("mnb.market.text")}</p>

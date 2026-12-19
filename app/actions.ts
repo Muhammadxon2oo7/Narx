@@ -63,6 +63,7 @@ export const saveSettings = async (values: SettingsPatch) => run(api.saveSetting
 export const saveItem = async (id: number, values: ItemValues, all = false) => run(api.saveItem(id, values, all), fail("error.save"), "/");
 
 export const addRival = async (productId: number, link: string, price: number) => run(api.addRival(productId, link, price), fail("error.save"));
+export const watchOffer = async (productId: number, offerId: number) => run(api.watchOffer(productId, offerId), fail("error.save"));
 export const updateRival = async (id: number, price: number) => run(api.updateRival(id, price), fail("error.save"));
 export const removeRival = async (id: number) => run(api.removeRival(id), fail("error.save"));
 export const trustRival = async (id: number) => run(api.trustRival(id), fail("error.save"));

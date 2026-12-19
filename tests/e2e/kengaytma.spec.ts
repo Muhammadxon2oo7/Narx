@@ -22,7 +22,7 @@ test("yuklab olingan kengaytma: kod bilan ulanadi, faqat kuzatuvdagi tovar narxi
     await context.route("https://uzum.uz/**", (r) => r.fulfill({ contentType: "text/html", body: uzum(Number(/-(\d+)/.exec(r.request().url())![1]), price) }));
 
     const page = await context.newPage();
-    await page.goto(`/kirish#${(JSON.parse(readFileSync("var/e2e/links.json", "utf8")) as string[])[11 + 12]}`);
+    await page.goto(`/kirish#${(JSON.parse(readFileSync("var/e2e/links.json", "utf8")) as string[])[11 * 2 + 1]}`);
     await page.getByRole("button", { name: "Kirish" }).click();
     await page.waitForURL("**/dokon");
     await page.goto("/kengaytma");
