@@ -33,12 +33,12 @@ function Row({ x, fees, base }: { x: Task; fees: { now: number; after: number };
   const raise = x.kind === "rival" && x.to !== null && x.to > x.price;
   const icon = <span className={`mark-of ${raise ? "ok" : tone}`}><StateIcon state={raise ? "ok" : tone} /></span>;
   if (x.kind === "promo" || x.kind === "cost") {
-    const text = x.kind === "cost" ? t("todo.cost.text") : (["good", "bad", "unknown"] as const).filter((k) => x[k] > 0).map((k) => t(`todo.promo.${k}`, { n: x[k] })).join(" ");
+    const text = x.kind === "cost" ? t("todo.cost.text") : (["good", "weak", "bad", "unknown"] as const).filter((k) => x[k] > 0).map((k) => t(`todo.promo.${k}`, { n: x[k] })).join(" ");
     const to = x.kind === "promo" ? `${base}/tovarlar?f=promo` : base === "/dokon" ? "/dokon/tannarx" : `${base}/tovarlar?f=unknown`;
     return (
       <>
         {icon}
-        <p><b>{x.kind === "cost" ? t(x.part === 0 ? "todo.cost" : x.count === 0 ? "todo.cost.part" : "todo.cost.both", { n: num(x.count || x.part), m: num(x.part) }) : t("todo.promo", { n: num(x.good + x.bad + x.unknown) })}</b><span>{text}</span></p>
+        <p><b>{x.kind === "cost" ? t(x.part === 0 ? "todo.cost" : x.count === 0 ? "todo.cost.part" : "todo.cost.both", { n: num(x.count || x.part), m: num(x.part) }) : t("todo.promo", { n: num(x.good + x.weak + x.bad + x.unknown) })}</b><span>{text}</span></p>
         <Link className="btn soft small" href={to}>{t(x.kind === "cost" ? "todo.write" : "todo.see")}</Link>
       </>
     );

@@ -243,6 +243,9 @@ test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun
     await expect(page).toHaveURL(/tovarlar\?f=/);
     await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(n);
   }
+  // Tushirish tavsiyasi yonida uning narxi ham aytiladi, telefonda ham.
+  await page.goto("/namuna/tovarlar");
+  await expect(page.getByText("barobar ko\u02BBp sotish kerak").first()).toBeVisible();
   await page.goto("/namuna/1");
   await expect(page.getByRole("heading", { name: "Hozirgi narx haqida" })).toBeVisible();
   const day = page.getByRole("slider", { name: /Kunni tanlang/ });

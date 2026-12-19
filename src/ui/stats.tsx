@@ -168,7 +168,7 @@ function Trials({ stats, base }: Props) {
                         <p>{current ? t("stats.best.change", { price: t.som(best.price), sum: t.som(round(best.perDay)), now: t.som(price), left: t.som(round(current.perDay)) })
                           : t("stats.best.unknown", { price: t.som(best.price), sum: t.som(round(best.perDay)) })}</p>
                       </div>
-                      <CopyButton value={best.price} />
+                      <Link className="btn soft small" href={`${base}/${id}`} transitionTypes={["ichkari"]}>{t("todo.see")}</Link>
                     </li>
                   ))}
                 </ul>

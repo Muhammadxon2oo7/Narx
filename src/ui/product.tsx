@@ -159,7 +159,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
           {best && !ruled && (
             <div className="row between advice">
-              <p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 10) * 10) })}</span></p>
+              <p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.round(best.margin / 10) * 10) })}</span></p>
               <a className="btn small" href="#raqobatchilar">{t("rival.add")}</a>
             </div>
           )}
@@ -229,7 +229,7 @@ function Why({ state, inputs, price, floor }: { state: ReturnType<typeof verdict
   return (
     <div className="why">
       <h3>{t("item.why")}</h3>
-      <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pctNum(share), m: pctNum(Math.trunc(b.margin / 10) * 10) })}</p>
+      <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pctNum(share), m: pctNum(Math.round(b.margin / 10) * 10) })}</p>
     </div>
   );
 }

@@ -6,11 +6,12 @@ import { breakdown, floorPrice, type CostInputs } from "@/core/calc";
 import { FORM_DEFAULTS, formInputs, type CalcForm } from "@/core/form";
 import { OFFERED, type Market } from "@/core/market";
 import { gapOf } from "@/core/portfolio";
-import { suggest, verdictOf } from "@/core/scenarios";
+import { comparePrices, suggest, verdictOf } from "@/core/scenarios";
 import { pct, pctNum } from "@/i18n/format";
 import type { FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { useT } from "./i18n";
+import { Times } from "./checks";
 import { Art } from "./icons";
 import { Choice, MoneyField, PercentField, Som } from "./parts";
 import { AdviceCard } from "./rivals";
@@ -102,6 +103,8 @@ function Answer({ price, inputs, foes, margin, inline = false }: { /** Shakl ich
   const rivals = foes.map((f, id) => ({ id, price: f.price, prev: null, changed_at: null, seen_at: new Date(0).toISOString(), in_stock: true, title: f.name, seller: f.name, source: "hand" as const, url: null, fresh: true, days: [] }));
   const advice = advise({ inputs, price, dayStart: price, movesToday: 0, rule: "cheaper", margin, rivals, now: 0 });
   const best = inputs && floor?.ok ? suggest(inputs, margin) : null;
+  // Tushirish tavsiya qilinsa, buning narxi ham aytiladi.
+  const times = inputs && advice.kind === "move" && advice.price < price ? comparePrices(inputs, price, advice.price).salesTimes10 : null;
   const state = now && verdictOf(now);
   return (
     <section className={inline ? "stack" : "sheet stack"} style={{ gap: 18 }} aria-live={inline ? "off" : "polite"}>
@@ -112,8 +115,8 @@ function Answer({ price, inputs, foes, margin, inline = false }: { /** Shakl ich
       </dl>
       {!inputs && <p>{t("hand.nocost")}</p>}
       {floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-      {floor?.ok && lowest !== null && <AdviceCard advice={advice} rivals={rivals} demo losing={state === "loss"} onTrust={() => undefined} />}
-      {floor?.ok && lowest === null && best && <div className="advice"><p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 10) * 10) })}</span></p></div>}
+      {floor?.ok && lowest !== null && <AdviceCard advice={advice} rivals={rivals} demo losing={state === "loss"} onTrust={() => undefined} more={times !== null && times > 10 ? <Times n={times} /> : null} />}
+      {floor?.ok && lowest === null && best && <div className="advice"><p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.round(best.margin / 10) * 10) })}</span></p></div>}
       {floor?.ok && <p className="muted">{t("hand.assumed", { ads: pct(inputs!.ads), returns: pct(inputs!.returns) })}</p>}
     </section>
   );

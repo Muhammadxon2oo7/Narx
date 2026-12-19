@@ -145,7 +145,7 @@ function Act({ i, base }: { i: RowView; base: string }) {
   if (i.need !== null) return <Link className="textbtn" href={`${base}/${i.id}`}>{t(i.need === "cost" ? "g.do.cost" : "g.do.category")}</Link>;
   if (i.advice === "move" && i.to !== null) {
     const times = i.to < i.price && i.profit !== null ? effort({ profit: i.profit, gain: i.gain }) : null;
-    return <><CopyButton value={i.to} short /><small>{t(i.to > i.price ? "g.up" : "g.down")}{times !== null && times > 1 && <span className="far">, {t("g.times", { k: String(times).replace(".", ",") })}</span>}</small></>;
+    return <><CopyButton value={i.to} short /><small>{t(i.to > i.price ? "g.up" : "g.down")}{times !== null && times > 1 && <span>, {t("g.times", { k: String(times).replace(".", ",") })}</span>}</small></>;
   }
   if (i.advice === "below_floor" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t("g.even")}</small></>;
   if (i.advice === "no_rival") return <Link className="textbtn" href={`${base}/${i.id}#raqobatchilar`}>{t(i.watched > 0 ? "g.do.fresh" : "g.do.rival")}</Link>;
