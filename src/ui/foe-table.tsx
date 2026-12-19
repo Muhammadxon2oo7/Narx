@@ -33,7 +33,7 @@ export function FoeTable({ foes, base }: { foes: Foe[]; base: "/namuna" | "/doko
           <Head columns={COLUMNS} order={order} pick={pick} />
           <tbody role="rowgroup">
             {(all ? list : list.slice(0, PAGE)).map((f) => (
-              <tr role="row" key={f.name}>
+              <tr role="row" key={f.key}>
                 <th role="rowheader" scope="row"><div className="what"><Link href={`${base}/bozor?q=${encodeURIComponent(f.name)}`} transitionTypes={["yon"]}>{f.name}</Link></div></th>
                 <td role="cell" className="n" data-l={t("foe.goods")}>{num(f.goods)}</td>
                 <td role="cell" className="n" data-l={t("m.f.cheaper")}><span className={f.cheaper > 0 ? "attention" : ""}>{num(f.cheaper)}</span></td>

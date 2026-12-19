@@ -47,7 +47,7 @@ function Row({ x, fees, base }: { x: Task; fees: { now: number; after: number };
   const som = (n: number | null) => (n === null ? "" : t.som(n));
   const v = { price: t.som(x.price), floor: som(x.floor), profit: t.som(Math.abs(x.profit)), to: som(x.to), gain: som(x.gain), rival: som(x.rival), now: t.som(fees.now), after: t.som(fees.after), k: times === null ? "" : String(times).replace(".", ",") };
   // Bozor noma'lum bo'lsa, buni yashirmaymiz: son faqat o'z xarajatingizdan chiqqan.
-  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : x.kind === "check" && x.rival !== null && x.rival > x.price ? "todo.check.up" : `todo.${x.kind}.text` as const)
+  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : x.kind === "check" && x.rival !== null && x.rival > x.price ? "todo.check.up" : x.step ? "todo.thin.step" : `todo.${x.kind}.text` as const)
     : x.floor === null ? "todo.loss.none" : x.gain !== null ? "todo.loss.market" : x.rival !== null ? "todo.loss.hold" : "todo.loss.alone";
   const value = x.kind === "loss" && x.gain === null && x.floor !== null && steep(x) ? x.floor : x.to;
   return (
