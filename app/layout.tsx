@@ -9,7 +9,7 @@ import { currentLang, me, THEME } from "@/server/web";
 import { I18n } from "@/ui/i18n";
 import { Met } from "@/ui/met";
 import { Mark } from "@/ui/icons";
-import { LangSwitch, Nav } from "@/ui/nav";
+import { LangSwitch, Side, Tabs, TopNav } from "@/ui/nav";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,8 +47,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   // Server javob bermasa ham sahifaning o'zi ochiladi.
   const known = await me().catch(() => undefined);
   const unseen = known?.unseen ?? 0;
-  // Server javob bermasa, odam kirgan-kirmagani noma'lum: menyusi almashib ketmasin.
-  const guest = known === null;
+  // Server javob bermasa, odam kirgan-kirmagani noma'lum: menyusi almashib ketmasin. Do'koni yo'q odamga namuna ko'rinadi.
+  const guest = known === null || known?.shops.length === 0;
+  const shop = known?.shops.length === 1 ? known.shops[0]!.name : t("nav.shop");
   const jar = await cookies();
   const theme = jar.get(THEME)?.value;
   return (
@@ -60,19 +61,22 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <header className="top">
             <div className="wrap">
               <Link className="brand" href="/"><Mark live={!jar.has("tanish")} />Narxla</Link>
-              <Nav kind="nav" unseen={unseen} guest={guest} />
+              <TopNav guest={guest} />
               <span className="push" />
               <LangSwitch />
             </div>
           </header>
-          <main id="asosiy" tabIndex={-1}><ViewTransition default={{ yon: "yon", ichkari: "ichkari", orqaga: "orqaga", default: "none" }}>{children}</ViewTransition></main>
+          <div className="frame">
+            <Side unseen={unseen} guest={guest} shop={shop} />
+            <main id="asosiy" tabIndex={-1}><ViewTransition default={{ yon: "yon", ichkari: "ichkari", orqaga: "orqaga", default: "none" }}>{children}</ViewTransition></main>
+          </div>
           <footer className="foot">
             <div className="wrap">
               <span>{t("shop.readonly")}</span>
-              <span className="row"><Link href="/manbalar">{t("market.more")}</Link><Link href="/hisob">{t("nav.how")}</Link>{guest && <Link href="/sozlamalar">{t("nav.settings")}</Link>}</span>
+              <span className="row"><Link href="/manbalar">{t("market.more")}</Link><Link href="/hisob">{t("nav.how")}</Link><Link className="only-phone" href="/kalkulyator">{t("nav.calc")}</Link><Link className="only-phone" href="/sozlamalar">{t("nav.settings")}</Link></span>
             </div>
           </footer>
-          <Nav kind="tabs" unseen={unseen} guest={guest} />
+          <Tabs unseen={unseen} guest={guest} />
           <Met />
         </I18n>
       </body>

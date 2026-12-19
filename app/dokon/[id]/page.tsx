@@ -14,5 +14,5 @@ export default async function Item(props: Props) {
   const found = await find(Number((await props.params).id));
   if (!found) redirect("/dokon/ulash");
   if (!found.item) notFound();
-  return <ProductScreen key={found.item.view.id} {...found.item} demo={false} />;
+  return <div className="wrap page stack"><ProductScreen key={found.item.view.id} {...found.item} demo={false} /></div>;
 }

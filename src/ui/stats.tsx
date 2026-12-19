@@ -7,6 +7,7 @@ import type { MarketTypes } from "@/server/market-view";
 import type { ItemStat, Month, Stats } from "@/server/stats";
 import { Fold } from "./fold";
 import { useT } from "./i18n";
+import { Levels } from "./levels";
 import { MarketTypesView } from "./market";
 import { CopyButton, Parts, Som } from "./parts";
 
@@ -168,22 +169,6 @@ function Items({ items, base }: { items: ItemStat[]; base: string }) {
         </div>
       ))}
     </>
-  );
-}
-
-function Levels({ found: { levels, best } }: { found: Stats["best"][number]["found"] }) {
-  const t = useT();
-  const most = Math.max(...levels.map((x) => Math.abs(x.perDay)), 1);
-  return (
-    <ul className="levels">
-      {levels.map((l) => (
-        <li key={l.price}>
-          <span>{num(l.price)}</span>
-          <i aria-hidden="true"><b className={l.perDay < 0 ? "loss" : l.price === best.price ? "yours" : ""} style={{ width: `${Math.max(2, (Math.abs(l.perDay) / most) * 100)}%` }} /></i>
-          <span>{num(round(l.perDay))}<small>{t("stats.best.days", { n: l.days })}</small></span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

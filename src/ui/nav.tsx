@@ -5,38 +5,69 @@ import { useTransition } from "react";
 import { setLang } from "../../app/actions";
 import type { Lang, MessageKey } from "@/i18n/format";
 import { useT } from "./i18n";
-import { AddIcon, BellIcon, CalcIcon, GearIcon, ShopIcon, StatsIcon } from "./icons";
+import { AddIcon, BellIcon, CalcIcon, GearIcon, GoodsIcon, MarketIcon, ShopIcon, StatsIcon } from "./icons";
 
-interface Item { key: MessageKey; href: string; match: (p: string) => boolean; Icon: () => React.ReactNode }
-const ITEMS: Item[] = [
-  { key: "nav.calc", href: "/kalkulyator", match: (p) => p === "/kalkulyator" || p === "/hisob", Icon: CalcIcon },
-  { key: "nav.shop", href: "/dokon", match: (p) => p.startsWith("/dokon") || p.startsWith("/namuna"), Icon: ShopIcon },
-  { key: "nav.stats", href: "/tahlil", match: (p) => p === "/tahlil", Icon: StatsIcon },
-  { key: "nav.alerts", href: "/xabarlar", match: (p) => p === "/xabarlar", Icon: BellIcon },
-  { key: "nav.settings", href: "/sozlamalar", match: (p) => p === "/sozlamalar", Icon: GearIcon },
-];
-/** Kirmagan odamda do'kon ham, xabar ham yo'q: bo'limlar o'rniga ko'rib chiqsa bo'ladigan narsalar turadi. */
-const GUEST: Item[] = [
-  ITEMS[0]!,
-  { key: "nav.demo", href: "/namuna", match: (p) => p.startsWith("/namuna"), Icon: ShopIcon },
-  ITEMS[2]!,
-  { key: "nav.add", href: "/dokon/ulash", match: (p) => p === "/dokon/ulash", Icon: AddIcon },
-];
+interface Item { key: MessageKey; href: string; on: RegExp; Icon: () => React.ReactNode }
+/** Ish joyi: bu sahifalarda yon menyu turadi. Qolganlari (bosh sahifa, manbalar) oddiy o'qiladigan sahifa. */
+const APP = /^\/(namuna|dokon|tahlil|xabarlar|sozlamalar|kalkulyator|kengaytma)(\/|$)/;
 
-export function Nav({ kind, unseen, guest }: { kind: "nav" | "tabs"; unseen: number; guest: boolean }) {
+/** Namunani ko'rayotgan egasi ham namuna ichida yuradi: bo'limlar bir do'kondan ikkinchisiga sakramaydi. */
+function menu(path: string, guest: boolean): Record<"work" | "tools" | "tabs", Item[]> {
+  const base = guest || path.startsWith("/namuna") ? "/namuna" : "/dokon";
+  const work: Item[] = [
+    { key: "nav.home", href: base, on: /^\/(namuna|dokon)$/, Icon: ShopIcon },
+    { key: "nav.goods", href: `${base}/tovarlar`, on: /^\/(namuna|dokon)\/(tovarlar|tannarx|\d+)$/, Icon: GoodsIcon },
+    { key: "nav.market", href: `${base}/bozor`, on: /^\/(namuna|dokon)\/(bozor|raqobatchilar)$|^\/kengaytma$/, Icon: MarketIcon },
+    { key: "nav.stats", href: "/tahlil", on: /^\/tahlil$/, Icon: StatsIcon },
+    { key: "nav.alerts", href: "/xabarlar", on: /^\/xabarlar$/, Icon: BellIcon },
+  ];
+  const add: Item = { key: guest ? "nav.add" : "nav.more", href: "/dokon/ulash", on: /^\/dokon\/ulash$/, Icon: AddIcon };
+  return {
+    work,
+    tools: [{ key: "nav.calc", href: "/kalkulyator", on: /^\/kalkulyator$/, Icon: CalcIcon }, add, { key: "nav.settings", href: "/sozlamalar", on: /^\/sozlamalar$/, Icon: GearIcon }],
+    // Telefonda beshta joy bor. Kirmagan odamga xabar emas, do'kon qo'shish kerakroq.
+    tabs: guest ? [...work.slice(0, 4), { ...add, key: "nav.add.short" }] : work,
+  };
+}
+
+function Row({ item: { key, href, on, Icon }, path, unseen }: { item: Item; path: string; unseen: number }) {
+  const t = useT();
+  return (
+    <Link href={href} transitionTypes={["yon"]} aria-current={on.test(path) ? "page" : undefined}>
+      <Icon />{t(key)}
+      {href === "/xabarlar" && unseen > 0 && <span className="dot"><span className="vh">{unseen}</span></span>}
+    </Link>
+  );
+}
+
+export function Side({ unseen, guest, shop }: { unseen: number; guest: boolean; shop: string | null }) {
   const t = useT();
   const path = usePathname();
+  if (!APP.test(path)) return null;
+  const { work, tools } = menu(path, guest);
+  const demo = guest || path.startsWith("/namuna");
   return (
-    <nav className={kind} aria-label={t(kind === "nav" ? "nav.main" : "nav.bottom")}>
-      {(guest ? GUEST : ITEMS).map(({ key, href, match, Icon }) => (
-        <Link key={href} href={href} transitionTypes={["yon"]} aria-current={match(path) ? "page" : undefined}>
-          {kind === "tabs" && <Icon />}
-          {t(key)}
-          {href === "/xabarlar" && unseen > 0 && <span className="dot"><span className="vh">{unseen}</span></span>}
-        </Link>
-      ))}
-    </nav>
+    <aside className="side">
+      <p className="which"><b>{demo ? t("shop.demo.name") : shop}</b>{demo && <small>{t("side.demo")}</small>}</p>
+      <nav aria-label={t("nav.main")}>{work.map((x) => <Row key={x.href} item={x} path={path} unseen={unseen} />)}</nav>
+      <nav aria-label={t("nav.tools")}>{tools.map((x) => <Row key={x.href} item={x} path={path} unseen={0} />)}</nav>
+    </aside>
   );
+}
+
+/** Ish joyidan tashqarida yuqoridagi qisqa menyu. */
+export function TopNav({ guest }: { guest: boolean }) {
+  const t = useT();
+  const path = usePathname();
+  if (APP.test(path)) return null;
+  const list = [[guest ? "nav.demo" : "nav.shop", guest ? "/namuna" : "/dokon"], ["nav.calc", "/kalkulyator"], ["market.more", "/manbalar"]] as const;
+  return <nav className="nav" aria-label={t("nav.main")}>{list.map(([key, href]) => <Link key={href} href={href} transitionTypes={["yon"]} aria-current={path === href ? "page" : undefined}>{t(key)}</Link>)}</nav>;
+}
+
+export function Tabs({ unseen, guest }: { unseen: number; guest: boolean }) {
+  const t = useT();
+  const path = usePathname();
+  return <nav className="tabs" aria-label={t("nav.bottom")}>{menu(path, guest).tabs.map((x) => <Row key={x.href} item={x} path={path} unseen={unseen} />)}</nav>;
 }
 
 const SHORT: { code: Lang; label: string; name: string }[] = [

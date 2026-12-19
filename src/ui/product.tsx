@@ -8,9 +8,11 @@ import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from 
 import { ASSUMED_LITRES, ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
 import { comparePrices, floorRange, suggest, verdictOf } from "@/core/scenarios";
-import { dayName, num, pct, pctNum } from "@/i18n/format";
+import { gapOf } from "@/core/portfolio";
+import { dayName, num, pct, pctNum, times10 } from "@/i18n/format";
 import type { MarketView } from "@/market/pack";
 import type { ProductView } from "@/server/board";
+import type { Proof } from "@/server/stats";
 import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { DiscountCheck, PromoCheck, Times } from "./checks";
@@ -19,14 +21,16 @@ import { Fold } from "./fold";
 import { StateIcon } from "./icons";
 import { MarketFold } from "./market";
 import { CopyButton, MoneyField, Parts, Som } from "./parts";
+import { Levels } from "./levels";
 import { PriceLine } from "./price-line";
+import { Race } from "./race";
 import { AdviceCard, Rivals } from "./rivals";
 import { Sources } from "./sources";
-import { History } from "./spark";
 
+const round = (n: number) => Math.round(n / 100) * 100;
 type Patch = Parameters<typeof saveItem>[1];
 
-export function ProductScreen({ view, fees, market, margin, demo, popular, category }: { view: ProductView; fees: FeePack; market: MarketView; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
+export function ProductScreen({ view, proof, fees, market, margin, demo, popular, category }: { view: ProductView; proof?: Proof; fees: FeePack; market: MarketView; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -101,45 +105,51 @@ export function ProductScreen({ view, fees, market, margin, demo, popular, categ
       <p className="saving muted" role="status">{demo ? t("item.demo.nosave") : saved ? <span className={saved.ok ? "" : "err"}>{t(saved.ok ? "saved" : saved.error!)}</span> : null}</p>
     </div>
   );
-  const rivalsNow = view.rivals.filter((r) => r.in_stock && r.fresh).map((r) => r.price);
-  const span = view.history.map((d) => [d.low, d.high]).flat();
-  const [low, high] = [Math.min(...span), Math.max(...span)];
+  const live = view.rivals.filter((r) => r.in_stock && r.fresh).map((r) => r.price);
+  const lowest = live.length > 0 ? Math.min(...live) : null;
+  const gap = lowest === null ? null : gapOf(view.price, lowest);
   const risky = view.oldPrice === "too_high";
+  // Sahifada bitta tavsiya narx bor: kartadagi va chiziqdagi son har doim bir xil.
+  const aim = ruled ? (advice.kind === "move" || (advice.kind === "below_floor" && state === "loss") ? advice.price : null) : (best?.price ?? null);
+  const base = demo ? "/namuna" : "/dokon";
+  const last = proof?.last ?? null;
   return (
-    <div className="wrap stack" style={{ gap: 20 }}>
-      <Link className="textbtn" transitionTypes={["orqaga"]} href={demo ? "/namuna" : "/dokon"}>{t("back")}</Link>
-      <header className="stack tight">
+    <>
+      <header className="pagehead">
+        <Link className="textbtn" transitionTypes={["orqaga"]} href={`${base}/tovarlar`}>{t("nav.goods")}</Link>
         <h1>{view.title}</h1>
-        {view.siblings.length === 0 ? view.variant && <p className="lead">{view.variant}</p> : (
+        {view.siblings.length === 0 ? view.variant && <p className="muted">{view.variant}</p> : (
           <nav className="filters" aria-label={t("item.variants")}>
-            {view.siblings.map((s) => <Link className="chip" key={s.id} href={`${demo ? "/namuna" : "/dokon"}/${s.id}`} replace transitionTypes={["yon"]} aria-current={s.id === view.id ? "page" : undefined}><StateIcon state={s.state} />{s.variant ?? s.id}</Link>)}
+            {view.siblings.map((s) => <Link className="chip" key={s.id} href={`${base}/${s.id}`} replace transitionTypes={["yon"]} aria-current={s.id === view.id ? "page" : undefined}><StateIcon state={s.state} />{s.variant ?? s.id}</Link>)}
           </nav>
         )}
       </header>
-      <div className="duo">
-        <div className="stack">
-          {formFirst && <section className="sheet stack"><h2>{t("item.data")}</h2>{data}</section>}
-          <section className="sheet stack" style={{ gap: 20 }}>
-            <div className="pair">
-              <div className="stack tight"><h2 className="legend">{t("item.now")}</h2><Som n={view.price} className="big" /></div>
-              {now && <div className="stack tight"><h2 className="legend">{t(now.profit < 0 ? "item.loss" : "item.left")}</h2><Som n={Math.abs(now.profit)} className={`mid ${state}`} /></div>}
+      {formFirst && <section className="sheet stack"><h2>{t("item.data")}</h2>{data}</section>}
+      <div className="decide">
+        <div>
+        <section className="sheet stack" style={{ gap: 20 }} aria-label={t("place.to")}>
+          <dl className="three">
+            <div><dt>{t("item.now")}</dt><dd><Som n={view.price} /></dd></div>
+            <div><dt>{t("item.low")}</dt><dd>{lowest === null ? <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
+            <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <Som n={Math.abs(now.profit)} /> : <span className="unknown">{t("item.low.none")}</span>}</dd></div>
+          </dl>
+          {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
+          {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
+          {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
+          {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} />}
+          {best && !ruled && (
+            <div className="row between advice">
+              <p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 100) * 100) })}</span></p>
+              <a className="btn small" href="#raqobatchilar">{t("rival.add")}</a>
             </div>
-            {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
-            {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
-            {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-            {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} />}
-            {best && !ruled && (
-              <div className="row between">
-                <p><b>{t("item.suggest", { price: t.som(best.price) })}</b><br /><span className="muted">{t("item.suggest.text", { profit: t.som(breakdown(inputs!, best.price).profit) })} {dearer(best.price)}</span></p>
-                <CopyButton value={best.price} />
-              </div>
-            )}
-            {view.promo && <Promo view={view} inputs={inputs} />}
-            {verdict && floor?.ok && <Why state={verdict} inputs={inputs!} price={view.price} floor={floor.price} />}
-          </section>
+          )}
+          {last && <p>{t("item.last", { was: t.som(last.was), price: t.som(last.price), day: dayName(t.lang, last.day) })} <span className="muted">{last.effect ? <>{t("stats.effect", { a: times10(last.effect.before10), b: times10(last.effect.after10), x: t.som(round(last.effect.perDayBefore)), y: t.som(round(last.effect.perDayAfter)) })}{last.price < last.was && last.effect.perDayAfter < last.effect.perDayBefore && aim !== null && aim < view.price && <b className="attention"> {t("item.last.care")}</b>}</> : t("stats.effect.wait")}</span></p>}
+          {view.promo && <Promo view={view} inputs={inputs} />}
+        </section>
           {inputs && floor?.ok && (
             <section className="sheet stack" style={{ gap: 18 }}>
-              <PriceLine inputs={inputs} floor={floor.price} suggested={advice.kind === "move" && ruled ? advice.price : (best?.price ?? null)} value={price} onChange={setPrice} />
+              <PriceLine inputs={inputs} floor={floor.price} suggested={aim} value={price} onChange={setPrice} />
+              {verdict && <Why state={verdict} inputs={inputs} price={view.price} floor={floor.price} />}
               <div className="folds">
                 <Fold title={t("more.title")}><Parts b={breakdown(inputs, price)} notes={notes} />{range && range.low !== range.high && <p className="muted">{t("res.range.short", { low: t.som(range.low), high: t.som(range.high) })}</p>}{uzum && <Sources fees={fees} />}</Fold>
                 <Fold title={t("cut.title")}><DiscountCheck inputs={inputs} price={price} /></Fold>
@@ -148,20 +158,21 @@ export function ProductScreen({ view, fees, market, margin, demo, popular, categ
             </section>
           )}
         </div>
-        <div className="stack">
+        <div>
+          <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />
           <section className="sheet folds">
-            <Fold id="raqobatchilar" title={t("rival.title")} open={view.rivals.length > 0 && !formFirst} value={rivalsNow.length > 0 ? t("rival.lowest", { price: t.som(Math.min(...rivalsNow)) }) : t("rival.none")}>
+            <Fold id="raqobatchilar" title={t("rival.edit")} open={view.rivals.length === 0 && !formFirst} value={view.rivals.length > 0 ? t("stats.changes.count", { n: view.rivals.length }) : t("rival.none")}>
               <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
             </Fold>
             {!formFirst && <Fold title={t("item.data")} value={view.cost === null ? t("item.cost.none") : t("item.cost.value", { price: t.som(view.cost) })}>{data}</Fold>}
+            {proof?.best && <Fold title={t("stats.best.short")} value={t("stats.best.at", { price: t.som(proof.best.found.best.price) })}><Levels found={proof.best.found} /><p className="muted">{t("stats.best.note")}</p></Fold>}
             <MarketFold view={market} price={view.price} />
-            {view.history.length > 0 && <Fold title={t("item.history")} value={low === high ? t("item.history.same", { price: t.som(low) }) : t("item.history.span", { low: num(low), high: num(high) })}><History days={view.history} floor={floor?.ok ? floor.price : null} /></Fold>}
-            <Fold title={t("old.title")} open={risky} tone={risky ? "attention" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
+            <Fold title={t("old.title")} tone={risky ? "attention" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
           </section>
           <p className="muted">{t("res.advice")}</p>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

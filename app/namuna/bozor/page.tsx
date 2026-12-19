@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import { demoMarket } from "@/demo/pages";
+import { translator } from "@/i18n";
+import { currentLang } from "@/server/web";
+import { DemoBanner } from "@/ui/demo-banner";
+import { MarketScreen } from "@/ui/shop-screens";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: translator(await currentLang())("m.title") };
+}
+export default async function DemoMarket() {
+  const lang = await currentLang();
+  const t = translator(lang);
+  return <div className="wrap stack page"><DemoBanner t={t} /><MarketScreen t={t} {...await demoMarket(lang)} base="/namuna" /></div>;
+}

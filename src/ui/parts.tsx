@@ -6,7 +6,7 @@ import type { ItemState } from "@/core/portfolio";
 import { num } from "@/i18n/format";
 import { useT } from "./i18n";
 import { Digits } from "./digits";
-import { StateIcon } from "./icons";
+import { CopyIcon, StateIcon } from "./icons";
 
 export function Som({ n, className = "", live = false }: { n: number; className?: string; live?: boolean }) {
   const t = useT();
@@ -167,7 +167,8 @@ export function Parts({ b, title, notes = {}, buy = false }: { b: Breakdown; tit
   );
 }
 
-export function CopyButton({ value, label }: { value: number; label?: string }) {
+/** `short`: jadval katagi uchun. Ko'zga faqat son, ekran o'quvchiga nima bo'lishi ham aytiladi. */
+export function CopyButton({ value, label, short = false }: { value: number; label?: string; short?: boolean }) {
   const t = useT();
   const [done, setDone] = useState(false);
   return (
@@ -179,7 +180,7 @@ export function CopyButton({ value, label }: { value: number; label?: string }) 
         setTimeout(() => setDone(false), 1_600);
       }}
     >
-      <span aria-live="polite">{done ? t("copied") : (label ?? t("copy.price", { price: num(value) }))}</span>
+      <span aria-live="polite">{done ? t("copied") : short ? <>{num(value)}<CopyIcon /><span className="vh"> {t("copy")}</span></> : (label ?? t("copy.price", { price: num(value) }))}</span>
     </button>
   );
 }

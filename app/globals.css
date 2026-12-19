@@ -83,6 +83,23 @@ button { cursor: pointer; touch-action: manipulation; }
 .art { color: var(--ink); }
 .art .piece { transform-box: fill-box; animation: seat var(--story) var(--ease) both; }
 .nav { display: none; margin-left: 20px; gap: 2px; }
+/* Ish joyi: bo'limlar chapda, ish o'ngda. Menyu o'z joyida turadi, faqat o'ng tomon almashadi. */
+.side { display: none; }
+@media (min-width: 900px) {
+  .frame:has(> .side) { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1480px; margin: 0 auto; }
+  .frame:has(> .side) ~ .foot .wrap, body:has(.side) .top .wrap { max-width: 1480px; }
+  .side { position: sticky; top: calc(60px + env(safe-area-inset-top)); display: grid; align-content: start; gap: 22px; height: calc(100dvh - 60px); padding: 18px 12px 24px max(16px, env(safe-area-inset-left)); overflow-y: auto; view-transition-name: yonmenyu; }
+  body:has(.side) .wrap.page, body:has(.side) main > .wrap { max-width: 1240px; }
+  .only-phone { display: none !important; }
+}
+.side .which { display: grid; padding: 0 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.side .which small { color: var(--ink-3); font-size: 0.8125rem; }
+.side nav { display: grid; gap: 2px; }
+.side a { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 12px; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; }
+.side a svg { flex: none; width: 21px; height: 21px; }
+.side a[aria-current="page"] { background: var(--sheet); color: var(--ink); font-weight: 580; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
+.side .dot { position: static; margin-left: auto; }
+@media (hover: hover) { .side a:not([aria-current]):hover { background: var(--sunk); color: var(--ink); } }
 .nav a, .tabs a { text-decoration: none; color: var(--ink-2); }
 .nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 0.9375rem; }
 .nav a[aria-current="page"] { color: var(--ink); background: var(--sunk); font-weight: 560; }
@@ -101,10 +118,11 @@ main { padding: 20px 0 112px; }
 .foot .wrap { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
 .foot .wrap > span:first-child { flex: 1 1 260px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (min-width: 820px) {
+@media (min-width: 900px) {
   .nav { display: flex; }
   .tabs { display: none; }
   main { padding: 36px 0 56px; }
+  body:has(.side) main { padding-top: 20px; }
   .foot { padding-bottom: 40px; }
 }
 
@@ -255,6 +273,131 @@ details > .body { display: grid; gap: 20px; padding: 4px 0 22px; animation: appe
 /* Do'kon */
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 14px 14px 18px; border-radius: var(--r-m); border: 1px dashed var(--line-2); }
 .banner p { flex: 1 1 260px; }
+/* Ish joyida sarlavha kichikroq: birinchi ekranda son va jadval turishi kerak. */
+.page { gap: 18px; }
+.page h1 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); }
+.pagehead { display: grid; gap: 4px; }
+.demo { display: flex; align-items: center; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; color: var(--ink-2); font-size: 0.875rem; }
+.demo b { color: var(--ink); font-weight: 580; }
+.demo .textbtn { min-height: 32px; }
+@media (max-width: 899px) { .demo p > span { display: none; } .demo .textbtn { min-height: 44px; } }
+
+/* To'rt son */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 1080px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: grid; gap: 4px; align-content: start; height: 100%; padding: 16px 18px; border-radius: var(--r-m); background: var(--sheet); box-shadow: var(--lift); text-decoration: none; transition: transform var(--press) ease-out; }
+.tile:active { transform: scale(0.985); }
+.tile > span:first-child { font-weight: 540; line-height: 1.3; }
+.tile b { margin-top: auto; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.15; letter-spacing: -0.028em; font-weight: 640; }
+.tile b small { margin-left: 0.3em; font-size: 0.5em; letter-spacing: 0; font-weight: 520; color: var(--ink-3); }
+.tile .muted { line-height: 1.35; font-size: 0.8125rem; }
+.board { display: grid; gap: 16px; align-items: start; }
+.board .sheet { padding: 20px; }
+.board > div { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 1080px) { .board { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+/* Telefonda avval o'rni, keyin ish, undan keyin yangiliklar. */
+@media (max-width: 1079px) { .board > div { display: contents; } .board .todobox { order: 1; } .board .todobox ~ *, .board > div:first-child > * + * { order: 2; } .board > div > * { min-width: 0; } }
+.board h2, .panelgrid h2 { font-size: 1.125rem; }
+.head .textbtn { min-height: 28px; font-size: 0.9375rem; }
+
+/* Bozordagi o'rni. Hamma qator bitta o'qda, nol chizig'i eng arzon raqobatchi. */
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-2); font-size: 0.8125rem; }
+.keys li { display: flex; align-items: center; gap: 7px; }
+.keys i { flex: none; }
+.dot-you { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.dot-to { width: 12px; height: 12px; border-radius: 3.500px; background: var(--rest); }
+.bar-them { width: 22px; height: 8px; border-radius: 4px; background: var(--line-2); opacity: 0.6; }
+.tick-floor { width: 2px; height: 14px; background: var(--bad); }
+.places { display: grid; margin: 0 -10px; }
+.places a { position: relative; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4rem; gap: 2px 14px; align-items: center; min-height: 46px; padding: 5px 10px; border-radius: 10px; text-decoration: none; }
+.places .name { font-size: 0.9375rem; line-height: 1.25; font-weight: 520; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.places .name small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--ink-3); font-size: 0.8125rem; font-weight: 400; }
+.places b { text-align: right; font-weight: 600; white-space: nowrap; }
+.strip { position: relative; height: 24px; margin: 0 7px; }
+.strip::before { content: ""; position: absolute; inset: 11.500px -7px auto; height: 1px; background: var(--line); }
+.strip::after { content: ""; position: absolute; left: var(--zero); top: -4px; bottom: -4px; width: 1px; background: var(--line-2); }
+.strip i { position: absolute; z-index: 1; }
+.strip .bar-them { top: 8px; width: auto; min-width: 3px; }
+.strip .tick-floor { top: 5px; transform: translateX(-1px); }
+.strip .dot-you, .strip .dot-to { top: 6px; transform: translateX(-6px); box-shadow: 0 0 0 2px var(--sheet); }
+.tip { position: absolute; z-index: 3; right: 72px; top: calc(100% - 4px); display: none; gap: 3px; min-width: 250px; padding: 11px 14px; border-radius: 12px; background: var(--ink); color: var(--on-ink); font-size: 0.8125rem; pointer-events: none; }
+.tip > span { display: flex; justify-content: space-between; gap: 18px; }
+.places a:focus-visible .tip { display: grid; }
+@media (hover: hover) { .places a:hover { background: var(--sunk); } .places a:hover .tip { display: grid; } .places a:hover .strip :is(.dot-you, .dot-to) { box-shadow: 0 0 0 2px var(--sunk); } .tile:hover { box-shadow: var(--lift), 0 0 0 1px var(--line-2); } }
+.scale { display: flex; justify-content: space-between; gap: 12px; padding: 0 64px 0 calc(min(11rem, 50%) + 14px); font-size: 0.8125rem; }
+@media (max-width: 639px) {
+  .places a { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; }
+  .strip { grid-column: 1 / -1; grid-row: 2; }
+  .places a:focus-visible .tip { display: none; }
+  .scale { padding: 0; }
+}
+
+/* Raqobatchi narxni o'zgartirdi */
+.moves li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 10px 0; }
+.moves li + li { border-top: 1px solid var(--line); }
+.moves li:first-child { padding-top: 0; } .moves li:last-child { padding-bottom: 0; }
+.moves a { text-decoration: none; min-width: 0; }
+.moves a b { display: block; font-weight: 580; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moves a small { display: block; color: var(--ink-2); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moves .sum { text-align: right; white-space: nowrap; color: var(--ink-2); } .moves .sum b { color: var(--ink); font-weight: 620; }
+.moves .sum small { display: block; color: var(--ink-2); font-size: 0.875rem; }
+@media (max-width: 559px) { .moves li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .moves .sum { text-align: left; } .moves .sum small { display: inline; margin-left: 8px; } .moves small.muted:last-child { text-align: left !important; } }
+.moves small.muted { font-size: 0.8125rem; } .moves small.muted:last-child { text-align: right; } .moves small.attention { color: var(--warn); }
+.seg.mini { border-radius: 10px; padding: 3px; } .seg.mini button { min-height: 34px; padding: 2px 12px; border-radius: 8px; font-size: 0.875rem; }
+@media (pointer: coarse) { .seg.mini button { min-height: 44px; } }
+
+/* Jadval */
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tools > .input { flex: 1 1 240px; width: auto; min-height: 46px; font-size: 1rem; max-width: 420px; }
+.tools .seg button { min-height: 38px; padding-inline: 16px; }
+.sortby { display: none; } .sortby .input { min-height: 46px; }
+.page .filters .chip { min-height: 38px; padding: 0 13px; }
+@media (pointer: coarse) { .page .filters .chip, .tools .seg button { min-height: 44px; } }
+@media (min-width: 900px) { .page .filters { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } }
+.tablebox { border-radius: var(--r-m); background: var(--sheet); box-shadow: var(--lift); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.35; }
+.table :is(th, td) { padding: 10px 12px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--line); }
+.table :is(th, td):first-child { padding-left: 18px; } .table :is(th, td):last-child { padding-right: 18px; }
+.table .n { text-align: right; } .table td.n { white-space: nowrap; }
+.table small { display: block; color: var(--ink-3); font-size: 0.8125rem; font-weight: 400; }
+.table td b { font-weight: 620; }
+.table thead th { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 2; padding-block: 0; border: 0; background: var(--sheet); box-shadow: 0 1px 0 var(--line); vertical-align: bottom; }
+.table thead th:first-child { border-radius: var(--r-m) 0 0 0; } .table thead th:last-child { border-radius: 0 var(--r-m) 0 0; }
+.table thead button { display: inline-flex; align-items: center; gap: 5px; min-height: 46px; padding: 4px 0; border: 0; background: none; color: var(--ink-2); font-size: 0.8125rem; line-height: 1.2; font-weight: 540; text-align: inherit; }
+.table thead i { flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.500px 1.500px 0; transform: translateY(-2px) rotate(45deg); opacity: 0; }
+.table thead i[data-on] { opacity: 1; } .table thead i[data-on="up"] { transform: translateY(1px) rotate(225deg); }
+.table thead th[aria-sort] button { color: var(--ink); }
+@media (hover: hover) { .table tbody tr:hover { background: color-mix(in srgb, var(--sunk) 55%, transparent); } .table thead button:hover i:not([data-on]) { opacity: 0.45; } }
+.table .none { color: var(--ink-3); font-size: 0.875rem; }
+.what { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 10px; }
+.foes .what { display: block; } .foes .what > * { font-weight: 560; } .foes .what small { font-weight: 400; } .foes .what small.attention { color: var(--warn); }
+.what .mark-of { padding-top: 1px; }
+.what > a, .what > button { min-width: 0; padding: 0; border: 0; background: none; text-align: left; text-decoration: none; font-weight: 560; overflow-wrap: anywhere; }
+.what .notes { grid-column: 2; } .what .notes.attention { color: var(--warn); }
+.goods thead th:first-child { width: 30%; } .table .n thead button, .table thead .n button { flex-direction: row-reverse; text-align: right; }
+.what button small i { display: inline-block; width: 6px; height: 6px; margin: 0 0 2px 7px; border: solid currentColor; border-width: 0 1.500px 1.500px 0; transform: rotate(45deg); transition: transform var(--quick) var(--ease); }
+.what button[aria-expanded="true"] small i { transform: translateY(3px) rotate(225deg); }
+.table .kind { background: color-mix(in srgb, var(--sunk) 45%, var(--sheet)); } .table .kind .what { padding-left: 28px; } .table .kind .what > a { font-weight: 480; }
+.table .prod a { text-decoration: none; }
+.table .act .btn { min-height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 620; } .table .act .textbtn { min-height: 24px; font-size: 0.875rem; text-align: right; }
+.table .act small { margin-top: 2px; }
+.btn .copy-svg { width: 14px; height: 14px; margin-left: 7px; vertical-align: -1.500px; opacity: 0.65; }
+@media (max-width: 899px) {
+  /* Tor ekranda qator karta bo'ladi: har sonning nomi yonida turadi, yon tomonga surish kerak emas. */
+  .sortby { display: block; flex: 1 1 160px; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table, .table tbody { display: block; }
+  .table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 13px 16px; border-top: 1px solid var(--line); }
+  .table .far, .foes td:last-child small { display: none; }
+  .foes td:last-child { grid-column: span 2; }
+  .table tbody tr:first-child { border-top: 0; }
+  .table :is(th, td), .table :is(th, td):first-child, .table :is(th, td):last-child { display: block; padding: 0; border: 0; text-align: left; }
+  .table tbody th, .table .prod { grid-column: 1 / -1; }
+  .table td[data-l]::before { content: attr(data-l); display: block; color: var(--ink-3); font-size: 0.8125rem; }
+  .table .n, .table .act .textbtn { text-align: left; } .table td.n { white-space: normal; }
+  .table .act .btn { min-height: 44px; padding: 0 10px; } .table .act .textbtn { min-height: 44px; }
+  .table .kind .what { padding-left: 0; }
+}
 .filters { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
 .filters .chip { flex: none; gap: 8px; }
@@ -289,14 +432,13 @@ li + li > .item, li + li > .many { border-top: 1px solid var(--line); }
 .todo > li + li { border-top: 1px solid var(--line); }
 .todo > li:first-child { padding-top: 0; } .todo > li:last-child { padding-bottom: 0; }
 .todo p > *, .todo div > a, .todo div > b, .todo div > span { display: block; }
-.todo dl { display: grid; max-width: 330px; margin-top: 4px; font-size: 0.9375rem; }
-.todo dl > div { display: flex; justify-content: space-between; gap: 16px; }
-.todo dt { color: var(--ink-3); } .todo dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .todo :is(p, div) > a { width: fit-content; max-width: 100%; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; }
 .todo :is(p, div) > b { font-weight: 600; }
 .todo :is(p, div) > span { color: var(--ink-3); font-size: 0.9375rem; }
 .todo .btn { grid-column: 2; justify-self: start; }
-@media (min-width: 640px) { .todo > li { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; } .todo .mark-of { align-self: start; } .todo .btn { grid-column: 3; } }
+.todobox { container-type: inline-size; }
+.todo .btn { border-radius: 10px; font-weight: 600; }
+@container (min-width: 400px) { .todo > li { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; } .todo .mark-of { align-self: start; } .todo .btn { grid-column: 3; } }
 
 /* Yig'ilgan bo'limlar: javobi o'ng tomonda, ichi bosilganda */
 .folds > details:first-child { border-top: 0; }
@@ -366,7 +508,7 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .truth .loss { white-space: nowrap; }
 /* Bitta tovarning narx o'qi. Chiziqchalar do'konlar narxi, yo'l-yo'l joy zarar hududi. */
 .pricemap { --dot: 14px; display: grid; gap: 18px; }
-.pricemap > li:not(.legend) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.pricemap > li:not(.edge) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
 .pricemap .who { display: flex; gap: 8px; font-weight: 560; }
 .pricemap .who .pin { align-self: center; }
 .pricemap b { font-weight: 620; text-align: right; }
@@ -379,8 +521,8 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .axis .pin { top: 7px; box-shadow: 0 0 0 2.5px var(--sheet); }
 .attention .axis .pin { background: var(--warn); } .loss .axis .pin { background: var(--bad); } .ok .axis .pin { background: var(--rest); }
 .pricemap > li { color: var(--ink); }
-.legend { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.875rem; }
-.legend i { flex: none; width: 22px; height: 12px; border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
+.edge { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.edge i { flex: none; width: 22px; height: 12px; border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
 /* Har ish yonida uning natijasi: so'z emas, dasturning o'zidan chiqqan son. */
 .jobs { border-top: 2px solid var(--ink); }
 .jobs > li { display: grid; gap: 16px 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
@@ -419,9 +561,9 @@ li + li > .alert { border-top: 1px solid var(--line); }
 /* Sahifalar orasida: chuqurroq kirsa o'ngdan, qaytsa chapdan, yonma-yon bo'limda joyida almashadi. */
 .top { view-transition-name: tepa; }
 .tabs { view-transition-name: past; }
-::view-transition-group(tepa), ::view-transition-group(past) { z-index: 2; animation: none; }
-::view-transition-old(tepa), ::view-transition-old(past), ::view-transition-old(root) { display: none; }
-::view-transition-new(tepa), ::view-transition-new(past), ::view-transition-new(root) { animation: none; }
+::view-transition-group(tepa), ::view-transition-group(past), ::view-transition-group(yonmenyu) { z-index: 2; animation: none; }
+::view-transition-old(tepa), ::view-transition-old(past), ::view-transition-old(yonmenyu), ::view-transition-old(root) { display: none; }
+::view-transition-new(tepa), ::view-transition-new(past), ::view-transition-new(yonmenyu), ::view-transition-new(root) { animation: none; }
 ::view-transition-old(.yon), ::view-transition-old(.ichkari), ::view-transition-old(.orqaga) { animation: gone 90ms ease-out both; }
 ::view-transition-new(.yon) { animation: fade var(--quick) ease-out both; }
 ::view-transition-new(.ichkari) { animation: from-right var(--settle) var(--ease) both; }
@@ -466,6 +608,35 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .pickfile { position: relative; }
 .pickfile input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pickfile input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Narxlar poygasi: sizniki to'q, tanlangan raqobatchi o'rtacha, qolganlari och */
+.race .plot { height: 220px; margin-left: 52px; }
+.race .ends { margin-left: 52px; } .race .clip { inset: 0 -6px 0 -58px; padding: 0 6px 0 58px; }
+.race path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.race .l-you { stroke: var(--ink); stroke-width: 2.75; } .race .l-lead { stroke: var(--warn); stroke-width: 2; } .race .l-them { stroke: var(--line-2); stroke-width: 1.5; } .race .l-floor { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.race .grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.race .grid small { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; color: var(--ink-3); font-size: 0.75rem; }
+.racers { display: grid; margin: 0 -10px; }
+.racers li > * { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 4.2rem; gap: 10px; align-items: center; width: 100%; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 0.9375rem; }
+.racers li > * > :nth-child(3), .racers li > * > :nth-child(4) { text-align: right; white-space: nowrap; }
+.racers small { display: block; color: var(--ink-3); font-size: 0.8125rem; }
+.racers i { height: 0; border-top: 3px solid var(--ink); border-radius: 2px; } .racers .s-lead { border-color: var(--warn); } .racers .s-them { border-top: 2px solid var(--line-2); } .racers .s-floor { border-top: 2px dashed var(--bad); border-radius: 0; }
+.racers button[aria-pressed="true"] { background: var(--sunk); }
+@media (pointer: coarse) { .racers button { min-height: 44px; } }
+@media (hover: hover) { .racers button:hover { background: var(--sunk); } }
+/* Tovar sahifasi: chapda qaror, o'ngda bozor */
+.decide { display: grid; gap: 16px; align-items: start; }
+.decide > div { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 1080px) { .decide { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+/* Telefonda qarordan keyin darrov bozor chizmasi turadi, narxni surish undan pastda. */
+@media (max-width: 1079px) { .decide > div { display: contents; } .decide > div > * { min-width: 0; } .decide > div:first-child > * + *, .decide .race ~ * { order: 1; } }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 8px 16px; }
+.three dt { color: var(--ink-2); font-size: 0.875rem; line-height: 1.3; } .three dd { margin: 2px 0 0; font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.5rem); font-weight: 620; letter-spacing: -0.022em; line-height: 1.2; white-space: nowrap; } .three .cur { font-size: 0.62em; }
+.three small { display: block; font-size: 0.8125rem; font-weight: 480; letter-spacing: 0; white-space: normal; }
+@media (max-width: 479px) { .three .cur { display: none; } }
+.advice { padding: 16px 18px; border-radius: var(--r-m); background: var(--sunk); }
+.advice p { flex: 1 1 220px; } .advice .btn { background: var(--ink); color: var(--on-ink); } .advice p > b { display: block; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -0.014em; margin-bottom: 4px; }
+.advice .muted { color: var(--ink-2); font-size: 0.9375rem; }
 
 /* Raqobatchilar va tahlil ro'yxatlari */
 .rivals > li { padding-block: 14px; }

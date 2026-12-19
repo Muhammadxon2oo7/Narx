@@ -36,7 +36,7 @@ export function PriceMap({ data: { floor, rivals, high, low, advice }, t }: { da
       {lane("attention", t("map.high"), [high.price], t("map.high.text", { n: high.cheaper }))}
       {lane("loss", t("map.low"), [low.price], t("map.low.text", { n: t.som(low.loss) }))}
       {lane("ok", t("map.advice"), [advice.price], t("map.advice.text", { n: t.som(advice.profit) }))}
-      <li className="legend"><i aria-hidden="true" />{t("map.floor", { price: t.som(floor) })}</li>
+      <li className="edge"><i aria-hidden="true" />{t("map.floor", { price: t.som(floor) })}</li>
     </ul>
   );
 }
