@@ -25,7 +25,7 @@ const reader = {
 } as unknown as UzumReader;
 
 const links: string[] = [];
-for (let n = 1; n <= 26; n++) {
+for (let n = 1; n <= 28; n++) {
   const id = createLocalUser(db());
   const repo = ownerRepo(db(), id);
   const shop = repo.saveShop(1_000 + n, `Sinov ${n}`, seal("sinov-kaliti", keyContext(id, 1_000 + n)));

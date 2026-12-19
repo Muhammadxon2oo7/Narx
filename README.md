@@ -33,7 +33,8 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Boshqa marketlar | Jadval ustunlari o'zi topiladi, komissiya va yetkazish haqini egasi yozadi |
 | Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
-| Tahlil | 30 kunda qancha qoladi, pul qayerga ketadi, qaysi tovar va qaysi market keltiradi, narx o'zgarishining natijasi |
+| Tahlil | 12 ta savolga javob: bozordagi o'rin, raqobatchi o'zgarishi, aksiya, xarid chegarasi, chetdan olib kelish, qoldiq, foyda va boshqalar. Saralash, solishtirish, Excel, CSV, saqlangan ko'rinish |
+| Savdo natijasi | 30 kunda qancha qoladi, pul qayerga ketadi, narx o'zgarishining natijasi |
 | Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi, Uzumda ham, boshqa do'konda ham |
 | Raqobatchilar jadvali | Ko'p raqobatchi narxi bitta faylda yuklanadi |
 | Do'konlarda shu tovar | Olti ochiq do'kondan topilgan narx, har biri havolasi va o'qilgan vaqti bilan |
@@ -63,6 +64,7 @@ npm run e2e                      # brauzer testlari, avval build kerak
 ## Hujjatlar
 
 - [Hisob qanday ishlaydi](docs/hisob.md): formula, yaxlitlash, manbalar
+- [Tahlil](docs/tahlil.md): savollar, ular nimadan hisoblanadi, yangisini qo'shish
 - [Narxlar qayerdan olinadi](docs/manbalar.md): raqobatchi, o'z narxi, ochiq davlat ma'lumoti
 - [Tuzilish va qarorlar](docs/qarorlar.md): sxema, nega shunday, qanday muqobillar bor edi
 - [Xavfsizlik](docs/xavfsizlik.md): nimadan himoyalanamiz va qanday

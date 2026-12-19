@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
 import { demoShop } from "@/demo";
-import { translator } from "@/i18n";
+import { translator, type Lang } from "@/i18n";
+import { questions } from "@/server/analysis-page";
 import { api } from "@/server/api";
+import { foesOf } from "@/server/foes";
 import { currentMarket } from "@/server/market";
 import { marketTypes } from "@/server/market-view";
 import { statistics } from "@/server/stats";
 import { currentLang } from "@/server/web";
 import { DemoBanner } from "@/ui/demo-banner";
-import { StatsScreen } from "@/ui/stats";
-import { foesOf } from "@/server/foes";
+import { Questions } from "@/ui/questions";
+import { StatsNav, StatsScreen } from "@/ui/stats";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: translator(await currentLang())("stats.title") };
 }
 const VIEWS = ["raqobat", "savdo", "sinov"] as const;
+async function screen(lang: Lang, view: (typeof VIEWS)[number]) {
+  const mine = await api.statsPage();
+  if (mine?.stats) return { real: true, body: <StatsScreen view={view} foes={mine.foes!} stats={mine.stats} market={mine.market} base="/dokon" /> };
+  const now = new Date();
+  const demo = demoShop(now, lang);
+  return { real: false, body: <StatsScreen view={view} foes={foesOf(demo.products, demo.rivals, demo.history, demo.rivalDays, now)} stats={statistics(demo, now)} market={marketTypes(await currentMarket(), demo.products, lang)} base="/namuna" /> };
+}
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ b?: string | string[] }> }) {
   const { b } = await searchParams;
   const lang = await currentLang();
   const t = translator(lang);
-  const mine = await api.statsPage();
-  const own = mine?.stats ?? null;
-  const real = own !== null;
-  const now = new Date();
-  const demo = demoShop(now, lang);
-  const stats = own ?? statistics(demo, now);
-  const market = real ? mine!.market : marketTypes(await currentMarket(), demo.products, lang);
-  const foes = real ? mine!.foes! : foesOf(demo.products, demo.rivals, demo.history, demo.rivalDays, now);
+  const view = VIEWS.find((v) => v === b) ?? null;
+  const { real, body } = view ? await screen(lang, view) : await questions(lang).then((q) => ({ real: q.real, body: <Questions t={t} briefs={q.briefs} views={q.views} /> }));
   return (
     <div className="wrap stack page">
       {!real && <DemoBanner t={t} />}
       <header className="pagehead"><h1>{t("stats.title")}</h1><p className="muted">{t("stats.lead")}</p></header>
-      <StatsScreen view={VIEWS.find((v) => v === b) ?? "raqobat"} foes={foes} stats={stats} market={market} base={real ? "/dokon" : "/namuna"} />
+      <StatsNav view={view ?? "savollar"} />
+      {body}
     </div>
   );
 }

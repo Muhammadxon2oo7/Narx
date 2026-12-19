@@ -109,6 +109,12 @@ export async function dropGood(id: number): Promise<Outcome> {
 }
 export const keepLink = async (): Promise<string | null> => api.keepLink().catch(() => null);
 
+export async function saveView(name: string, path: string): Promise<Outcome> {
+  return run(api.saveView(name, path), fail("error.save"), "/tahlil");
+}
+export async function dropView(id: number): Promise<Outcome> {
+  return run(api.dropView(id), fail("error.save"), "/tahlil");
+}
 export async function markSeen() {
   await api.markSeen().catch(() => null);
 }

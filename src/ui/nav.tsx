@@ -18,7 +18,7 @@ function menu(path: string, guest: boolean): Record<"work" | "tools" | "tabs", I
     { key: "nav.home", href: base, on: /^\/(namuna|dokon)$/, Icon: ShopIcon },
     { key: "nav.goods", href: `${base}/tovarlar`, on: /^\/(namuna|dokon)\/(tovarlar|tannarx|\d+)$/, Icon: GoodsIcon },
     { key: "nav.market", href: `${base}/bozor`, on: /^\/(namuna|dokon)\/(bozor|raqobatchilar)$|^\/kengaytma$/, Icon: MarketIcon },
-    { key: "nav.stats", href: "/tahlil", on: /^\/tahlil$/, Icon: StatsIcon },
+    { key: "nav.stats", href: "/tahlil", on: /^\/tahlil(\/|$)/, Icon: StatsIcon },
     { key: "nav.alerts", href: "/xabarlar", on: /^\/xabarlar$/, Icon: BellIcon },
   ];
   const add: Item = { key: guest ? "nav.add" : "nav.more", href: "/dokon/ulash", on: /^\/dokon\/ulash$/, Icon: AddIcon };

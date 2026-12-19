@@ -24,14 +24,15 @@ interface Props { stats: Stats; foes: FoesView; market: MarketTypes | null; base
 
 /** Uch savol, uch ekran: raqobatchilar nima qilyapti, savdodan nima qolyapti, narxni o'zgartirish nima berdi. */
 export function StatsScreen(p: Props) {
+  return p.view === "raqobat" ? <Foes {...p} /> : p.view === "savdo" ? <Sales {...p} /> : <Trials {...p} />;
+}
+const TABS = ["savollar", ...VIEWS] as const;
+export function StatsNav({ view }: { view: (typeof TABS)[number] }) {
   const t = useT();
   return (
-    <>
-      <nav className="seg views" aria-label={t("stats.views")}>
-        {VIEWS.map((v) => <Link key={v} href={v === VIEWS[0] ? "/tahlil" : `/tahlil?b=${v}`} replace scroll={false} aria-current={v === p.view ? "page" : undefined}>{t(`stats.v.${v}`)}</Link>)}
-      </nav>
-      {p.view === "raqobat" ? <Foes {...p} /> : p.view === "savdo" ? <Sales {...p} /> : <Trials {...p} />}
-    </>
+    <nav className="seg views" aria-label={t("stats.views")}>
+      {TABS.map((v) => <Link key={v} href={v === TABS[0] ? "/tahlil" : `/tahlil?b=${v}`} replace scroll={false} aria-current={v === view ? "page" : undefined}>{t(`stats.v.${v}`)}</Link>)}
+    </nav>
   );
 }
 
