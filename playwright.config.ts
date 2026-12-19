@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = 3210;
 const health = (p: number) => `http://localhost:${p}/api/holat`;
-const secrets = { SECRET_KEYS: `e2e:${Buffer.alloc(32, 7).toString("base64")}`, BOT_TOKEN: "1:sinov", BOT: "0" };
+const secrets = { SECRET_KEYS: `e2e:${Buffer.alloc(32, 7).toString("base64")}`, BOT_TOKEN: "1:sinov", BOT: "0", MARKET: "0" };
 // Testlar alohida bazada ishlaydi, haqiqiy ma'lumotga tegmaydi.
 const start = (p: number) => `tsx tests/e2e/seed.ts && NODE_OPTIONS=--require=./tests/e2e/soxta-uzum.cjs next start -p ${p}`;
 const database = { DATABASE_PATH: "var/e2e/sinov.db" };
