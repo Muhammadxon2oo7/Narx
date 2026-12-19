@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { saveItem, type Outcome } from "../../app/actions";
+import { saveItem, saveRule, trustRival, type Outcome } from "../../app/actions";
+import { advise, type Rule } from "@/core/advice";
 import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from "@/core/calc";
 import { ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
@@ -16,6 +17,7 @@ import { useT } from "./i18n";
 import { Share, StateIcon } from "./icons";
 import { CopyButton, MoneyField, Parts, Som, StateTag } from "./parts";
 import { PriceLine } from "./price-line";
+import { AdviceCard, Rivals } from "./rivals";
 import { Sources } from "./sources";
 import { History } from "./spark";
 
@@ -30,6 +32,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   const [litres, setLitres] = useState(view.litres);
   const [cat, setCat] = useState(category);
   const [price, setPrice] = useState(view.price);
+  const [rule, setRule] = useState(view.rule);
 
   const save = (patch: Patch) => {
     if (demo) return;
@@ -50,6 +53,11 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   const verdict = now && verdictOf(now);
   const state = verdict ?? "unknown";
   const best = inputs && floor?.ok ? suggest(inputs, margin) : null;
+  const advice = advise({ inputs, price: view.price, dayStart: view.dayStart, movesToday: view.movesToday, rule, margin, rivals: view.rivals, now: view.now });
+  // Raqobatchi qo'shilgan bo'lsa, tavsiya bitta va u qoidaga bo'ysunadi: ikki xil raqam odamni adashtiradi.
+  const ruled = view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale) && !(rule === "keep" && advice.kind === "stay");
+  const act = (job: () => Promise<Outcome>) => start(async () => { await job().catch(() => undefined); router.refresh(); });
+  const pickRule = (r: Rule) => { setRule(r); if (!demo) act(() => saveRule(view.id, r)); };
   const range = inputs ? floorRange(inputs, [ASSUMPTION_RANGES.ads, ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
   const notes: Partial<Record<CostKey, string>> = {
     goods: cost === view.uzumCost && view.cost === null ? t("origin.uzum") : t("origin.you"),
@@ -92,7 +100,8 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
             {verdict && floor?.ok && <Why state={verdict} inputs={inputs!} price={view.price} floor={floor.price} />}
             {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
             {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-            {best && (
+            {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} onTrust={(id) => act(() => trustRival(id))} />}
+            {best && !ruled && (
               <div className="row between">
                 <p><b>{t("item.suggest", { price: t.som(best.price) })}</b><br /><span className="muted">{t("item.suggest.text", { profit: t.som(breakdown(inputs!, best.price).profit) })}</span></p>
                 <CopyButton value={best.price} />
@@ -101,7 +110,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
           </section>
           {inputs && floor?.ok && (
             <section className="sheet stack" style={{ gap: 18 }}>
-              <div className="withshare"><Share margin={breakdown(inputs, price).margin} state={verdictOf(breakdown(inputs, price))} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={price} onChange={setPrice} /></div>
+              <div className="withshare"><Share margin={breakdown(inputs, price).margin} state={verdictOf(breakdown(inputs, price))} /><PriceLine inputs={inputs} floor={floor.price} suggested={advice.kind === "move" && ruled ? advice.price : (best?.price ?? null)} value={price} onChange={setPrice} /></div>
               {range && range.low !== range.high && <p className="muted">{t("res.range.short", { low: t.som(range.low), high: t.som(range.high) })}</p>}
               <div>
                 <details><summary>{t("more.title")}</summary><div className="body"><Parts b={breakdown(inputs, price)} notes={notes} /><Sources fees={fees} /></div></details>
@@ -111,6 +120,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
               <p className="muted">{t("res.advice")}</p>
             </section>
           )}
+          <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
         </div>
         <div className="stack">
           {!formFirst && data}

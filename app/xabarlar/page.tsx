@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Alert } from "@/db/repo";
 import { demoAlerts } from "@/demo";
 import { momentName, translator, type Translator } from "@/i18n";
+import { alertText } from "@/i18n/alert";
 import { currentLang, owner } from "@/server/web";
 import { DemoBanner } from "@/ui/demo-banner";
 import { Art, StateIcon } from "@/ui/icons";
@@ -32,13 +33,12 @@ export default async function Alerts() {
 }
 
 function Row({ a, t, base }: { a: Alert; t: Translator; base: string }) {
-  const sum = (n: number | null) => (n === null ? "" : t.som(Math.abs(n)));
-  const vars = { title: a.title ?? "", price: sum(a.price), floor: sum(a.floor), profit: sum(a.profit), lowest: sum(a.lowest) };
+  const { head, text } = alertText(t, a);
   const tone = a.kind === "loss" || a.kind === "sync" ? "loss" : "attention";
   return (
     <Link className="alert" href={a.product_id ? `${base}/${a.product_id}` : "/dokon/ulash"}>
-      <b className="row" style={{ gap: 8, flexWrap: "nowrap" }}><span className={tone} style={{ width: 18, flex: "none", lineHeight: 0 }}><StateIcon state={tone} /></span>{t(`alerts.${a.kind}`, vars)}</b>
-      <span>{t(`alerts.${a.kind}.text`, vars)}</span>
+      <b className="row" style={{ gap: 8, flexWrap: "nowrap" }}><span className={tone} style={{ width: 18, flex: "none", lineHeight: 0 }}><StateIcon state={tone} /></span>{head}</b>
+      <span>{text}</span>
       <span className="muted">{momentName(t.lang, a.created_at)}</span>
     </Link>
   );

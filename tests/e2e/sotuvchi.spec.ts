@@ -220,6 +220,50 @@ test("egasi: tannarx saqlanadi, sozlama qoladi, havola bir marta ishlaydi", asyn
   await expect(other).toHaveURL(/ulash/);
 });
 
+test("egasi: raqobatchi qo'shiladi, tavsiya chiqadi, qoida saqlanadi, olib tashlanadi", async ({ page }) => {
+  await enter(page, 9);
+  await page.getByRole("link", { name: /Termos/ }).click();
+  const box = page.locator("#raqobatchilar");
+  await box.getByRole("button", { name: "Raqobatchi qo\u02BBshish" }).click();
+  await box.getByLabel("Uzumdagi havolasi").fill("https://example.com/product/x-5");
+  await box.getByLabel("Hozirgi narxi").fill("106000");
+  await box.getByRole("button", { name: "Raqobatchi qo\u02BBshish" }).click();
+  await expect(box.getByText("Bu Uzumdagi tovar havolasiga o\u02BBxshamaydi.")).toBeVisible();
+  await box.getByLabel("Uzumdagi havolasi").fill("https://uzum.uz/uz/product/termos-polat-424242?skuId=77");
+  await box.getByRole("button", { name: "Raqobatchi qo\u02BBshish" }).click();
+  await expect(box.getByText("termos polat")).toBeVisible();
+  await expect(page.getByText("Tavsiya narx 104\u00A0900")).toBeVisible();
+  await expect(box.getByRole("link", { name: "Uzumda ochish" })).toHaveAttribute("href", "https://uzum.uz/uz/product/termos-polat-424242?skuId=77");
+  await box.getByText("Raqobatchi bilan teng").click();
+  await expect(page.getByText("Tavsiya narx 106\u00A0000")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(box.getByRole("radio", { name: "Raqobatchi bilan teng" })).toBeChecked();
+  await box.getByRole("button", { name: "Narxni yangilash" }).click();
+  await box.getByLabel(/yangi narxi/).fill("50000");
+  await box.getByRole("button", { name: "Saqlash" }).click();
+  await expect(page.getByText("Raqobatchi narxini tekshiring")).toBeVisible();
+  await page.getByRole("button", { name: "Tekshirdim, to\u02BCg\u02BBri" }).or(page.getByRole("button", { name: /Tekshirdim/ })).first().click();
+  await expect(page.getByText("Bu raqobatchiga ergashmang")).toBeVisible();
+  await box.getByRole("button", { name: "Olib tashlash" }).click();
+  await expect(box.getByText("termos polat")).toHaveCount(0);
+});
+
+test("tahlil: namunada haftalik natija, narx natijasi va kun tanlash ishlaydi; yangi do'konda raqam o'ylab topilmaydi", async ({ page }) => {
+  await page.goto("/tahlil");
+  await expect(page.getByText("Namuna ma\u02BClumot")).toBeVisible();
+  await expect(page.getByText("Oxirgi 7 kunda sizga qoldi")).toBeVisible();
+  const day = page.getByRole("slider", { name: /Kunni tanlang/ });
+  const before = await day.getAttribute("aria-valuetext");
+  await day.focus();
+  await day.press("ArrowLeft");
+  expect(await day.getAttribute("aria-valuetext")).not.toBe(before);
+  await enter(page, 10);
+  await page.goto("/tahlil");
+  await expect(page.getByRole("heading", { name: "Sotuvlar yig\u02BBilyapti" })).toBeVisible();
+  await expect(page.getByText("Oxirgi 7 kunda")).toHaveCount(0);
+});
+
 test("egasi: jadval yuklab olinadi va qaytib o'qiladi", async ({ page }) => {
   await enter(page, 1);
   const csv = await page.request.get("/api/jadval");
@@ -301,7 +345,7 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/xabarlar", "/dokon/ulash", "/sozlamalar", "/hisob", "/brend", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/tahlil", "/kengaytma", "/xabarlar", "/dokon/ulash", "/sozlamalar", "/hisob", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path === "/") {

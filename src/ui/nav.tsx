@@ -5,11 +5,12 @@ import { useTransition } from "react";
 import { setLang } from "../../app/actions";
 import type { Lang, MessageKey } from "@/i18n/format";
 import { useT } from "./i18n";
-import { BellIcon, CalcIcon, GearIcon, ShopIcon } from "./icons";
+import { BellIcon, CalcIcon, GearIcon, ShopIcon, StatsIcon } from "./icons";
 
 const ITEMS: { key: MessageKey; href: string; match: (p: string) => boolean; Icon: () => React.ReactNode }[] = [
   { key: "nav.calc", href: "/", match: (p) => p === "/" || p === "/hisob", Icon: CalcIcon },
   { key: "nav.shop", href: "/dokon", match: (p) => p.startsWith("/dokon") || p.startsWith("/namuna"), Icon: ShopIcon },
+  { key: "nav.stats", href: "/tahlil", match: (p) => p === "/tahlil", Icon: StatsIcon },
   { key: "nav.alerts", href: "/xabarlar", match: (p) => p === "/xabarlar", Icon: BellIcon },
   { key: "nav.settings", href: "/sozlamalar", match: (p) => p === "/sozlamalar", Icon: GearIcon },
 ];

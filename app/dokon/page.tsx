@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { momentName, translator } from "@/i18n";
 import { board } from "@/server/board";
+import { advices } from "@/server/watch";
 import { currentLang, owner } from "@/server/web";
 import { Board, ShopHead } from "@/ui/board";
 import { CostFile } from "@/ui/forms";
@@ -16,7 +17,8 @@ export default async function Shop() {
   const shops = o?.repo.shops() ?? [];
   if (!o || shops.length === 0) redirect("/namuna");
   const t = translator(await currentLang());
-  const view = board(o.user, o.repo.products(), (id) => o.repo.history(id, 30));
+  const products = o.repo.products();
+  const view = board(o.user, products, (id) => o.repo.history(id, 30), advices(o.repo, o.user, products));
   const synced = shops.map((s) => s.synced_at).filter((x) => x !== null).sort()[0];
   const waiting = shops.some((s) => s.status === "new");
   return (

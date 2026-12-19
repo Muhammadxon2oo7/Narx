@@ -3,13 +3,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { RULES, type Rule } from "@/core/advice";
 import { MAX_SOM } from "@/core/money";
 import { db } from "@/db";
 import type { Lang } from "@/db/repo";
-import { isLang, type MessageKey } from "@/i18n";
+import { isLang, translator, type MessageKey } from "@/i18n";
 import { readCosts } from "@/server/csv";
 import { seal } from "@/server/crypto";
+import { createDevice, removeDevice } from "@/server/devices";
 import { allow } from "@/server/limit";
+import { readLink, recordRival } from "@/server/watch";
 import { logOut, owner, rememberLang, type Owner } from "@/server/web";
 import { keyContext, raiseAlerts, syncShop } from "@/sync/shop";
 import { category } from "@/tariffs";
@@ -117,6 +120,55 @@ export async function saveItem(id: number, values: z.infer<typeof ItemPatch>): P
   if (!o.repo.describeProduct(id, rest) || (cost !== undefined && !o.repo.setCost(id, cost, "hand"))) return fail("error.save");
   settle(o);
   return { ok: true };
+}
+
+const money = z.int().min(1).max(MAX_SOM);
+
+export async function addRival(productId: number, link: string, price: number): Promise<Outcome> {
+  const o = await me();
+  if (!calm(o)) return fail("error.busy");
+  const product = Number.isSafeInteger(productId) ? o.repo.product(productId) : undefined;
+  const text = typeof link === "string" ? link.trim().slice(0, 600) : "";
+  if (!product || !money.safeParse(price).success) return fail("error.save");
+  const found = text ? readLink(text) : null;
+  if (text && !found) return fail("rival.badlink");
+  if (found?.product === product.external_product) return fail("rival.own");
+  const id = o.repo.addRival(productId, {
+    external_product: found?.product ?? null, external_sku: found?.sku ?? null, url: found?.url ?? null,
+    title: found?.name || translator(o.user.lang)("rival.name"), seller: null, price, in_stock: true, source: "hand",
+  });
+  if (id === null) return fail("rival.full");
+  revalidatePath("/dokon", "layout");
+  return { ok: true };
+}
+export async function updateRival(id: number, price: number): Promise<Outcome> {
+  const o = await me();
+  if (!calm(o)) return fail("error.busy");
+  if (!Number.isSafeInteger(id) || !money.safeParse(price).success || !recordRival(db(), o.user.id, id, { price, in_stock: true, source: "hand" })) return fail("error.save");
+  revalidatePath("/dokon", "layout");
+  return { ok: true };
+}
+async function change(id: number, job: (o: Owner) => boolean): Promise<Outcome> {
+  const o = await me();
+  if (!calm(o)) return fail("error.busy");
+  if (!Number.isSafeInteger(id) || !job(o)) return fail("error.save");
+  revalidatePath("/dokon", "layout");
+  return { ok: true };
+}
+export const removeRival = async (id: number) => change(id, (o) => o.repo.removeRival(id));
+export const trustRival = async (id: number) => change(id, (o) => o.repo.trustRival(id));
+export const saveRule = async (productId: number, rule: Rule) => change(productId, (o) => RULES.includes(rule) && o.repo.setRule(productId, rule));
+
+export async function newDevice(): Promise<string | null> {
+  const o = await me();
+  if (!allow(`device:${o.user.id}`, 5)) return null;
+  return createDevice(db(), o.user.id);
+}
+export async function dropDevice(id: number): Promise<Outcome> {
+  const o = await me();
+  const gone = Number.isSafeInteger(id) && removeDevice(db(), o.user.id, id);
+  revalidatePath("/kengaytma");
+  return gone ? { ok: true } : fail("error.save");
 }
 
 export async function importCosts(_: Outcome | null, form: FormData): Promise<Outcome> {

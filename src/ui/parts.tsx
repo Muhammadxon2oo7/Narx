@@ -134,7 +134,7 @@ export function Parts({ b, title, notes = {} }: { b: Breakdown; title?: string; 
   );
 }
 
-export function CopyButton({ value }: { value: number }) {
+export function CopyButton({ value, label }: { value: number; label?: string }) {
   const t = useT();
   const [done, setDone] = useState(false);
   return (
@@ -146,7 +146,7 @@ export function CopyButton({ value }: { value: number }) {
         setTimeout(() => setDone(false), 1_600);
       }}
     >
-      <span aria-live="polite">{done ? t("copied") : t("copy")}</span>
+      <span aria-live="polite">{done ? t("copied") : (label ?? t("copy"))}</span>
     </button>
   );
 }

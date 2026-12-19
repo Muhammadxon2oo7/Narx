@@ -54,6 +54,7 @@ function Row({ item, href }: { item: ItemView; href: string }) {
         <StateTag state={item.state} />
         {item.state === "unknown" && <span>{t(need)}</span>}
         {item.result && <span>{t(item.result.profit < 0 ? "shop.tagloss" : "shop.tagleft", { sum: `${item.approximate ? `${t("shop.approx")} ` : ""}${t.som(Math.abs(item.result.profit))}` })}</span>}
+        {item.rival !== null && item.rival < item.price && <span className="tag attention">{t("rival.tag", { price: t.som(item.rival) })}</span>}
         {item.oldPrice === "too_high" && <span className="tag attention">{t("shop.oldrisk")}</span>}
       </span>
     </Link>

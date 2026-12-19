@@ -90,7 +90,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .lang { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sunk); }
 .lang button { min-width: 44px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font-size: 0.8125rem; font-weight: 560; }
 .lang button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
-.tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(18px) saturate(160%); }
+.tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(18px) saturate(160%); }
 .tabs a { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 50px; align-content: center; border-radius: 14px; font-size: min(0.75rem, 3.3vw); }
 .tabs svg { width: 22px; height: 22px; }
 .tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; }
@@ -371,3 +371,26 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .pickfile { position: relative; }
 .pickfile input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .pickfile input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Raqobatchilar va tahlil ro'yxatlari */
+.rivals > li { padding-block: 14px; }
+.rivals > li:first-child { padding-top: 0; }
+.rivals > li:last-child { padding-bottom: 0; }
+.rivals > li + li { border-top: 1px solid var(--line); }
+.rivals .who { min-width: 0; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.rivals .who small { display: block; font-weight: 400; color: var(--ink-2); font-size: 0.9375rem; }
+.rivals .sum { white-space: nowrap; font-weight: 600; }
+.row.small { gap: 4px 20px; }
+.levels { display: grid; gap: 8px; }
+.levels li { display: grid; grid-template-columns: 4.5rem minmax(24px, 1fr) 8rem; gap: 12px; align-items: center; }
+.levels i { display: block; height: 10px; border-radius: 4px; background: var(--sunk); }
+.levels b { display: block; height: 100%; border-radius: 4px; background: var(--ink-3); }
+.levels b.yours { background: var(--rest); }
+.levels b.loss { background: var(--bad); }
+.levels small { margin-left: 8px; color: var(--ink-2); }
+.bars .plot { height: 132px; }
+.bars i { position: absolute; padding: 0 1px; }
+.bars i::before { content: ""; display: block; height: 100%; border-radius: 3px; background: var(--rest); opacity: 0.5; transition: opacity var(--quick) var(--ease); }
+.bars i.minus::before { background: var(--bad); }
+.bars i.on::before { opacity: 1; }
+.levels li > span:last-child { display: flex; justify-content: space-between; align-items: baseline; }

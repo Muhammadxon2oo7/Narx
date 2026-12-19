@@ -17,5 +17,5 @@ export default async function Item(props: Props) {
   const { o, p } = await find(props);
   if (!o) redirect("/dokon/ulash");
   if (!p) notFound();
-  return <ProductScreen key={p.id} {...productProps({ ...o.user, lang: await currentLang() }, p, o.repo.history(p.id))} demo={false} />;
+  return <ProductScreen key={p.id} {...productProps({ ...o.user, lang: await currentLang() }, p, o.repo.history(p.id), { rivals: o.repo.rivals(p.id), changes: o.repo.changes(20, p.id) })} demo={false} />;
 }
