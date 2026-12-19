@@ -728,3 +728,26 @@ dl.promise { display: grid; gap: 14px; max-width: 68ch; } dl.promise dt { font-w
 .from > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .from > div:first-child { border-top: 0; }
 .from dd { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Bosh gap va tezkor qidiruv */
+.finding { max-width: 68ch; font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; }
+.find { display: inline-flex; align-items: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--sunk); color: var(--ink-2); font-size: 0.875rem; }
+.find svg { width: 18px; height: 18px; flex: none; }
+.find kbd { margin-left: 18px; font: inherit; font-size: 0.75rem; color: var(--ink-3); }
+@media (max-width: 899px) { .find { justify-content: center; padding: 0; } .find kbd { display: none; } .find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (hover: hover) { .find:hover { color: var(--ink); } }
+.palette { width: min(640px, calc(100vw - 24px)); max-width: none; max-height: none; margin: max(12px, env(safe-area-inset-top)) auto auto; padding: 0; border: 0; border-radius: var(--r-l); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.35), 0 0 0 1px var(--line); overflow: hidden; }
+.palette::backdrop { background: rgb(13 14 17 / 0.4); }
+@media (min-width: 900px) { .palette { margin-top: 12vh; } }
+.palette > div { display: flex; flex-direction: column; max-height: min(560px, calc(100dvh - 24px)); }
+.palette .ask { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 20px; border-bottom: 1px solid var(--line); }
+.palette input { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; outline: 0; background: none; font-size: 1.0625rem; }
+.palette .ask .textbtn { min-height: 44px; padding: 0 10px; }
+.palette .found { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; }
+.palette .found p { padding: 14px 12px 4px; font-size: 0.8125rem; color: var(--ink-3); }
+.palette [role="option"] { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 12px; border-radius: 10px; cursor: pointer; scroll-margin: 8px; }
+.palette [role="option"][aria-selected="true"] { background: var(--sunk); }
+.palette [role="option"] small { flex: none; max-width: 45%; color: var(--ink-3); }
+.palette .note { padding: 8px 20px 12px; }
+.palette .note:empty { padding: 0 0 8px; }
+@media (pointer: coarse) { .palette [role="option"] { min-height: 46px; } }

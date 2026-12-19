@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTransition } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { setLang } from "../../app/actions";
 import type { Lang, MessageKey } from "@/i18n/format";
 import { useT } from "./i18n";
-import { AddIcon, BellIcon, CalcIcon, GearIcon, GoodsIcon, MarketIcon, ShopIcon, StatsIcon } from "./icons";
+import { AddIcon, BellIcon, CalcIcon, GearIcon, GoodsIcon, MarketIcon, SearchIcon, ShopIcon, StatsIcon } from "./icons";
 
 interface Item { key: MessageKey; href: string; on: RegExp; Icon: () => React.ReactNode }
 /** Ish joyi: bu sahifalarda yon menyu turadi. Qolganlari (bosh sahifa, manbalar) oddiy o'qiladigan sahifa. */
@@ -52,6 +53,40 @@ export function Side({ unseen, guest, shop }: { unseen: number; guest: boolean; 
       <nav aria-label={t("nav.main")}>{work.map((x) => <Row key={x.href} item={x} path={path} unseen={unseen} />)}</nav>
       <nav aria-label={t("nav.tools")}>{tools.map((x) => <Row key={x.href} item={x} path={path} unseen={0} />)}</nav>
     </aside>
+  );
+}
+
+const Palette = dynamic(() => import("./palette"), { ssr: false });
+const never = () => () => {};
+/** Ish joyida hamma narsaga nomi bilan o'tish: tugma yoki Ctrl+K. Ro'yxat kodi birinchi ochilganda yuklanadi. */
+export function Search({ guest }: { guest: boolean }) {
+  const t = useT();
+  const path = usePathname();
+  // Oyna yopilgani haqidagi xabar kech keladi: har ochilishning o'z raqami bor, eskisi yangisini yopib qo'ymaydi.
+  const [open, setOpen] = useState(0);
+  const show = () => { if (!document.querySelector(".palette[open]")) setOpen((n) => n + 1); };
+  const [shut, setShut] = useState(0);
+  const mac = useSyncExternalStore(never, () => /Mac|iPhone|iPad/.test(navigator.platform), () => null);
+  const here = APP.test(path);
+  useEffect(() => {
+    if (!here) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.code !== "KeyK" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show();
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [here]);
+  if (!here) return null;
+  const { work, tools } = menu(path, guest);
+  return (
+    <>
+      <button type="button" className="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={show}>
+        <SearchIcon /><span>{t("pal.open")}</span>{mac !== null && <kbd aria-hidden="true">{mac ? "\u2318K" : "Ctrl K"}</kbd>}
+      </button>
+      {open > shut && <Palette key={open} pages={[...work, ...tools, { key: "market.more", href: "/manbalar" }]} demo={guest || path.startsWith("/namuna")} onClose={() => setShut(open)} />}
+    </>
   );
 }
 

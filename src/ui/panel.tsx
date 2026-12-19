@@ -6,9 +6,16 @@ import type { Move, Overview, Place } from "@/server/overview";
 export type Base = "/namuna" | "/dokon";
 const ROWS = 8, NEWS = 6;
 
+/** Sahifaning birinchi gapi: qaysi masalada eng ko'p pul turibdi. */
+export function Lead({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
+  if (!o.lead) return null;
+  const w = o.worth[o.lead]!;
+  return <p className="finding">{t(`lead.${o.lead}`, { n: num(o[o.lead]), sum: t.som(w.high) })} <Link href={`${base}/tovarlar?f=${o.lead}`} transitionTypes={["yon"]}>{t("lead.open")}</Link></p>;
+}
+
 /** To'rt savolga to'rt son. Har biri bosilsa, o'sha tovarlarning o'zi ochiladi. */
 export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
-  const tiles: { key: MessageKey; n: number; tone: string; f: string }[] = [
+  const tiles: { key: MessageKey; n: number; tone: string; f: "dear" | "raise" | "loss" }[] = [
     { key: "kpi.dear", n: o.dear, tone: "attention", f: "dear" },
     { key: "kpi.raise", n: o.raise, tone: "ok", f: "raise" },
     { key: "kpi.loss", n: o.loss, tone: "loss", f: "loss" },
@@ -20,7 +27,7 @@ export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }
           <Link className="tile" href={`${base}/tovarlar?f=${f}`} transitionTypes={["yon"]}>
             <span>{t(key)}</span>
             <b className={n > 0 ? tone : ""}>{num(n)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
-            <span className="muted">{t(`${key}.text` as MessageKey)}</span>
+            <span className="muted">{n > 0 && o.worth[f] ? t(`kpi.${f}.sum`, { sum: t.som(o.worth[f].high) }) : t(`${key}.text` as MessageKey)}</span>
           </Link>
         </li>
       ))}

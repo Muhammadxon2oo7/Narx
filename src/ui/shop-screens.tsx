@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FILTERS, type Filter } from "@/core/portfolio";
-import { num, type Translator } from "@/i18n";
+import { momentName, num, type Translator } from "@/i18n";
 import type { MarketTypes } from "@/server/market-view";
 import type { RivalRow, ShopView } from "@/server/overview";
 import { sizeFees } from "@/server/todo";
@@ -9,31 +9,32 @@ import { Daily } from "./daily";
 import { Fold } from "./fold";
 import { Goods } from "./goods";
 import { MarketTypesView } from "./market";
-import { Moves, Places, Tiles, type Base } from "./panel";
+import { Lead, Moves, Places, Tiles, type Base } from "./panel";
 import { RivalTable } from "./rival-table";
 import { Todo } from "./todo";
 
 /** Umumiy: bozordagi o'rni chapda, qiladigan ish o'ngda. Pastda nima o'zgargani. */
-export function HomeScreen({ t, v, base, title, note, action }: { action?: ReactNode; t: Translator; v: ShopView; base: Base; title: string; note?: ReactNode }) {
+export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /** Ochiq do'konlarda narxi topilgan, lekin raqobatchisi qo'shilmagan tovarlar. */ found?: number; action?: ReactNode; t: Translator; v: ShopView; base: Base; title: string; note?: ReactNode }) {
   const { overview: o } = v;
   return (
     <>
       <div className="head">
         <header className="pagehead">
           <h1>{title}</h1>
-          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note}</p>
+          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note} {o.rivals.seen && <>{t("home.seen", { when: momentName(t.lang, o.rivals.seen) })} <Link href="/manbalar">{t("home.sources")}</Link></>}</p>
         </header>
         {action}
       </div>
+      <Lead t={t} o={o} base={base} />
       <Tiles t={t} o={o} base={base} />
       <div className="board">
         <div>
-          {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : <NoRivals t={t} base={base} />}
-          {o.places.length > 0 && <Moves t={t} moves={o.moves} base={base} />}
+          {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : <NoRivals t={t} base={base} found={found} />}
+          {v.daily.length >= 7 && <section className="sheet stack"><div className="head"><h2>{t("daily.title")}</h2><Link className="textbtn" href="/tahlil?b=savdo">{t("nav.stats")}</Link></div><Daily days={v.daily} /></section>}
         </div>
         <div>
           <Todo tasks={v.tasks} fees={sizeFees()} base={base} />
-          {v.daily.length >= 7 && <section className="sheet stack"><div className="head"><h2>{t("daily.title")}</h2><Link className="textbtn" href="/tahlil">{t("nav.stats")}</Link></div><Daily days={v.daily} /></section>}
+          {o.places.length > 0 && <Moves t={t} moves={o.moves} base={base} />}
         </div>
       </div>
     </>
@@ -63,11 +64,12 @@ export function MarketScreen({ t, rows, market, base, q, children }: { /** Boshq
 }
 
 /** Raqobatchisiz tavsiya ham yo'q. Shuning uchun bo'sh joyda nima qilish kerakligi turadi. */
-function NoRivals({ t, base }: { t: Translator; base: Base }) {
+function NoRivals({ t, base, found = 0 }: { t: Translator; base: Base; found?: number }) {
   return (
     <section className="sheet stack">
       <h2>{t("none.title")}</h2>
       <p>{t("none.text")}</p>
+      {found > 0 && <p className="finding">{t("none.found", { n: num(found) })} <Link href="/tahlil/orin" transitionTypes={["ichkari"]}>{t("none.found.go")}</Link></p>}
       <ol className="steps">{([1, 2, 3] as const).map((n) => <li key={n}><b>{t(`none.s${n}`)}</b><span className="muted">{t(`none.s${n}.text`)}</span></li>)}</ol>
       <div className="row"><Link className="btn small" href={`${base}/tovarlar?f=bare`}>{t("none.go")}</Link>{base === "/dokon" && <><Link className="btn soft small" href="/dokon/raqobatchilar">{t("rcsv.title")}</Link><Link className="btn soft small" href="/kengaytma">{t("extp.title")}</Link></>}</div>
     </section>

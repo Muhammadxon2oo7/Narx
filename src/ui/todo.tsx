@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { num } from "@/i18n/format";
+import { effort, FAR } from "@/core/effort";
 import type { Task } from "@/server/todo";
 import { useT } from "./i18n";
 import { StateIcon } from "./icons";
 import { CopyButton } from "./parts";
 
-const FIRST = 4;
+const FIRST = 3;
 /** Narxni bundan ko'p ko'tarish sotuvni qiyinlashtiradi: nusxalashga avval zararsiz narx beriladi. */
 const steep = (x: { price: number; to: number | null }) => x.to !== null && x.to * 10 > x.price * 13;
 const TONE = { size: "loss", loss: "loss", check: "attention", rival: "attention", hold: "attention", thin: "attention", promo: "unknown", cost: "unknown" } as const;
@@ -42,10 +43,12 @@ function Row({ x, fees, base }: { x: Task; fees: { now: number; after: number };
       </>
     );
   }
+  const times = x.kind === "rival" && !raise ? effort(x) : null;
+  const far = times !== null && times >= FAR;
   const som = (n: number | null) => (n === null ? "" : t.som(n));
-  const v = { price: t.som(x.price), floor: som(x.floor), profit: t.som(Math.abs(x.profit)), to: som(x.to), gain: som(x.gain), rival: som(x.rival), now: t.som(fees.now), after: t.som(fees.after) };
+  const v = { price: t.som(x.price), floor: som(x.floor), profit: t.som(Math.abs(x.profit)), to: som(x.to), gain: som(x.gain), rival: som(x.rival), now: t.som(fees.now), after: t.som(fees.after), k: times === null ? "" : String(times).replace(".", ",") };
   // Bozor noma'lum bo'lsa, buni yashirmaymiz: son faqat o'z xarajatingizdan chiqqan.
-  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : `todo.${x.kind}.text` as const)
+  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : far ? "todo.rival.far" : `todo.${x.kind}.text` as const)
     : x.floor === null ? "todo.loss.none" : x.gain !== null ? "todo.loss.market" : x.rival !== null ? "todo.loss.hold" : "todo.loss.alone";
   const value = x.kind === "loss" && x.gain === null && x.floor !== null && steep(x) ? x.floor : x.to;
   return (
@@ -57,7 +60,7 @@ function Row({ x, fees, base }: { x: Task; fees: { now: number; after: number };
         <span>{t(why, v)}</span>
       </div>
       {/* Bir nechta turi bo'lsa, bitta narx hammasiga to'g'ri kelmaydi: tovar sahifasida ko'riladi. */}
-      {value !== null && x.count === 1 ? <CopyButton value={value} short /> : <Link className="btn soft small" href={`${base}/${x.id}`} transitionTypes={["ichkari"]}>{t("todo.see")}</Link>}
+      {value !== null && x.count === 1 && !far ? <CopyButton value={value} short /> : <Link className="btn soft small" href={`${base}/${x.id}`} transitionTypes={["ichkari"]}>{t("todo.see")}</Link>}
     </>
   );
 }

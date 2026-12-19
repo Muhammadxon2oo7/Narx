@@ -79,3 +79,4 @@ export function Share({ margin, state }: { margin: number; state: ItemState }) {
   const side = margin > 0 ? Math.sqrt(Math.min(1, margin / 10_000)) : 0;
   return <span className="share" data-state={state} aria-hidden="true"><i style={{ transform: `scale(${side.toFixed(4)})` }} /></span>;
 }
+export const SearchIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...S}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.500 4.500" /></svg>;

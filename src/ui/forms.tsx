@@ -47,7 +47,7 @@ export function FileBack({ kind }: { kind: keyof typeof FILES }) {
   );
 }
 
-type Prefs = Pick<User, "tax_regime" | "payout" | "ads" | "returns" | "margin" | "notify">;
+type Prefs = Pick<User, "tax_regime" | "payout" | "ads" | "returns" | "margin" | "notify" | "step">;
 /** Har tanlov darhol saqlanadi, alohida tugma yo'q. */
 export function PrefsForm({ user, fees }: { user: Prefs; fees: FeePack }) {
   const t = useT();
@@ -73,6 +73,7 @@ export function PrefsForm({ user, fees }: { user: Prefs; fees: FeePack }) {
       <Choice legend={t("set.returns")} value={v.returns} onChange={(returns) => put({ returns })} options={percent([0, 300, 500, 1_000, 2_000], v.returns).map((o) => ({ ...o, label: String(o.value / 100) }))} />
       <Choice<PayoutKey> legend={t("set.payout")} value={v.payout} onChange={(payout) => put({ payout })} options={fees.payout.map((p) => ({ value: p.key, label: t(`set.payout.${p.key}`) }))} />
       <label className="check"><input type="checkbox" checked={v.notify === 1} onChange={(e) => put({ notify: e.currentTarget.checked ? 1 : 0 })} /><span>{t("settings.notify")}</span></label>
+      {v.notify === 1 && <Choice legend={t("set.step")} value={v.step} onChange={(step) => put({ step })} note={t("set.step.note")} options={percent([100, 300, 500, 1_000], v.step)} />}
       <p className="saving muted" role="status">{result && (result.ok ? t("saved") : <span className="err">{t(result.error!)}</span>)}</p>
     </div>
   );

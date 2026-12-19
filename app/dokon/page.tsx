@@ -20,7 +20,7 @@ export default async function Shop() {
     <div className="wrap stack page">
       <ShopStatus t={t} shops={shops} />
       {groups.length === 0 ? <EmptyShop t={t} shops={shops} /> : (
-        <HomeScreen t={t} v={data} base="/dokon" title={shops.length === 1 ? shops[0]!.name : t("nav.shop")} action={shops.some((s) => s.byHand) && <Link className="btn small" href="/dokon/ulash?y=qol">{t("hand.add")}</Link>} note={synced && t("shop.updated", { when: momentName(t.lang, synced) })} />
+        <HomeScreen t={t} v={data} found={data.found} base="/dokon" title={shops.length === 1 ? shops[0]!.name : t("nav.shop")} action={shops.some((s) => s.byHand) && <Link className="btn small" href="/dokon/ulash?y=qol">{t("hand.add")}</Link>} note={synced && t("shop.updated", { when: momentName(t.lang, synced) })} />
       )}
     </div>
   );

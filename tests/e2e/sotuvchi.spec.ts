@@ -251,6 +251,29 @@ test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun
   await expect(day).toHaveAttribute("aria-valuetext", /489\u00A0000/);
 });
 
+test("tezkor qidiruv: tugma va Ctrl+K bilan ochiladi, tovar va savolga klaviatura bilan o'tadi", async ({ page }) => {
+  await page.goto("/namuna");
+  const box = page.getByRole("combobox");
+  await page.getByRole("button", { name: "Qidirish" }).click();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await page.keyboard.press("Control+k");
+  // Kirill yozuvi ham o'sha tovarni topadi.
+  await box.fill("чойнак");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  expect((await new AxeBuilder({ page }).include(".palette").analyze()).violations).toEqual([]);
+  await box.press("Enter");
+  await expect(page).toHaveURL(/namuna\/\d+$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kettle");
+  await page.keyboard.press("Control+k");
+  await box.fill("qqqq");
+  await expect(page.getByText("Bunday nom topilmadi")).toBeVisible();
+  await box.fill("tahlil");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/tahlil$/);
+});
+
 test("kirmagan odam: tovarini yozadi, javobni ko'radi, saqlaydi, narxini yangilaydi va o'chiradi", async ({ page }) => {
   // Har sinov alohida manzildan kelgan odamdek: yangi joy ochish manzil bo'yicha cheklangan.
   await page.goto("/dokon/ulash");
@@ -310,6 +333,11 @@ test("egasi: tannarx saqlanadi, sozlama qoladi, havola bir marta ishlaydi", asyn
   await expect(page.getByText("Saqlandi")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("group", { name: "Qancha foyda xohlaysiz?" }).getByRole("radio", { name: "15%" })).toBeChecked();
+  const step = page.getByRole("group", { name: /necha foiz tushsa/ });
+  await step.getByText("5%", { exact: true }).click();
+  await expect(page.getByText("Saqlandi")).toBeVisible();
+  await page.reload();
+  await expect(step.getByRole("radio", { name: "5%", exact: true })).toBeChecked();
 
   const other = await (await browser.newContext()).newPage();
   await other.goto(`/kirish#${token}`);
