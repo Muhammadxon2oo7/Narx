@@ -159,9 +159,9 @@ test("kod yuklanmasdan bosilgan tugma yo'qolmaydi", async ({ page }) => {
   await page.route("**/_next/static/**/*.js", async (route) => { await held; await route.continue(); });
   await page.goto("/namuna/tovarlar", { waitUntil: "commit" });
   await page.locator(".filters").getByRole("button", { name: /^Zarar/ }).click();
-  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(11);
+  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(14);
   open();
-  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(3);
+  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(1);
 });
 
 test("raqamlar bir xil kenglikda: narx o'zgarganda qator sakramaydi", async ({ page }) => {
@@ -248,7 +248,7 @@ test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun
   const day = page.getByRole("slider", { name: /Kunni tanlang/ });
   await day.focus();
   for (let i = 0; i < 10; i++) await day.press("ArrowLeft");
-  await expect(day).toHaveAttribute("aria-valuetext", /99\u00A0000/);
+  await expect(day).toHaveAttribute("aria-valuetext", /489\u00A0000/);
 });
 
 test("kirmagan odam: tovarini yozadi, javobni ko'radi, saqlaydi, narxini yangilaydi va o'chiradi", async ({ page }) => {
@@ -386,9 +386,9 @@ test("tahlil savoli: javob, saralash, solishtirish va fayl bitta ko'rinishdan ch
   await page.getByRole("link", { name: "Har sotuvdan nima qoladi?" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Har sotuvdan nima qoladi?");
   await expect(page.getByRole("heading", { name: "Nimaga asoslangan" })).toBeVisible();
-  await page.getByRole("searchbox").fill("termos");
+  await page.getByRole("searchbox").fill("choynak");
   await expect(page.locator(".res tbody tr")).toHaveCount(1);
-  await expect(page).toHaveURL(/q=termos/);
+  await expect(page).toHaveURL(/q=choynak/);
   // Yuklab olingan fayl ham aynan shu qidiruv bilan.
   const csv = await (await page.request.get((await page.getByRole("link", { name: "CSV" }).getAttribute("href"))!)).text();
   expect(csv.trim().split("\r\n")).toHaveLength(2);
@@ -478,7 +478,7 @@ test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovar
 
 test("o'lchami yozilmagan tovarda narxni ko'tarish emas, o'lchamni yozish tavsiya qilinadi", async ({ page }) => {
   await page.goto("/namuna/tovarlar");
-  await page.locator(".goods tr").filter({ hasText: "Erkaklar futbolkasi" }).getByRole("link", { name: /Erkaklar/ }).click();
+  await page.locator(".goods tr").filter({ hasText: "TP-Link Archer C6U" }).getByRole("link", { name: /Archer/ }).click();
   await expect(page.getByText("Kabinetda qadoq o\u02BBlchamini yozing")).toBeVisible();
   await expect(page.getByText(/Tavsiya narx \d/)).toHaveCount(0);
 });

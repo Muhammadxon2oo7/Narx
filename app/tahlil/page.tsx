@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { demoShop } from "@/demo";
+import { DEMO_AT, demoShop } from "@/demo";
 import { translator, type Lang } from "@/i18n";
 import { questions } from "@/server/analysis-page";
 import { api } from "@/server/api";
@@ -19,9 +19,8 @@ const VIEWS = ["raqobat", "savdo", "sinov"] as const;
 async function screen(lang: Lang, view: (typeof VIEWS)[number]) {
   const mine = await api.statsPage();
   if (mine?.stats) return { real: true, body: <StatsScreen view={view} foes={mine.foes!} stats={mine.stats} market={mine.market} base="/dokon" /> };
-  const now = new Date();
-  const demo = demoShop(now, lang);
-  return { real: false, body: <StatsScreen view={view} foes={foesOf(demo.products, demo.rivals, demo.history, demo.rivalDays, now)} stats={statistics(demo, now)} market={marketTypes(await currentMarket(), demo.products, lang)} base="/namuna" /> };
+  const demo = demoShop(lang);
+  return { real: false, body: <StatsScreen view={view} foes={foesOf(demo.products, demo.rivals, demo.history, demo.rivalDays, DEMO_AT)} stats={statistics(demo, DEMO_AT)} market={marketTypes(await currentMarket(), demo.products, lang)} base="/namuna" /> };
 }
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ b?: string | string[] }> }) {
   const { b } = await searchParams;

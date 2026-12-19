@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { renderSVG } from "uqr";
-import { demoShop } from "@/demo";
+import { DEMO_DAY, demoShop } from "@/demo";
 import { demoPage } from "@/demo/pages";
 import { breakdown } from "@/core/calc";
-import { translator } from "@/i18n";
+import { dayName, translator } from "@/i18n";
 import { board } from "@/server/board";
 import { resolveInputs } from "@/server/inputs";
 import { currentLang, me } from "@/server/web";
-import { Moves, Places, Tiles } from "@/ui/panel";
+import { Places, Tiles } from "@/ui/panel";
 import { PriceMap } from "@/ui/price-map";
 
 type Props = { searchParams: Promise<{ h?: string | string[]; l?: string | string[] }> };
-/** Namuna do'kondagi tovar raqamlari: zararda, raqobatchisi juda arzon va raqobatchilari bor. */
-const DRESS = 1, HAT = 3, THERMOS = 2;
-/** Termosga bozorga qaramasdan qo'yilgan ikki narx. Oqibatini hisob aytadi. */
-const HIGH = 125_000, LOW = 85_000;
+/** Namuna do'kondagi tovar raqamlari: zararda sotilayotgani, raqobatchisi juda arzoni va chizmadagi misol. */
+const LOSING = 1, CHEAP = 3, KETTLE = 2;
+/** Misoldagi tovarga bozorga qaramasdan qo'yilgan ikki narx. Oqibatini hisob aytadi. */
+const HIGH = 530_000, LOW = 370_000;
 const PLAN = ["uzum", "table", "olx"] as const;
 
 /** Bosh sahifa: narxni taxminan qo'yish nimaga olib keladi va bozorga qarab qanday qo'yiladi. Misoldagi hamma son namuna do'konning o'z hisobidan chiqadi. */
@@ -27,15 +27,17 @@ export default async function Home({ searchParams }: Props) {
   const t = translator(lang);
   const user = (await me().catch(() => null))?.user;
   const bot = process.env.BOT_USERNAME;
-  const shop = demoShop(new Date(), lang);
+  const shop = demoShop(lang);
   const items = new Map(board(shop.user, shop.products, shop.history, shop.advices).items.map((i) => [i.id, i]));
   const item = (id: number) => ({ ...items.get(id)!, profit: items.get(id)!.result!.profit, rivals: shop.rivals.filter((r) => r.product_id === id), advice: shop.advices.get(id)!.advice });
-  const dress = item(DRESS), thermos = item(THERMOS), hat = item(HAT);
-  const cheap = thermos.rivals.find((r) => r.price === thermos.rival);
-  const product = shop.products.find((p) => p.id === THERMOS)!;
+  const losing = item(LOSING), kettle = item(KETTLE), low = item(CHEAP);
+  const shops = [...kettle.rivals].sort((x, y) => x.price - y.price);
+  const product = shop.products.find((p) => p.id === KETTLE)!;
   const inputs = resolveInputs(product, shop.user).inputs!;
-  const prices = thermos.rivals.map((r) => r.price).sort((x, y) => x - y);
+  const prices = shops.map((r) => r.price);
   const view = demoPage(lang);
+  const day = dayName(lang, DEMO_DAY);
+  const sources = [...Map.groupBy(shop.rivals, (r) => r.seller!)].map(([name, list]) => [name, new Set(list.map((r) => r.url)).size] as const).sort((x, y) => y[1] - x[1]);
   return (
     <div className="wrap home">
       <div className="intro">
@@ -49,9 +51,9 @@ export default async function Home({ searchParams }: Props) {
           <p className="muted">{t("home.free")}</p>
         </header>
         <section className="sheet stack" aria-labelledby="misol">
-          <div><h2 id="misol">{t("map.title")}</h2><p className="muted">{t("home.case", { name: thermos.title })}</p></div>
-          {thermos.advice.kind === "move" && (
-            <PriceMap t={t} data={{ floor: thermos.floor!, rivals: prices, high: { price: HIGH, cheaper: prices.filter((p) => p < HIGH).length }, low: { price: LOW, loss: -breakdown(inputs, LOW).profit }, advice: thermos.advice }} />
+          <div><h2 id="misol">{t("map.title")}</h2><p className="muted">{t("home.case", { name: kettle.title })}</p></div>
+          {kettle.advice.kind === "move" && (
+            <PriceMap t={t} data={{ floor: kettle.floor!, rivals: prices, high: { price: HIGH, cheaper: prices.filter((p) => p < HIGH).length }, low: { price: LOW, loss: -breakdown(inputs, LOW).profit }, advice: kettle.advice }} />
           )}
         </section>
       </div>
@@ -63,7 +65,12 @@ export default async function Home({ searchParams }: Props) {
           <Tiles t={t} o={view.overview} base="/namuna" />
           <div className="board">
             <div><Places t={t} places={view.overview.places.slice(0, 6)} base="/namuna" /></div>
-            <div className="widest"><Moves t={t} moves={view.overview.moves.slice(0, 4)} base="/namuna" /></div>
+            <section className="sheet stack widest" aria-labelledby="qayerdan">
+              <h2 id="qayerdan">{t("home.from")}</h2>
+              <p className="muted">{t("home.from.text", { day })}</p>
+              <dl className="from">{sources.map(([name, n]) => <div key={name}><dt>{name}</dt><dd>{t("home.from.n", { n })}</dd></div>)}</dl>
+              <Link className="textbtn" href="/manbalar">{t("market.more")}</Link>
+            </section>
           </div>
         </div>
       </section>
@@ -74,18 +81,17 @@ export default async function Home({ searchParams }: Props) {
           <li>
             <h3>{t("home.p1")}</h3><p>{t("home.p1.text")}</p>
             <dl className="proof pairs">
-              <div><dt>{thermos.title}</dt><dd /></div>
-              <div><dt>{t("home.yours")}</dt><dd>{t.som(thermos.price)}</dd></div>
-              {cheap && <div><dt>{cheap.seller}</dt><dd>{cheap.prev && <s>{t.som(cheap.prev)}</s>} <b>{t.som(cheap.price)}</b></dd></div>}
+              <div><dt>{kettle.title}</dt><dd /></div>
+              {shops.map((r) => <div key={r.id}><dt><a href={r.url!} rel="noreferrer nofollow">{r.seller}</a></dt><dd><b>{t.som(r.price)}</b></dd></div>)}
             </dl>
           </li>
           <li>
             <h3>{t("home.p2")}</h3><p>{t("home.p2.text")}</p>
-            {hat.advice.kind === "below_floor" && (
+            {low.advice.kind === "below_floor" && (
               <dl className="proof pairs">
-                <div><dt>{hat.title}</dt><dd /></div>
-                <div><dt>{t("item.low")}</dt><dd>{t.som(hat.advice.rival)}</dd></div>
-                <div><dt>{t("place.floor")}</dt><dd>{t.som(hat.advice.price)}</dd></div>
+                <div><dt>{low.title}</dt><dd /></div>
+                <div><dt>{t("item.low")}</dt><dd>{t.som(low.advice.rival)}</dd></div>
+                <div><dt>{t("place.floor")}</dt><dd>{t.som(low.advice.price)}</dd></div>
                 <div><dt><b>{t("advice.below_floor")}</b></dt><dd /></div>
               </dl>
             )}
@@ -93,13 +99,13 @@ export default async function Home({ searchParams }: Props) {
           <li>
             <h3>{t("home.p3")}</h3><p>{t("home.p3.text")}</p>
             <dl className="proof pairs">
-              <div><dt>{dress.title}</dt><dd /></div>
-              <div><dt>{t("home.p3.gap")}</dt><dd>{t.som(dress.price - dress.result!.parts.goods)}</dd></div>
-              <div><dt>{t("home.case.truth")}</dt><dd><b className="loss">{t("home.case.loss", { n: t.som(-dress.profit) })}</b></dd></div>
+              <div><dt>{losing.title}</dt><dd /></div>
+              <div><dt>{t("home.p3.gap")}</dt><dd>{t.som(losing.price - losing.result!.parts.goods)}</dd></div>
+              <div><dt>{t("home.case.truth")}</dt><dd><b className="loss">{t("home.case.loss", { n: t.som(-losing.profit) })}</b></dd></div>
             </dl>
           </li>
         </ul>
-        <p className="muted">{t("shop.demo.text")}</p>
+        <p className="muted">{t("shop.demo.text", { day })}</p>
       </section>
 
       <div className="duo">

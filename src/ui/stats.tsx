@@ -52,8 +52,8 @@ function Foes({ foes: f, market, base }: Props) {
     <>
       <ul className="tiles">
         <Tile label={t("foe.k.gap")} value={f.gap === null ? t("kpi.none") : f.gap === 0 ? t("gap.same") : signed(f.gap)} tone={f.gap !== null && f.gap > 0 ? "attention" : ""} note={t(f.gap === null || f.gap === 0 ? "foe.k.gap.same" : f.gap > 0 ? "foe.k.gap.dear" : "foe.k.gap.cheap")} />
-        <Tile label={t("foe.k.down")} value={t("foe.times", { n: f.down })} note={t("foe.k.days")} />
-        <Tile label={t("foe.k.up")} value={t("foe.times", { n: f.up })} note={t("foe.k.days")} />
+        <Tile label={t("foe.k.down")} value={t("foe.times", { n: f.down })} note={t(f.since > 1 ? "foe.k.days" : "foe.k.days.new", { n: f.since })} />
+        <Tile label={t("foe.k.up")} value={t("foe.times", { n: f.up })} note={t(f.since > 1 ? "foe.k.days" : "foe.k.days.new", { n: f.since })} />
         <Tile label={t("foe.k.watch")} value={num(f.foes.length)} note={t("foe.k.watch.text", { n: f.watched })} />
       </ul>
       <div className="board">

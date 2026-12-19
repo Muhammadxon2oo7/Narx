@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { db } from "@/db";
 import { createLocalUser, ownerRepo } from "@/db/repo";
 import { openMarket, saveOffer } from "@/collect/store";
-import { demoShop } from "@/demo";
+import { testShop } from "../fixtures/shop";
 import { searchTitle } from "@/server/offers";
 import { seal } from "@/server/crypto";
 import { createLoginLink } from "@/server/session";
@@ -13,7 +13,7 @@ import type { UzumReader } from "@/uzum/client";
 /** Har test uchun alohida sotuvchi: testlar bir-biriga xalaqit bermaydi. */
 rmSync("var/e2e", { recursive: true, force: true });
 mkdirSync("var/e2e", { recursive: true });
-const demo = demoShop();
+const demo = testShop();
 const reader = {
   shops: async () => [],
   sales: async () => [],

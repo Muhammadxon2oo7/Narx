@@ -18,7 +18,7 @@ export default async function Alerts() {
   const t = translator(lang);
   const own = (await api.alertsPage())?.alerts ?? null;
   const real = own !== null;
-  const list = own ?? demoAlerts(new Date(), lang);
+  const list = own ?? demoAlerts(lang);
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       {!real && <DemoBanner t={t} />}
