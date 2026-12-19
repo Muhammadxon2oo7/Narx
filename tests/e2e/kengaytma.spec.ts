@@ -69,6 +69,32 @@ test("yuklab olingan kengaytma: kod bilan ulanadi, faqat kuzatuvdagi tovar narxi
     await expect.poll(async () => (await sent()).slice(before).map((r) => r.method)).toEqual(["POST"]);
     await expect(async () => { await page.reload(); await expect(page.locator("#raqobatchilar").getByText("104\u00A0000").first()).toBeVisible({ timeout: 1_000 }); }).toPass();
     await expect(page.getByText("Tavsiya narx 102\u00A0900")).toBeVisible();
+    // Boshqa do'kon: sahifa o'quvchisi haqiqiy brauzerda, oynasi esa shu natija bilan sinaladi.
+    await context.route("https://dokon.example/**", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Termos</title><meta property="og:title" content="Chet termos"><meta property="product:price:currency" content="UZS"><meta property="product:price:amount" content="103 500">` }));
+    const other = await context.newPage();
+    await other.goto("https://dokon.example/termos/9?utm_source=x");
+    const found = await other.evaluate(readFileSync(join(root, "dokon.js"), "utf8"));
+    expect(found).toEqual({ url: "https://dokon.example/termos/9", title: "Chet termos", seller: "dokon.example", price: 103_500, inStock: true });
+    const open = (result: unknown) => popup.evaluate(async (x) => {
+      const g = globalThis as any;
+      Object.defineProperty(g.chrome.tabs, "query", { value: async () => [{ id: 999_999 }], configurable: true });
+      Object.defineProperty(g.chrome.scripting, "executeScript", { value: async () => [{ result: x }], configurable: true });
+      await g.start((await g.chrome.runtime.sendMessage({})).state);
+    }, result);
+    const quiet = (await sent()).length;
+    await open(found);
+    await expect(popup.getByText("103\u00A0500")).toBeVisible();
+    // Qo'shish bosilmaguncha sahifa haqida hech narsa yuborilmaydi.
+    expect((await sent()).slice(quiet).every((r) => r.method === "GET")).toBe(true);
+    await popup.getByLabel("Qaysi tovaringizga").selectOption(String(termos));
+    await popup.getByRole("button", { name: "Kuzatuvga qo\u02BBshish" }).click();
+    await expect(popup.getByText("Kuzatuvda. Narxi yangilandi.")).toBeVisible();
+    await open({ ...(found as object), price: null });
+    await popup.getByLabel("Narxi, so\u02BBmda").fill("99 900");
+    await popup.getByRole("button", { name: "Narxni yozish" }).click();
+    await expect(popup.getByText("99\u00A0900")).toBeVisible();
+    await page.goto(`/dokon/${termos}`);
+    await expect(page.locator("#raqobatchilar")).toContainText("99\u00A0900");
     await page.goto("/xabarlar");
     await expect(page.getByText(/raqobatchi arzonlashtirdi/)).toBeVisible();
   } finally {
