@@ -1,8 +1,10 @@
 # Narxla
 
-Uzum Market sotuvchisi uchun bitta savolga javob: **shu tovarni qanchaga sotsam, foyda qoladi?**
+Marketda sotadigan odam uchun bitta savolga javob: **shu tovarni qanchaga sotsam, foyda qoladi?**
 
 Sotuvchi tovar nomini va uni qanchaga olganini yozadi. Narxla eng past narxni, tavsiya narxni va pul qayerga ketishini ko'rsatadi. Chegirma yoki aksiyadan oldin foyda qoladimi, shuni aytadi. Do'kon ulansa, zarardagi tovarlarni topadi va Telegramda ogohlantiradi.
+
+Uzum do'koni kalit bilan ulanadi. Yandex Market, Wildberries, Ozon yoki boshqa joydagi tovarlar Excel yoki CSV jadvaldan qo'shiladi. Hammasi bitta ro'yxatda va bitta tahlilda turadi.
 
 Narxla do'kondagi narxni o'zgartirmaydi. Uzum bilan faqat o'qish uchun gaplashadi, yozadigan kod yo'q.
 
@@ -25,9 +27,11 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Hisob | Eng past narx, tavsiya narx, xarajatlar ro'yxati, "qanchaga olsam bo'ladi" teskari hisobi |
 | Narx chizig'i | Narxni surasiz, foyda yoki zarar shu zahoti o'zgaradi |
 | Chegirma va aksiya | Foyda qoladimi, avvalgi foydani olish uchun necha barobar ko'p sotish kerak |
-| Do'konim | Zarar, foyda kam, joyida: tovarlar holat bo'yicha, 30 kunlik taxminiy foyda |
+| Do'konim | Tepada bugun nima qilish kerakligi, pastda tovarlar: bittasidan qancha qoladi. Turlari bitta qatorga yig'iladi |
+| Boshqa marketlar | Jadval ustunlari o'zi topiladi, komissiya va yetkazish haqini egasi yozadi |
+| Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
-| Tahlil | Kunlik foyda, eng ko'p pul qoldirgan va zarar keltirgan tovarlar, narx o'zgarishining natijasi |
+| Tahlil | 30 kunda qancha qoladi, pul qayerga ketadi, qaysi tovar va qaysi market keltiradi, narx o'zgarishining natijasi |
 | Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi |
 | Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
 | Telegram bot | Xuddi shu hisob suhbatda, raqobatchi havolasini qabul qiladi, tavsiya va xavf haqida yozadi |

@@ -23,6 +23,13 @@ Onest. O'zbek lotinidagi ʻ belgisi va kirill harflari bitta shriftda bor, raqam
 
 Bosiladigan joylar kamida 44 px. Hamma amal klaviatura bilan ishlaydi. Chiziqlar oddiy `input range`, ekran o'quvchi narx va foydani gap qilib aytadi. Brauzer testlari har sahifani ikki o'lchamda axe bilan tekshiradi.
 
+## Ro'yxat va tahlil
+
+- Qatorda bitta asosiy raqam: bittasidan qancha qoladi. Joyida bo'lgan tovarda ortiqcha izoh yo'q.
+- Uzum odatiy holat, nomi takrorlanmaydi. Boshqa market qatorda aytiladi.
+- Ustun uzunligi pulga teng: qaysi tovar ko'p keltirishi o'qimasdan ko'rinadi. Rangi holatga mos: yashil qoladi, qizil ketadi.
+- Yig'iladigan bo'lim yopiq turganda ham o'ng tomonda qisqa javobini ko'rsatadi.
+
 ## Matn
 
 1. Bir gap, bir fikr.
