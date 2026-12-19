@@ -23,6 +23,9 @@ export interface Outcome {
 }
 const fail = (error: MessageKey): Outcome => ({ ok: false, error });
 
+/** Odam qo'lda bunchalik tez saqlay olmaydi. */
+const calm = (o: Owner) => allow(`do:${o.user.id}`, 120);
+
 async function me(): Promise<Owner> {
   const o = await owner();
   if (!o) redirect("/dokon/ulash");
@@ -80,10 +83,14 @@ const Settings = z.object({
   returns: z.int().min(0).max(5_000),
   margin: z.int().min(100).max(6_000),
   notify: z.union([z.literal(0), z.literal(1)]),
+  digest: z.union([z.literal(0), z.literal(1)]),
+  quiet_from: z.int().min(0).max(23),
+  quiet_to: z.int().min(0).max(23),
 }).partial().strict();
 
 export async function saveSettings(values: z.infer<typeof Settings>): Promise<Outcome> {
   const o = await me();
+  if (!calm(o)) return fail("error.busy");
   const parsed = Settings.safeParse(values);
   if (!parsed.success) return fail("error.save");
   o.repo.updateSettings(parsed.data);
@@ -102,6 +109,7 @@ const ItemPatch = z.object({
 
 export async function saveItem(id: number, values: z.infer<typeof ItemPatch>): Promise<Outcome> {
   const o = await me();
+  if (!calm(o)) return fail("error.busy");
   const parsed = ItemPatch.safeParse(values);
   if (!Number.isSafeInteger(id) || !parsed.success) return fail("error.save");
   const { cost, ...rest } = parsed.data;
@@ -113,6 +121,7 @@ export async function saveItem(id: number, values: z.infer<typeof ItemPatch>): P
 
 export async function importCosts(_: Outcome | null, form: FormData): Promise<Outcome> {
   const o = await me();
+  if (!calm(o)) return fail("error.busy");
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0 || file.size > 900_000) return fail("shop.costs.bad");
   const rows = readCosts(await file.text());

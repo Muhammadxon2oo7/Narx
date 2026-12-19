@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { momentName, translator } from "@/i18n";
-import { currentLang, owner } from "@/server/web";
+import { accountName, currentLang, owner } from "@/server/web";
 import { feePack } from "@/tariffs";
 import { Account, PrefsForm, Unplug } from "@/ui/forms";
 
@@ -35,7 +35,7 @@ export default async function SettingsPage() {
               ))}
               <div><Link className="btn soft small" href="/dokon/ulash">{t("connect.submit")}</Link></div>
             </section>
-            <section className="sheet"><Account /></section>
+            <section className="sheet stack tight"><b>{t("account.now", { name: accountName(o.user) })}</b><Account /></section>
           </div>
         </div>
       )}

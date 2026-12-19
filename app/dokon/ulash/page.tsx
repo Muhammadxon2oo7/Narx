@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { translator } from "@/i18n";
-import { currentLang, owner } from "@/server/web";
+import { accountName, currentLang, owner } from "@/server/web";
 import { ConnectForm } from "@/ui/forms";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +19,7 @@ export default async function Connect() {
           <ol className="steps">
             {([1, 2, 3, 4] as const).map((n) => <li key={n}><b>{t(`connect.s${n}`)}</b><span className="muted">{t(`connect.s${n}.text`)}</span></li>)}
           </ol>
-          {o ? <ConnectForm /> : (
+          {o ? <><p className="muted">{t("account.now", { name: accountName(o.user) })}</p><ConnectForm /></> : (
             <div className="verdict">
               <b>{t("connect.login")}</b><span>{t("connect.login.text")}</span>
               <div className="row" style={{ marginTop: 8 }}>
