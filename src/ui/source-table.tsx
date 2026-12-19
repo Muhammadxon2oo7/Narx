@@ -27,7 +27,7 @@ export function SourceTable({ t, list, live }: { t: Translator; list: readonly S
               <tr role="row" key={s.id}>
                 <th role="rowheader" scope="row"><b>{label(t, s.name)}</b><small>{t(s.gives)}</small></th>
                 <td role="cell" className="law">
-                  <span className={`light ${s.light}`}>{t(`light.${s.light}`)}</span>
+                  <span className={`light ${s.light}`}>{t(s.approved ? "light.approved" : `light.${s.light}`)}</span>
                   <small>{t(s.why)}{s.terms && <> <a href={s.terms} target="_blank" rel="noreferrer noopener">{t("so.terms")}<span className="vh">: {label(t, s.name)}</span></a>, {t("so.checked", { day: dayName(t.lang, s.checked) })}</>}</small>
                   {h?.stopped_at && <small className="attention">{t(`so.stop.${h.stop === "blocked" || h.stop === "robots" || h.stop === "shape" ? h.stop : "down"}`)}</small>}
                 </td>

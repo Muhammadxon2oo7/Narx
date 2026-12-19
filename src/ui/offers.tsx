@@ -31,7 +31,7 @@ function Row({ productId, o, demo }: { productId: number; o: OfferView; demo: bo
   const t = useT();
   const [pending, start] = useTransition();
   const [error, setError] = useState<Outcome["error"]>();
-  const signs = [t("offer.when", { when: momentName(t.lang, o.seen_at) }), !o.inStock && t("offer.out"), o.odd && t("offer.odd")].filter(Boolean).join(", ");
+  const signs = [t("offer.when", { when: momentName(t.lang, o.seen_at) }), !o.inStock && t("offer.out"), o.reviews ? t("offer.reviews", { n: num(o.reviews) }) : false, o.odd && t("offer.odd")].filter(Boolean).join(", ");
   return (
     <div className="row between offer" aria-busy={pending}>
       <a className="who" href={o.url} target="_blank" rel="noreferrer noopener">{o.shop}<small>{o.title}</small><small>{signs}</small></a>

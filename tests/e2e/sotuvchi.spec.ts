@@ -494,7 +494,8 @@ test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovar
   await page.locator(".foot").getByRole("link", { name: "Ma\u02BClumot manbalari" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Ma\u02BClumot manbalari");
   await expect(page.getByRole("row", { name: /^Asaxiy/ })).toContainText("Ruxsat bor");
-  await expect(page.getByRole("row", { name: /^Uzum Market/ })).toContainText("Qaror kutyapti");
+  await expect(page.getByRole("row", { name: /^Uzum Market/ })).toContainText("Egasi qarori bilan");
+  await expect(page.getByRole("row", { name: /^Texnomart/ })).toContainText("Qaror kutyapti");
   await expect(page.getByRole("row", { name: /^OLX/ })).toContainText("Olinmaydi");
   await expect(page.getByRole("link", { name: "siat.stat.uz" })).toHaveAttribute("href", "https://siat.stat.uz");
   await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
