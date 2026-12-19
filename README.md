@@ -1,5 +1,49 @@
 # Narxla
 
-Uzum Market sotuvchisi uchun: shu tovarni qanchaga sotsam, foyda qoladi?
+Uzum Market sotuvchisi uchun bitta savolga javob: **shu tovarni qanchaga sotsam, foyda qoladi?**
 
-Narxla narxni hisoblaydi, tavsiya beradi va xavfdan ogohlantiradi. Do'kondagi narxni o'zgartirmaydi: Uzum bilan faqat o'qish uchun gaplashadi.
+Sotuvchi tovar nomini va uni qanchaga olganini yozadi. Narxla eng past narxni, tavsiya narxni va pul qayerga ketishini ko'rsatadi. Chegirma yoki aksiyadan oldin foyda qoladimi, shuni aytadi. Do'kon ulansa, zarardagi tovarlarni topadi va Telegramda ogohlantiradi.
+
+Narxla do'kondagi narxni o'zgartirmaydi. Uzum bilan faqat o'qish uchun gaplashadi, yozadigan kod yo'q.
+
+## Ishga tushirish
+
+Node.js 22.13 yoki yangiroq kerak.
+
+```bash
+npm ci && npm run build && npm start
+```
+
+http://localhost:3000 ochiladi. Kalit ham, token ham shart emas: hisob va namuna do'kon darrov ishlaydi.
+
+Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tushirish.md).
+
+## Nimalar bor
+
+| Qism | Nima qiladi |
+| --- | --- |
+| Hisob | Eng past narx, tavsiya narx, xarajatlar ro'yxati, "qanchaga olsam bo'ladi" teskari hisobi |
+| Narx chizig'i | Narxni surasiz, foyda yoki zarar shu zahoti o'zgaradi |
+| Chegirma va aksiya | Foyda qoladimi, avvalgi foydani olish uchun necha barobar ko'p sotish kerak |
+| Do'konim | Zarar, foyda kam, joyida: tovarlar holat bo'yicha, 30 kunlik taxminiy foyda |
+| Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
+| Telegram bot | Xuddi shu hisob suhbatda, xavf bo'lsa xabar |
+
+Uch xil yozuvda: o'zbekcha lotin, o'zbekcha kirill, rus tili.
+
+## Tekshirish
+
+```bash
+npm run check                    # tiplar, birlik testlari, build
+npx playwright install chromium  # bir marta
+npm run e2e                      # brauzer testlari, avval build kerak
+```
+
+## Hujjatlar
+
+- [Hisob qanday ishlaydi](docs/hisob.md): formula, yaxlitlash, manbalar
+- [Tuzilish va qarorlar](docs/qarorlar.md): sxema, nega shunday, qanday muqobillar bor edi
+- [Xavfsizlik](docs/xavfsizlik.md): nimadan himoyalanamiz va qanday
+- [Cheklovlar](docs/cheklovlar.md): nimani bilmaymiz, huquqiy ochiq savollar
+- [Dizayn va matn qoidalari](docs/dizayn.md)
+- [Ishga tushirish](docs/ishga-tushirish.md): bot, Uzum kaliti, server
