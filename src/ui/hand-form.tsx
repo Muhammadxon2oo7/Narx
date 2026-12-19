@@ -1,0 +1,120 @@
+"use client";
+import { useState, useTransition } from "react";
+import { addGood, type Outcome } from "../../app/actions";
+import { advise } from "@/core/advice";
+import { breakdown, floorPrice, type CostInputs } from "@/core/calc";
+import { FORM_DEFAULTS, formInputs, type CalcForm } from "@/core/form";
+import { MARKETS, type Market } from "@/core/market";
+import { gapOf } from "@/core/portfolio";
+import { suggest, verdictOf } from "@/core/scenarios";
+import { pct, pctNum } from "@/i18n/format";
+import type { FeePack } from "@/tariffs/fees";
+import { CategoryPicker, type PickedCategory } from "./category-picker";
+import { useT } from "./i18n";
+import { Art } from "./icons";
+import { Choice, MoneyField, PercentField, Som } from "./parts";
+import { AdviceCard } from "./rivals";
+
+type Extra = Pick<CalcForm, "tax" | "ads" | "returns" | "payout">;
+interface Foe { name: string; price: number | null }
+const FOES = 3;
+
+/** Bitta tovarni qo'lda yozish. Javob yozish paytidayoq chiqadi, saqlash uchun kirish shart emas. */
+export function HandForm({ popular, fees, prefs, margin, start }: { popular: PickedCategory[]; fees: FeePack; prefs: Extra | null; margin: number; start: Market }) {
+  const t = useT();
+  const [market, setMarket] = useState<Market>(start);
+  const [title, setTitle] = useState("");
+  const [cat, setCat] = useState<PickedCategory | null>(null);
+  const [commission, setCommission] = useState<number | null>(null);
+  const [delivery, setDelivery] = useState<number | null>(null);
+  const [price, setPrice] = useState<number | null>(null);
+  const [cost, setCost] = useState<number | null>(null);
+  const [foes, setFoes] = useState<Foe[]>([{ name: "", price: null }]);
+  const [result, setResult] = useState<Outcome | null>(null);
+  const [pending, send] = useTransition();
+  const uzum = market === "uzum";
+  const rate = uzum ? cat?.commission : commission;
+  const own = !uzum || cat?.selfDelivery === true;
+  const set = (i: number, v: Partial<Foe>) => setFoes((all) => all.map((f, n) => (n === i ? { ...f, ...v } : f)));
+  const known = foes.filter((f): f is { name: string; price: number } => (f.price ?? 0) > 0);
+
+  let inputs: CostInputs | null = null;
+  if (cost && rate != null) {
+    inputs = formInputs({ ...FORM_DEFAULTS, ...prefs, cost, commission: rate, selfDelivery: false }, fees);
+    // Server ham xuddi shunday hisoblaydi: saqlangandan keyin boshqa raqam chiqmaydi.
+    if (own && (delivery !== null || !uzum)) inputs = { ...inputs, logistics: delivery ?? 0, returnCost: delivery ?? 0 };
+    if (!uzum) inputs = { ...inputs, payoutFee: 0 };
+  }
+  const missing = [!title.trim() && "hand.title", !price && "hand.price", uzum ? !cat && "calc.what" : commission === null && "table.commission"].filter((x) => x !== false) as ("hand.title" | "hand.price" | "calc.what" | "table.commission")[];
+  const save = () => {
+    if (missing.length > 0 || !price) return setResult({ ok: false, error: "hand.need" });
+    send(async () => {
+      const r = await addGood({ market, title, price, cost, category_id: uzum ? (cat?.id ?? null) : null, commission: uzum && cat?.id != null ? null : (rate ?? null), delivery: own ? delivery : null, rivals: known }).catch((): Outcome => ({ ok: false, error: "error.save" }));
+      // Saqlansa, server tovar sahifasiga o'tkazadi va bu yerga javob qaytmaydi.
+      if (r) setResult(r);
+    });
+  };
+  return (
+    <div className="decide">
+      <form className="sheet stack" style={{ gap: 22 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={MARKETS.map((value) => ({ value, label: t(`market.${value}`) }))} />
+        <div className="field">
+          <label htmlFor="nomi">{t("hand.title")}</label>
+          <input id="nomi" className="input" maxLength={200} autoComplete="off" placeholder={t("hand.title.hint")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
+        </div>
+        {uzum ? <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={setCat} autoNext="narxi" /> : <PercentField label={t("table.commission")} hint={t("table.commission.hint")} value={commission} onChange={setCommission} />}
+        {own && <MoneyField label={t("table.delivery")} hint={t("table.delivery.hint")} value={delivery} onChange={setDelivery} />}
+        <div className="halves">
+          <MoneyField id="narxi" label={t("hand.price")} value={price} onChange={setPrice} />
+          <MoneyField label={t("item.cost")} value={cost} onChange={setCost} />
+        </div>
+        <fieldset className="foebox">
+          <legend>{t("hand.foes")}</legend>
+          <p className="muted">{t("hand.foes.text")}</p>
+          {foes.map((f, i) => (
+            <div className="halves" key={i}>
+              <div className="field"><label htmlFor={`foe${i}`}>{t("hand.foe.name", { n: i + 1 })}</label><input id={`foe${i}`} className="input" maxLength={120} autoComplete="off" value={f.name} onChange={(e) => set(i, { name: e.currentTarget.value })} /></div>
+              <MoneyField label={t("rival.price")} value={f.price} onChange={(v) => set(i, { price: v })} />
+            </div>
+          ))}
+          {foes.length < FOES && <div><button type="button" className="textbtn" onClick={() => setFoes((all) => [...all, { name: "", price: null }])}>{t("hand.foe.more")}</button></div>}
+        </fieldset>
+        {/* Yozib turganida chiqqan javob klaviatura ostida qolib ketmasin: telefonda natija tugmadan oldin turadi. */}
+        <div className="inline"><Answer inline price={price} inputs={inputs} foes={known} margin={margin} /></div>
+        <p className="err" role="alert">{result?.error && (result.error !== "hand.need" || missing.length > 0) && <>{t(result.error)}{missing.length > 0 && result.error === "hand.need" && ` ${missing.map((m) => t(m).replace(/\?$/, "")).join(", ")}.`}</>}</p>
+        <div className="row"><button className="btn" disabled={pending} aria-busy={pending}>{t("hand.save")}</button><span className="muted">{t("hand.save.note")}</span></div>
+      </form>
+      <div className="beside"><Answer price={price} inputs={inputs} foes={known} margin={margin} /></div>
+    </div>
+  );
+}
+
+function Answer({ price, inputs, foes, margin, inline = false }: { /** Shakl ichida: yozilmaguncha joy egallamaydi. */ inline?: boolean; price: number | null; inputs: CostInputs | null; foes: { name: string; price: number }[]; margin: number }) {
+  const t = useT();
+  const lowest = foes.length > 0 ? Math.min(...foes.map((f) => f.price)) : null;
+  if (!price) {
+    return inline ? null : <section className="sheet wait"><Art kind="empty" /><h2>{t("calc.waiting")}</h2><p>{t("hand.waiting")}</p></section>;
+  }
+  const floor = inputs ? floorPrice(inputs) : null;
+  const now = inputs ? breakdown(inputs, price) : null;
+  const gap = lowest === null ? null : gapOf(price, lowest);
+  // Hozir yozilgan narx hozir ko'rilgan narx: eskirish tekshiruviga tushmaydi.
+  const rivals = foes.map((f, id) => ({ id, price: f.price, prev: null, changed_at: null, seen_at: new Date(0).toISOString(), in_stock: true, title: f.name, seller: f.name, source: "hand" as const, url: null, fresh: true, days: [] }));
+  const advice = advise({ inputs, price, dayStart: price, movesToday: 0, rule: "cheaper", margin, rivals, now: 0 });
+  const best = inputs && floor?.ok ? suggest(inputs, margin) : null;
+  const state = now && verdictOf(now);
+  return (
+    <section className={inline ? "stack" : "sheet stack"} style={{ gap: 18 }} aria-live={inline ? "off" : "polite"}>
+      <dl className="three">
+        <div><dt>{t("item.now")}</dt><dd><Som n={price} /></dd></div>
+        <div><dt>{t("item.low")}</dt><dd>{lowest === null ? <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
+        <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <Som n={Math.abs(now.profit)} /> : <span className="unknown">{t("item.low.none")}</span>}</dd></div>
+      </dl>
+      {!inputs && <p>{t("hand.nocost")}</p>}
+      {floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
+      {floor?.ok && lowest !== null && <AdviceCard advice={advice} rivals={rivals} demo losing={state === "loss"} onTrust={() => undefined} />}
+      {floor?.ok && lowest === null && best && <div className="advice"><p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 100) * 100) })}</span></p></div>}
+      {floor?.ok && <p className="muted">{t("hand.assumed", { ads: pct(inputs!.ads), returns: pct(inputs!.returns) })}</p>}
+    </section>
+  );
+}

@@ -172,8 +172,8 @@ main { padding: 20px 0 112px; }
 a.chip { text-decoration: none; }
 @media (max-width: 559px) { .quick > :nth-child(n + 7) { display: none; } }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 999px; background: var(--sunk); }
-.seg button { min-height: 44px; padding: 4px 12px; overflow-wrap: anywhere; hyphens: auto; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font-weight: 540; line-height: 1.2; }
-.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+.seg :is(button, a) { min-height: 44px; padding: 4px 12px; overflow-wrap: anywhere; hyphens: auto; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font-weight: 540; line-height: 1.2; }
+.seg :is([aria-pressed="true"], [aria-current="page"]) { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
 .picks { display: grid; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; }
 .pick { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; width: 100%; min-height: 56px; padding: 9px 16px; border: 0; background: var(--sheet); text-align: left; }
 .pick + .pick { border-top: 1px solid var(--line); }
@@ -504,7 +504,6 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .intro { display: grid; gap: 32px; }
 .hero .row { margin-top: 14px; }
 @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: center; } }
-.jobs .truth { color: var(--ink); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.016em; line-height: 1.25; }
 .truth .loss { white-space: nowrap; }
 /* Bitta tovarning narx o'qi. Chiziqchalar do'konlar narxi, yo'l-yo'l joy zarar hududi. */
 .pricemap { --dot: 14px; display: grid; gap: 18px; }
@@ -524,11 +523,13 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .edge { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.875rem; }
 .edge i { flex: none; width: 22px; height: 12px; border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
 /* Har ish yonida uning natijasi: so'z emas, dasturning o'zidan chiqqan son. */
-.jobs { border-top: 2px solid var(--ink); }
-.jobs > li { display: grid; gap: 16px 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
-.jobs h3 { font-size: 1.25rem; letter-spacing: -0.016em; line-height: 1.25; margin-bottom: 6px; }
+.jobs { display: grid; gap: 28px 24px; }
+.jobs > li { display: grid; align-content: start; grid-template-rows: auto 1fr auto; gap: 8px; }
+.window { display: grid; gap: 16px; padding: clamp(14px, 2vw, 24px); border-radius: var(--r-l); background: var(--sunk); }
+.jobs h3 { font-size: 1.25rem; letter-spacing: -0.016em; line-height: 1.25; }
+.jobs .proof { margin-top: 8px; }
 .jobs p { color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
-@media (min-width: 820px) { .jobs > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+@media (min-width: 900px) { .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .jobs > li { grid-row: span 3; grid-template-rows: subgrid; } .faq { columns: 2; column-gap: 40px; } .faq details { break-inside: avoid; } }
 .proof { padding: 6px 18px; border-radius: var(--r-m); background: var(--sheet); box-shadow: var(--lift); }
 .proof > * { padding: 12px 0; }
 .proof > * + * { border-top: 1px solid var(--line); }
@@ -538,7 +539,6 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .proof.pairs > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
 .proof.pairs > div:first-child { font-weight: 600; }
 .proof s { color: var(--ink-3); margin-right: 6px; }
-.proof.case > p { max-width: none; color: inherit; }
 .steps.across li { align-content: start; grid-template-rows: auto 1fr; gap: 2px 14px; }
 .steps.across span { color: var(--ink-2); }
 @media (min-width: 820px) { .steps.across { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
@@ -660,3 +660,29 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .bars i.minus::before { background: var(--bad); }
 .bars i.on::before { opacity: 1; }
 .levels li > span:last-child { display: flex; justify-content: space-between; align-items: baseline; }
+
+/* Do'kon qo'shish: uch yo'l yonma-yon, tanlangani ochiq turadi */
+.ways { display: grid; gap: 10px; }
+@media (min-width: 720px) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ways a { display: grid; gap: 2px; padding: 14px 18px; border: 1.5px solid transparent; border-radius: var(--r-m); background: var(--sunk); text-decoration: none; transition: transform var(--press) ease-out; }
+.ways a:active { transform: scale(0.985); }
+.ways a[aria-current="page"] { background: var(--sheet); border-color: var(--ink); }
+.ways b { font-weight: 600; } .ways small { color: var(--ink-2); font-size: 0.875rem; line-height: 1.35; }
+.halves { display: grid; gap: 12px; } @media (min-width: 480px) { .halves { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.foebox { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; } .foebox legend { padding: 0; font-weight: 600; }
+.decide > .beside { display: none; } .inline:empty { display: none; } .inline > section { padding-top: 18px; border-top: 1px solid var(--line); }
+@media (min-width: 1080px) { .decide > .beside { display: grid; position: sticky; top: 84px; } .inline { display: none; } }
+.sample { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-s); }
+.sample table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; white-space: nowrap; }
+.sample :is(th, td) { padding: 8px 12px; border-top: 1px solid var(--line); font-weight: 400; } .sample thead th { border-top: 0; background: var(--sunk); font-weight: 560; } .sample td { text-align: right; } .sample thead th + th { text-align: right; }
+.pickhint { margin-bottom: 8px; font-weight: 560; }
+blockquote { margin: 0; }
+
+/* Tahlil: uch ko'rinish */
+.views { justify-self: start; } .views a { display: grid; place-items: center; min-height: 40px; padding-inline: 20px; text-decoration: none; white-space: nowrap; }
+@media (pointer: coarse) { .views a { min-height: 44px; } } @media (max-width: 639px) { .views { justify-self: stretch; } .views a { padding-inline: 6px; font-size: 0.9375rem; } }
+.bars.warn i::before { background: var(--warn); }
+@media (min-width: 1080px) { .board.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .sellers tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foes.sellers td:last-child { grid-column: auto; } }
+.window h2 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.012em; }
+@media (max-width: 1079px) { .window .widest { display: none; } .window .places li:nth-child(n + 5) { display: none; } }

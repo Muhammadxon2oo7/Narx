@@ -14,14 +14,17 @@ import { RivalTable } from "./rival-table";
 import { Todo } from "./todo";
 
 /** Umumiy: bozordagi o'rni chapda, qiladigan ish o'ngda. Pastda nima o'zgargani. */
-export function HomeScreen({ t, v, base, title, note }: { t: Translator; v: ShopView; base: Base; title: string; note?: ReactNode }) {
+export function HomeScreen({ t, v, base, title, note, action }: { action?: ReactNode; t: Translator; v: ShopView; base: Base; title: string; note?: ReactNode }) {
   const { overview: o } = v;
   return (
     <>
-      <header className="pagehead">
-        <h1>{title}</h1>
-        <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note}</p>
-      </header>
+      <div className="head">
+        <header className="pagehead">
+          <h1>{title}</h1>
+          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note}</p>
+        </header>
+        {action}
+      </div>
       <Tiles t={t} o={o} base={base} />
       <div className="board">
         <div>
@@ -48,11 +51,11 @@ export function GoodsScreen({ t, v, base, f, children }: { t: Translator; v: Sho
   );
 }
 
-export function MarketScreen({ t, rows, market, base, children }: { t: Translator; rows: RivalRow[]; market: MarketTypes | null; base: Base; children?: ReactNode }) {
+export function MarketScreen({ t, rows, market, base, q, children }: { /** Boshqa sahifadan tanlab kelingan do'kon nomi. */ q?: string | string[] | undefined; t: Translator; rows: RivalRow[]; market: MarketTypes | null; base: Base; children?: ReactNode }) {
   return (
     <>
       <header className="pagehead"><h1>{t("m.title")}</h1><p className="muted">{t("m.lead")}</p></header>
-      {rows.length > 0 ? <RivalTable rows={rows} base={base} /> : <NoRivals t={t} base={base} />}
+      {rows.length > 0 ? <RivalTable key={String(q)} rows={rows} base={base} find={typeof q === "string" ? q.slice(0, 120) : ""} /> : <NoRivals t={t} base={base} />}
       {children}
       {market && <section className="sheet folds"><Fold title={t("m.stat")} value={t("m.stat.value")}><MarketTypesView market={market} /></Fold></section>}
     </>

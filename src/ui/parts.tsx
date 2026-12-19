@@ -184,3 +184,14 @@ export function CopyButton({ value, label, short = false }: { value: number; lab
     </button>
   );
 }
+
+export function CopyText({ text, label }: { text: string; label: string }) {
+  const t = useT();
+  const [done, setDone] = useState(false);
+  return (
+    <button type="button" className="btn soft small" onClick={async () => {
+      await navigator.clipboard?.writeText(text).then(() => setDone(true), () => undefined);
+      setTimeout(() => setDone(false), 1_600);
+    }}><span aria-live="polite">{done ? t("copied") : label}</span></button>
+  );
+}

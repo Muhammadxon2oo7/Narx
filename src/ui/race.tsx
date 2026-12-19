@@ -56,10 +56,11 @@ export function Race({ history, rivals, price, floor, now }: { history: PriceDay
   const [low, high] = [a - pad, b + pad];
   const y = (v: number) => 100 - ((v - low) / (high - low)) * 100;
   const i = Math.min(picked ?? size - 1, size - 1);
-  const you = yours[i]!;
+  const you = yours[i] ?? null;
   const lead = mark ?? lines.find((l) => !l.off)?.id ?? null;
   const at = (v: number | null) => (v === null ? t("race.none") : t.som(v));
   return (
+    // Bitta kunlik ma'lumotdan chiziq chiqmaydi: ro'yxat qoladi, chizma ertadan boshlab yig'iladi.
     <section className="sheet stack race" aria-labelledby="poyga">
       <div className="head">
         <h2 id="poyga">{t(lines.length > 0 ? "race.title" : "item.history")}</h2>
@@ -69,7 +70,7 @@ export function Race({ history, rivals, price, floor, now }: { history: PriceDay
           </div>
         )}
       </div>
-      <div className="hist">
+      {known < 2 ? <p className="muted">{t("race.first")}</p> : <div className="hist">
         <label htmlFor={id}><b>{dayName(t.lang, axis[i]!)}</b><span className="vh">{t("item.history.pick")}</span></label>
         <div className="plot">
           <input id={id} type="range" min={0} max={size - 1} step={1} value={i} aria-valuetext={[dayName(t.lang, axis[i]!), `${t("place.you")} ${at(you)}`, ...lines.map((l) => `${l.name} ${at(l.values[i]!)}`)].join(", ")} onChange={(e) => setPicked(Number(e.currentTarget.value))}
@@ -83,12 +84,12 @@ export function Race({ history, rivals, price, floor, now }: { history: PriceDay
                 {[...lines].sort((x, z) => Number(x.id === lead) - Number(z.id === lead)).map((l) => <path key={l.id} d={path(l.values, y)} className={l.id === lead ? "l-lead" : "l-them"} />)}
                 <path d={path(yours, y)} className="l-you" />
               </svg>
-              <div className="cursor" style={{ ["--x" as string]: `${((i + 0.5) / size) * 100}%`, ["--y" as string]: `${y(you)}%` }} />
+              <div className="cursor" style={{ ["--x" as string]: `${((i + 0.5) / size) * 100}%`, ["--y" as string]: `${y(you ?? high)}%` }} />
             </div>
           </div>
         </div>
         <div className="ends muted"><span>{dayName(t.lang, axis[0]!)}</span><span>{dayName(t.lang, axis.at(-1)!)}</span></div>
-      </div>
+      </div>}
       <ul className="racers">
         <li><div><i className="s-you" aria-hidden="true" /><b>{t("place.you")}</b><b>{at(you)}</b><span /></div></li>
         {lines.map((l) => {
@@ -96,14 +97,14 @@ export function Race({ history, rivals, price, floor, now }: { history: PriceDay
           return (
             <li key={l.id}>
               <button type="button" aria-pressed={l.id === lead} onClick={() => setMark(l.id)}>
-                <i className={l.id === lead ? "s-lead" : "s-them"} aria-hidden="true" /><span>{l.name}{l.off && <small>{t("race.off")}</small>}</span><span className="sum">{at(v)}</span><span className={v !== null && v < you ? "attention" : ""}>{v === null ? "" : v === you ? t("gap.same") : signed(gapOf(v, you))}</span>
+                <i className={l.id === lead ? "s-lead" : "s-them"} aria-hidden="true" /><span>{l.name}{l.off && <small>{t("race.off")}</small>}</span><span className="sum">{at(v)}</span><span className={v !== null && you !== null && v < you ? "attention" : ""}>{v === null || you === null ? "" : v === you ? t("gap.same") : signed(gapOf(v, you))}</span>
               </button>
             </li>
           );
         })}
         {floor !== null && <li><div><i className="s-floor" aria-hidden="true" /><span>{t("place.floor")}</span><span>{t.som(floor)}</span><span /></div></li>}
       </ul>
-      {lines.length > 0 && <p className="muted">{t("race.note")}</p>}
+      {lines.length > 1 && known > 1 && <p className="muted">{t("race.note")}</p>}
     </section>
   );
 }

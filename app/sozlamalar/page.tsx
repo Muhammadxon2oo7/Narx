@@ -32,14 +32,14 @@ export default async function SettingsPage() {
                   {s.name !== t(`market.${s.marketplace}`) && <span className="muted">{t(`market.${s.marketplace}`)}</span>}
                   {s.synced_at && <span className="muted">{t("shop.updated", { when: momentName(t.lang, s.synced_at) })}</span>}
                   <div className="row small">
-                    {s.marketplace !== "uzum" && <Link className="textbtn" href={`/dokon/ulash?d=${s.id}`}>{t("shop.reload")}</Link>}
+                    {s.byHand && <Link className="textbtn" href={`/dokon/ulash?d=${s.id}`}>{t("shop.reload")}</Link>}
                     <Unplug id={s.id} name={s.name} />
                   </div>
                 </div>
               ))}
               <div><Link className="btn soft small" href="/dokon/ulash">{t("shop.add")}</Link></div>
             </section>
-            <section className="sheet stack tight"><b>{t("account.now", { name: accountName(o.user) })}</b><Account /></section>
+            <section className="sheet stack tight"><b>{o.user.guest ? t("keep.title") : t("account.now", { name: accountName(o.user) })}</b>{o.user.guest === 1 && <p className="muted">{t("keep.text")}</p>}<Account guest={o.user.guest === 1} /></section>
           </div>
         </div>
       )}

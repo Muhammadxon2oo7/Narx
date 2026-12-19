@@ -8,8 +8,8 @@ import { MarketScreen } from "@/ui/shop-screens";
 export async function generateMetadata(): Promise<Metadata> {
   return { title: translator(await currentLang())("m.title") };
 }
-export default async function DemoMarket() {
+export default async function DemoMarket({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const lang = await currentLang();
   const t = translator(lang);
-  return <div className="wrap stack page"><DemoBanner t={t} /><MarketScreen t={t} {...await demoMarket(lang)} base="/namuna" /></div>;
+  return <div className="wrap stack page"><DemoBanner t={t} /><MarketScreen t={t} {...await demoMarket(lang)} base="/namuna" q={(await searchParams).q} /></div>;
 }

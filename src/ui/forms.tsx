@@ -98,11 +98,12 @@ export function Unplug({ id, name }: { id: number; name: string }) {
   const t = useT();
   return <Danger label={t("settings.unplug")} sure={t("settings.unplug.sure", { name })} yes={t("settings.unplug.yes")} run={() => unplugShop(id)} />;
 }
-export function Account() {
+export function Account({ guest }: { guest: boolean }) {
   const t = useT();
   return (
     <div className="stack tight">
-      <form action={leave}><button className="textbtn">{t("settings.logout")}</button></form>
+      {/* Mehmonda chiqish ma'lumotni yo'qotadi: unga faqat ochiq aytilgan o'chirish tugmasi qoladi. */}
+      {!guest && <form action={leave}><button className="textbtn">{t("settings.logout")}</button></form>}
       <Danger label={t("settings.delete")} sure={t("settings.delete.sure")} yes={t("settings.delete.yes")} run={deleteAccount} />
     </div>
   );

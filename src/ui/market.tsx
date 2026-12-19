@@ -46,7 +46,7 @@ export function MarketFold({ view: { type, all, store, month }, price }: { view:
 /** Tahlil sahifasida: do'kondagi turlar bir yilda qancha o'zgargani. */
 export function MarketTypesView({ market: { types, all, month } }: { market: MarketTypes }) {
   const t = useT();
-  const shown = types.slice(0, 6);
+  const shown = types.slice(0, 4);
   const most = Math.max(...shown.map((x) => Math.abs(x.year)), 1);
   return (
     <section className="sheet stack">

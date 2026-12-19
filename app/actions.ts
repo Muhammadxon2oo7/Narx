@@ -6,9 +6,9 @@ import { MAX_FILE } from "@/core/market";
 import type { Lang } from "@/db/repo";
 import { isLang, type MessageKey } from "@/i18n";
 import { api } from "@/server/api";
-import type { ItemValues, Outcome as Result, Sent, SettingsPatch, TableLook as Look } from "@/server/back";
+import type { GoodValues, ItemValues, Outcome as Result, Sent, SettingsPatch, TableLook as Look } from "@/server/back";
 import { errorKind, log } from "@/server/log";
-import { dropSession, rememberLang } from "@/server/web";
+import { dropSession, keepSession, rememberLang } from "@/server/web";
 
 export type Outcome = Result;
 export type TableLook = Look;
@@ -26,6 +26,19 @@ async function run<T extends object>(job: Promise<T | null>, down: T, path: stri
   if (!result) redirect("/dokon/ulash");
   if (path && (!("ok" in result) || result.ok)) revalidatePath(path, "layout");
   return result;
+}
+/** Kirmagan odam birinchi marta saqlaganda shu brauzer uchun joy ochiladi. Ochib bo'lmasa, sababi qaytadi. */
+async function ready(): Promise<Outcome | null> {
+  try {
+    if (await api.me()) return null;
+    const got = await api.begin();
+    if (got.state !== "in") return fail("error.busy");
+    await keepSession(got.session, got.lang);
+    return null;
+  } catch (e) {
+    log("job_failed", { job: "mehmon", kind: errorKind(e) });
+    return fail("error.save");
+  }
 }
 async function sent(form: FormData): Promise<Sent | null> {
   const file = form.get("file");
@@ -73,10 +86,27 @@ export async function lookTable(form: FormData): Promise<TableLook> {
 export async function saveTable(form: FormData): Promise<Outcome> {
   const body = await sent(form);
   if (!body) return fail("table.bad");
+  const stop = await ready();
+  if (stop) return stop;
   const result = await run(api.saveTable(body), fail("error.save"), "/");
   if (result.ok) redirect("/dokon");
   return result;
 }
+
+export async function addGood(values: GoodValues): Promise<Outcome> {
+  const stop = await ready();
+  if (stop) return stop;
+  const result = await run(api.addGood(values), fail("error.save"), "/");
+  if (result.ok && result.id) redirect(`/dokon/${result.id}`);
+  return result;
+}
+export const setPrice = async (id: number, price: number) => run(api.setPrice(id, price), fail("error.save"), "/");
+export async function dropGood(id: number): Promise<Outcome> {
+  const result = await run(api.dropGood(id), fail("error.save"), "/");
+  if (result.ok) redirect("/dokon/tovarlar");
+  return result;
+}
+export const keepLink = async (): Promise<string | null> => api.keepLink().catch(() => null);
 
 export async function markSeen() {
   await api.markSeen().catch(() => null);

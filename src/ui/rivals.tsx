@@ -10,7 +10,7 @@ import { useT } from "./i18n";
 import { CopyButton, Choice, MoneyField, Som } from "./parts";
 
 /** Bitta asosiy maslahat: nima qilish kerak va nega. Raqobatchi bo'lmasa null qaytadi, sahifa o'z tavsiyasini ko'rsatadi. */
-export function AdviceCard({ advice, rivals, demo, onTrust, more, losing = false }: { advice: Advice; rivals: RivalView[]; demo: boolean; /** Hozirgi narx zarar qilyapti. */ losing?: boolean; onTrust: (id: number) => void; more?: ReactNode }) {
+export function AdviceCard({ advice, rivals, demo, onTrust, more, losing = false, onSet }: { advice: Advice; rivals: RivalView[]; demo: boolean; /** Hozirgi narx zarar qilyapti. */ losing?: boolean; /** Narxini egasi yozadigan tovarda: kabinetda qo'yib bo'lgach shu bosiladi. */ onSet?: ((price: number) => void) | undefined; onTrust: (id: number) => void; more?: ReactNode }) {
   const t = useT();
   // Zarardagi tovarga "ergashmang" deyish kam: undan chiqish narxi ham aytiladi.
   const out = losing && advice.kind === "below_floor" ? advice : null;
@@ -21,6 +21,7 @@ export function AdviceCard({ advice, rivals, demo, onTrust, more, losing = false
     <div className="row between advice">
       <p><b>{said.head}</b><span className="muted">{said.text}{more && <> {more}</>}</span></p>
       {(advice.kind === "move" || out) && <CopyButton value={advice.kind === "move" ? advice.price : out!.price} />}
+      {(advice.kind === "move" || out) && onSet && <button type="button" className="textbtn" onClick={() => onSet(advice.kind === "move" ? advice.price : out!.price)}>{t("hand.placed")}</button>}
       {who && <button type="button" className="btn soft small" onClick={() => onTrust(who.id)}>{t("advice.trust")}</button>}
     </div>
   );

@@ -26,7 +26,8 @@ export function CategoryPicker({ value, popular, onPick, label, autoNext }: { au
   const pick = (c: PickedCategory) => {
     onPick(c);
     // Tanlangach fokus yo'qolmaydi: keyingi savolga o'tadi.
-    if (autoNext) requestAnimationFrame(() => document.getElementById(autoNext)?.focus());
+    // Odam o'zi boshqa maydonga o'tib ulgurgan bo'lsa, yozayotgani narx maydoniga tushib ketmasin.
+    if (autoNext) requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById(autoNext)?.focus(); });
   };
 
   useEffect(() => {
@@ -75,16 +76,17 @@ export function CategoryPicker({ value, popular, onPick, label, autoNext }: { au
       </div>
       <div aria-live="polite">
         {list && list.length > 0 && (
+          <><p className="pickhint">{t("calc.what.pick")}</p>
           <div className="picks" role="group" aria-label={t("calc.what.results")}>
             {list.map((c) => (
               <button type="button" className="pick" key={c.id} onClick={() => pick(c)}>
                 <b>{c.name}</b>
-                <small>{c.path}</small>
+                <small>{c.path}{c.official && c.official !== c.name && `, ${c.official}`}</small>
                 <span className="rate">{pct(c.commission)}</span>
               </button>
             ))}
             {t.lang !== "ru" && <p className="note">{t("calc.what.names")}</p>}
-          </div>
+          </div></>
         )}
         {empty && (
           <div className="stack tight">

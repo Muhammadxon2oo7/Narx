@@ -14,7 +14,7 @@ type Source = { file: File } | { text: string };
 export interface OldShop { id: number; name: string; commission: number | null; delivery: number | null }
 
 /** Istalgan marketdagi tovarlar jadvaldan: avval nima topilgani ko'rsatiladi, keyin saqlanadi. */
-export function TableForm({ market, shop }: { market: Exclude<Market, "uzum">; shop?: OldShop | undefined }) {
+export function TableForm({ market, shop }: { market: Market; shop?: OldShop | undefined }) {
   const t = useT();
   const id = useId();
   const [source, setSource] = useState<Source | null>(null);
@@ -117,7 +117,7 @@ export function TableForm({ market, shop }: { market: Exclude<Market, "uzum">; s
       {table && table.count > 0 && (
         <div className="stack">
           <h2>{t("table.s2")}</h2>
-          <PercentField label={t("table.commission")} hint={t("table.commission.hint")} value={commission} onChange={setCommission} />
+          <PercentField label={t("table.commission")} hint={t(market === "uzum" ? "table.commission.uzum" : "table.commission.hint")} value={commission} onChange={setCommission} />
           <MoneyField label={t("table.delivery")} hint={t("table.delivery.hint")} value={delivery} onChange={setDelivery} />
           {shop ? <label className="check"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.currentTarget.checked)} /><span>{t("table.replace")}</span></label> : (
             <div className="field">

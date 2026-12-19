@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { saveItem, saveRule, trustRival, type Outcome } from "../../app/actions";
+import { dropGood, saveItem, saveRule, setPrice as putPrice, trustRival, type Outcome } from "../../app/actions";
 import { advise, type Rule } from "@/core/advice";
 import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from "@/core/calc";
 import { ASSUMED_LITRES, ASSUMPTION_RANGES } from "@/core/form";
@@ -18,6 +18,7 @@ import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { DiscountCheck, PromoCheck, Times } from "./checks";
 import { useT } from "./i18n";
 import { Fold } from "./fold";
+import { Danger } from "./forms";
 import { StateIcon } from "./icons";
 import { MarketFold } from "./market";
 import { CopyButton, MoneyField, Parts, Som } from "./parts";
@@ -39,6 +40,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const [litres, setLitres] = useState(view.litres);
   const [cat, setCat] = useState(category);
   const [price, setPrice] = useState(view.price);
+  const [own, setOwn] = useState<number | null>(view.price);
   const [rule, setRule] = useState(view.rule);
   // Birorta turining tannarxi ma'lum bo'lsa, ustidan yozib yubormaslik uchun belgi o'zi qo'yilmaydi.
   const [all, setAll] = useState(view.siblings.length > 0 && view.siblings.every((s) => s.cost === null));
@@ -89,11 +91,26 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
     const need = Math.ceil((sold * breakdown(inputs!, view.price).profit) / breakdown(inputs!, to).profit);
     return sold > 0 && times <= 100 ? <span>{t("cut.count", { a: num(sold), b: num(need) })}</span> : <Times n={times} />;
   };
+  const hand = view.byHand && !demo;
+  const move = (to: number) => start(async () => {
+    setSaved(await putPrice(view.id, to).catch((): Outcome => ({ ok: false, error: "error.save" })));
+    setOwn(to);
+    setPrice(to);
+    router.refresh();
+  });
   const needCost = !cost;
   // Tannarxi yo'q tovarda forma birinchi turadi va yozish paytida joyidan qimirlamaydi.
   const [formFirst] = useState(needCost);
+  // Birinchi raqobatchi yozilgach bo'lim qo'l ostida yopilib qolmasin.
+  const [rivalsFirst] = useState(view.rivals.length === 0 && !needCost);
   const data = (
     <div className="stack" style={{ gap: 20 }}>
+      {hand && (
+        <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (own) move(own); }}>
+          <MoneyField label={t("hand.price")} hint={t("hand.price.hint")} value={own} onChange={(v) => { setOwn(v); setSaved(null); }} />
+          <div><button className="btn small" disabled={!own || own === view.price || pending} aria-busy={pending}>{t("save")}</button></div>
+        </form>
+      )}
       <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (cost) save({ cost }); }}>
         <MoneyField label={t("item.cost")} hint={view.cost === null && view.uzumCost ? t("item.cost.uzum", { price: t.som(view.uzumCost) }) : t("item.cost.hint")} value={cost} onChange={(v) => { setCost(v); setSaved(null); }} />
         {!demo && view.siblings.length > 0 && <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.currentTarget.checked)} /><span>{t("item.cost.all", { n: view.siblings.length })}</span></label>}
@@ -103,6 +120,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
       {!factLogistics && <LitreField value={litres} onChange={setLitres} onCommit={(v) => save({ litres: v })} fees={fees} />}
       {!uzum && view.base && <p className="muted">{t("item.terms", { p: pct(view.base.commission), fee: t.som(view.base.logistics) })} {!demo && <Link className="textbtn" href={`/dokon/ulash?d=${view.shopId}`}>{t("item.terms.change")}</Link>}</p>}
       <p className="saving muted" role="status">{demo ? t("item.demo.nosave") : saved ? <span className={saved.ok ? "" : "err"}>{t(saved.ok ? "saved" : saved.error!)}</span> : null}</p>
+      {hand && <div><Danger label={t("hand.drop")} sure={t("hand.drop.sure")} yes={t("hand.drop.yes")} run={() => dropGood(view.id)} /></div>}
     </div>
   );
   const live = view.rivals.filter((r) => r.in_stock && r.fresh).map((r) => r.price);
@@ -136,7 +154,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
           {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
           {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-          {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} />}
+          {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
           {best && !ruled && (
             <div className="row between advice">
               <p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 100) * 100) })}</span></p>
@@ -161,7 +179,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         <div>
           <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />
           <section className="sheet folds">
-            <Fold id="raqobatchilar" title={t("rival.edit")} open={view.rivals.length === 0 && !formFirst} value={view.rivals.length > 0 ? t("stats.changes.count", { n: view.rivals.length }) : t("rival.none")}>
+            <Fold id="raqobatchilar" title={t("rival.edit")} open={rivalsFirst} value={view.rivals.length > 0 ? t("stats.changes.count", { n: view.rivals.length }) : t("rival.none")}>
               <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
             </Fold>
             {!formFirst && <Fold title={t("item.data")} value={view.cost === null ? t("item.cost.none") : t("item.cost.value", { price: t.som(view.cost) })}>{data}</Fold>}

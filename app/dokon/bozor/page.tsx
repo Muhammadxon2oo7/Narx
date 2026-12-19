@@ -9,13 +9,13 @@ import { MarketScreen } from "@/ui/shop-screens";
 export async function generateMetadata(): Promise<Metadata> {
   return { title: translator(await currentLang())("m.title") };
 }
-export default async function MyMarket() {
+export default async function MyMarket({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const data = await api.marketPage();
   if (!data || data.shops === 0) redirect("/namuna/bozor");
   const t = translator(await currentLang());
   return (
     <div className="wrap stack page">
-      <MarketScreen t={t} rows={data.rows} market={data.market} base="/dokon">
+      <MarketScreen t={t} rows={data.rows} market={data.market} base="/dokon" q={(await searchParams).q}>
         {data.rows.length > 0 && <div className="row"><Link className="btn soft small" href="/dokon/raqobatchilar">{t("rcsv.title")}</Link><Link className="btn soft small" href="/kengaytma">{t("extp.title")}</Link></div>}
       </MarketScreen>
     </div>

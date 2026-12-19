@@ -26,10 +26,10 @@ const value = (r: RivalRow, key: Key): string | number | null =>
   key === "gap" ? gapOf(r.yours, r.price) : key === "change" ? change(r) : key === "seen" ? Date.parse(r.seenAt) : r[key];
 
 /** Kuzatuvdagi hamma raqobatchi bitta jadvalda. Boshida narxini yaqinda o'zgartirganlar. */
-export function RivalTable({ rows, base }: { rows: RivalRow[]; base: "/namuna" | "/dokon" }) {
+export function RivalTable({ rows, base, find = "" }: { find?: string; rows: RivalRow[]; base: "/namuna" | "/dokon" }) {
   const t = useT();
   const [filter, setFilter] = useState<Filter | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(find);
   const [shown, setShown] = useState(PAGE);
   const { order, pick, setOrder } = useOrder(COLUMNS);
   const needle = useDeferredValue(text.trim().toLowerCase());

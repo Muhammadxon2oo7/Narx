@@ -23,8 +23,9 @@ export default async function MyGoods({ searchParams }: { searchParams: Promise<
         <GoodsScreen t={t} v={data} base="/dokon" f={f}>
           {resting > 0 && <p className="muted">{t("shop.rest", { n: resting })}</p>}
           <div className="row">
+            {shops.some((s) => s.byHand) && <Link className="btn small" href="/dokon/ulash?y=qol">{t("hand.add")}</Link>}
             <Link className="btn soft small" href="/dokon/tannarx">{t("shop.costs")}</Link>
-            {shops.filter((s) => s.marketplace !== "uzum").map((s) => <Link className="btn soft small" key={s.id} href={`/dokon/ulash?d=${s.id}`}>{t("table.update", { name: s.name })}</Link>)}
+            {shops.filter((s) => s.byHand).map((s) => <Link className="btn soft small" key={s.id} href={`/dokon/ulash?d=${s.id}`}>{t("table.update", { name: s.name })}</Link>)}
           </div>
         </GoodsScreen>
       )}

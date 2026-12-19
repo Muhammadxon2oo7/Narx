@@ -62,12 +62,13 @@ test("yuklab olingan kengaytma: kod bilan ulanadi, faqat kuzatuvdagi tovar narxi
     const termos = await popup.evaluate(async () => (await (globalThis as any).chrome.runtime.sendMessage({})).state.products.find((p: any) => /Termos/.test(p.title)).id);
     await popup.evaluate((m) => (globalThis as any).chrome.runtime.sendMessage(m), { add: { page: read, for: termos } });
     await page.goto(`/dokon/${termos}`);
+    await page.locator("#raqobatchilar > summary").click();
     await expect(page.locator("#raqobatchilar").getByText("Do'kon B")).toBeVisible();
     price = 104_000;
     const before = (await sent()).length;
     await shop.reload();
     await expect.poll(async () => (await sent()).slice(before).map((r) => r.method)).toEqual(["POST"]);
-    await expect(async () => { await page.reload(); await expect(page.locator("#raqobatchilar").getByText("104\u00A0000").first()).toBeVisible({ timeout: 1_000 }); }).toPass();
+    await expect(async () => { await page.reload(); await expect(page.locator(".race").getByText("104\u00A0000").first()).toBeVisible({ timeout: 1_000 }); }).toPass();
     await expect(page.getByText("Tavsiya narx 102\u00A0900")).toBeVisible();
     // Boshqa do'kon: sahifa o'quvchisi haqiqiy brauzerda, oynasi esa shu natija bilan sinaladi.
     await context.route("https://dokon.example/**", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Termos</title><meta property="og:title" content="Chet termos"><meta property="product:price:currency" content="UZS"><meta property="product:price:amount" content="103 500">` }));

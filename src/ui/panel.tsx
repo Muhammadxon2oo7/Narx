@@ -48,7 +48,7 @@ export function Places({ t, places, base }: { t: Translator; places: Place[]; ba
   const at = (r: number) => `${(Math.min(1, Math.max(0, (r - lo) / (hi - lo))) * 100).toFixed(2)}%`;
   return (
     <section className="sheet stack" aria-labelledby="orin">
-      <div className="head"><h2 id="orin">{t("place.title")}</h2>{places.length > ROWS && <Link className="textbtn" href={`${base}/tovarlar`}>{t("place.all", { n: num(places.length) })}</Link>}</div>
+      <div className="head"><h2 id="orin">{t("place.title")}</h2>{places.length > ROWS && <Link className="textbtn" href={`${base}/tovarlar`}>{t("shop.all")}</Link>}</div>
       <p className="muted">{t("place.lead")}</p>
       <ul className="keys" aria-hidden="true">
         <li><i className="dot-you" />{t("place.you")}</li><li><i className="bar-them" />{t("place.them")}</li><li><i className="dot-to" />{t("place.to")}</li><li><i className="tick-floor" />{t("place.floor")}</li>

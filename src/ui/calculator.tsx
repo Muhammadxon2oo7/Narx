@@ -1,10 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
+import { advise } from "@/core/advice";
 import { breakdown, floorPrice, maxCost, type Breakdown, type CostInputs, type CostKey } from "@/core/calc";
 import { ASSUMED_LITRES, FORM_DEFAULTS, formAssumptions, formInputs, type CalcForm } from "@/core/form";
 import { DEFAULT_MARGIN, floorRange, suggest, verdictOf } from "@/core/scenarios";
 import { encodeShare } from "@/core/share";
-import { num, pct } from "@/i18n/format";
+import { num, pct, pctNum } from "@/i18n/format";
 import type { PayoutKey, TaxRegime } from "@/tariffs";
 import { litresOf, logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
@@ -30,6 +31,7 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
   const [cat, setCat] = useState<PickedCategory | null>(opened?.cat ?? null);
   const [cost, setCost] = useState<number | null>(opened?.cost ?? null);
   const [market, setMarket] = useState<number | null>(null);
+  const [rival, setRival] = useState<number | null>(null);
   const [extra, setExtra] = useState<Extra>(defaults);
   const [margin, setMargin] = useState(wanted);
   const [size, setSize] = useState<SizeState>(() => sizeFrom(defaults.litres));
@@ -72,6 +74,7 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
         {mode === "buy" && uzum && cat?.id && <p style={{ marginTop: -10 }}><a className="textbtn" href={`https://uzum.uz/${t.lang === "ru" ? "ru" : "uz"}/search?query=${encodeURIComponent(popular.find((p) => p.id === cat.id)?.name ?? cat.name)}`} target="_blank" rel="noreferrer noopener">{t("calc.market.see")}</a></p>}
         {!uzum && <MoneyField label={t("table.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
         {uzum && form.selfDelivery && <MoneyField label={t("calc.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
+        {mode === "sell" && <MoneyField label={t("calc.rival")} hint={t("calc.rival.hint")} value={rival} onChange={setRival} onEnter={show} />}
         {peek?.ok && <button type="button" className="peek" onClick={show}>{t("bot.atleast", { price: t.som(peek.price) })}</button>}
       </section>
       <div className="stack" id="javob">
@@ -79,11 +82,11 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
           <section className="sheet wait">
             {!example && <Art kind="empty" />}
             <h2>{t("calc.waiting")}</h2>
-            <p>{t(uzum ? (mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy") : mode === "sell" ? "calc.waiting.other" : "calc.waiting.otherbuy")}</p>
+            <p>{t(uzum && cat === null && ((mode === "sell" ? cost : market) ?? 0) > 0 ? "calc.what.need" : uzum ? (mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy") : mode === "sell" ? "calc.waiting.other" : "calc.waiting.otherbuy")}</p>
             {example && <div className="example"><Parts key={mode} b={example} buy={mode === "buy"} title={t("home.example", { price: t.som(example.price) })} /></div>}
           </section>
         ) : mode === "sell" ? (
-          <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={uzum ? cat!.id : null} uzum={uzum} bare={form.selfDelivery && extra.delivery === null} start={opened?.price ?? null}>
+          <SellAnswer rival={rival} inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={uzum ? cat!.id : null} uzum={uzum} bare={form.selfDelivery && extra.delivery === null} start={opened?.price ?? null}>
             {precise}
           </SellAnswer>
         ) : (
@@ -106,17 +109,21 @@ function Nothing({ kind, children }: { kind: "res.none" | "res.big" | "res.buy.n
   );
 }
 
-function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes, margin, children }: { cat: number | null; uzum: boolean; /** Yetkazish haqi yozilmagan. */ bare: boolean; start: number | null; margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
+function SellAnswer({ rival, cat, uzum, bare, start, inputs, form, fees, touched, notes, margin, children }: { /** Eng arzon raqobatchi narxi, odam yozgan bo'lsa. */ rival: number | null; cat: number | null; uzum: boolean; /** Yetkazish haqi yozilmagan. */ bare: boolean; start: number | null; margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
   const t = useT();
   const floor = floorPrice(inputs);
-  const best = floor.ok ? suggest(inputs, margin) : null;
+  // Raqobatchi narxi yozilsa, tavsiya bozordan chiqadi. Yozilmasa, bu tavsiya emas, tanlangan foyda qoladigan narx.
+  const seen = rival ? advise({ inputs, price: rival, dayStart: rival, movesToday: 0, rule: "cheaper", margin, now: 0, rivals: [{ price: rival, prev: null, changed_at: null, seen_at: new Date(0).toISOString(), in_stock: true }] }) : null;
+  const wish = floor.ok ? suggest(inputs, margin) : null;
+  const beaten = seen?.kind === "below_floor";
+  const best = beaten && floor.ok ? { price: floor.price, margin: 0, reduced: false } : seen?.kind === "move" || seen?.kind === "stay" ? { price: seen.kind === "move" ? seen.price : rival!, margin: 0, reduced: false } : wish;
   const range = useMemo(() => {
     const a = formAssumptions(form, fees, touched);
     return a.length > 0 ? floorRange(inputs, a) : null;
   }, [form, fees, touched, inputs]);
   const [price, setPrice] = useState<number | null>(start);
   // Odam chiziqni surgan bo'lsa, o'sha narx qoladi; aks holda tavsiya narx.
-  const now = `${inputs.cost}:${inputs.commission}`;
+  const now = `${inputs.cost}:${inputs.commission}:${rival}`;
   const [basis, setBasis] = useState(now);
   if (basis !== now) {
     setBasis(now);
@@ -131,20 +138,22 @@ function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes
       <section className="sheet stack answer" style={{ gap: 26 }}>
         <p className="vh" role="status">{t("res.atleast")}: {t.som(floor.price)}</p>
         <div className="pair">
-          <div className="stack tight">
-            <h2 className="legend">{t("res.atleast")}</h2>
-            <Som n={floor.price} className="big" live />
-            <p>{range && range.low !== range.high ? t("res.range", { low: t.som(range.low), high: t.som(range.high) }) : t("res.atleast.note")}</p>
-            {bare && <p className="attention">{t("calc.nodelivery")}</p>}
-          </div>
-          {best && (
+          {best && !beaten && (
             <div className="stack tight">
-              <h2 className="legend">{t("res.suggest")}</h2>
-              <Som n={best.price} className="mid" live />
-              <p className="muted">{t("res.suggest.note", { profit: t.som(breakdown(inputs, best.price).profit) })}</p>
+              <h2 className="legend">{seen ? t("place.to") : t("res.wish", { p: pctNum(Math.trunc(best.margin / 100) * 100) })}</h2>
+              <Som n={best.price} className="big" live />
+              <p>{t(seen ? "res.market.note" : "res.suggest.note", { profit: t.som(breakdown(inputs, best.price).profit) })}</p>
+              {!seen && <p className="muted">{t("res.wish.note")}</p>}
               <div><CopyButton value={best.price} /></div>
             </div>
           )}
+          <div className="stack tight">
+            <h2 className="legend">{t("res.atleast")}</h2>
+            <Som n={floor.price} className={beaten ? "big" : "mid"} live />
+            {beaten && <p><b className="attention">{t("advice.below_floor")}.</b> {t("advice.below_floor.text", { rival: t.som(rival!), price: t.som(floor.price) })}</p>}
+            <p className="muted">{range && range.low !== range.high ? t("res.range", { low: t.som(range.low), high: t.som(range.high) }) : t("res.atleast.note")}</p>
+            {bare && <p className="attention">{t("calc.nodelivery")}</p>}
+          </div>
         </div>
         {best?.reduced && <p className="muted">{t("res.suggest.reduced", { want: pct(margin), got: pct(best.margin) })}</p>}
         <div className="withshare"><Share margin={b.margin} state={verdictOf(b)} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={shown} onChange={setPrice} /></div>
