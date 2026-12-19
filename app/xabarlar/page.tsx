@@ -4,7 +4,8 @@ import type { Alert } from "@/db/repo";
 import { demoAlerts } from "@/demo";
 import { momentName, translator, type Translator } from "@/i18n";
 import { alertText } from "@/i18n/alert";
-import { currentLang, owner } from "@/server/web";
+import { api } from "@/server/api";
+import { currentLang } from "@/server/web";
 import { DemoBanner } from "@/ui/demo-banner";
 import { Art, StateIcon } from "@/ui/icons";
 import { Seen } from "@/ui/seen";
@@ -15,9 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Alerts() {
   const lang = await currentLang();
   const t = translator(lang);
-  const o = await owner();
-  const real = o !== null && o.repo.shops().length > 0;
-  const list = real ? o.repo.alerts() : demoAlerts(new Date(), lang);
+  const own = (await api.alertsPage())?.alerts ?? null;
+  const real = own !== null;
+  const list = own ?? demoAlerts(new Date(), lang);
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       {!real && <DemoBanner t={t} />}

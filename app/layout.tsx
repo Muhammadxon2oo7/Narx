@@ -5,7 +5,7 @@ import { ViewTransition, type ReactNode } from "react";
 import { DARK, hex, LIGHT } from "@/brand/tokens";
 import { LANGS, messages, translator } from "@/i18n";
 import { appUrl } from "@/server/url";
-import { currentLang, owner, THEME } from "@/server/web";
+import { currentLang, me, THEME } from "@/server/web";
 import { I18n } from "@/ui/i18n";
 import { Met } from "@/ui/met";
 import { Mark } from "@/ui/icons";
@@ -44,7 +44,8 @@ var n=0;setTimeout(function wait(){if(!n&&live(tap)){tap=null;return}if(++n>200|
 export default async function Layout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const t = translator(lang);
-  const unseen = (await owner())?.repo.unseen() ?? 0;
+  // Server javob bermasa ham sahifaning o'zi ochiladi.
+  const unseen = (await me().catch(() => null))?.unseen ?? 0;
   const jar = await cookies();
   const theme = jar.get(THEME)?.value;
   return (

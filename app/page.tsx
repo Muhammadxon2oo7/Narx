@@ -7,7 +7,7 @@ import { decodeShare } from "@/core/share";
 import { isLang, translator } from "@/i18n";
 import { popularCategories } from "@/server/popular";
 import { openShare, pick } from "@/server/quote";
-import { currentLang, owner } from "@/server/web";
+import { currentLang, me } from "@/server/web";
 import { feePack } from "@/tariffs";
 import { Calculator } from "@/ui/calculator";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function Home({ searchParams }: Props) {
   const lang = await currentLang();
   const t = translator(lang);
-  const user = (await owner())?.user;
+  const user = (await me().catch(() => null))?.user;
   const shared = decodeShare((await searchParams).h);
   const open = shared && openShare(shared, lang);
   const fees = feePack();

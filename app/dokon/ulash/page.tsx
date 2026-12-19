@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isMarket, MARKETS } from "@/core/market";
 import { translator } from "@/i18n";
-import { accountName, currentLang, owner } from "@/server/web";
+import { accountName, currentLang, me } from "@/server/web";
 import { ConnectForm } from "@/ui/forms";
 import { TableForm } from "@/ui/table-form";
 
@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Uzum kalit bilan o'zi yangilanadi, boshqa marketlar jadvaldan. `d`: shu do'konning jadvali yangilanadi. */
 export default async function Connect({ searchParams }: Props) {
   const t = translator(await currentLang());
-  const o = await owner();
+  const o = await me();
   const { m, d } = await searchParams;
-  const found = o?.repo.shop(Number(d) || 0);
+  const found = o?.shops.find((s) => s.id === Number(d));
   const old = found && found.marketplace !== "uzum" ? found : undefined;
   const market = old?.marketplace ?? (isMarket(m) ? m : "uzum");
   const bot = process.env.BOT_USERNAME;

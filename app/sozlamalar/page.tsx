@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { momentName, translator } from "@/i18n";
-import { accountName, currentLang, owner } from "@/server/web";
+import { accountName, currentLang, me } from "@/server/web";
 import { feePack } from "@/tariffs";
 import { Account, PrefsForm, Unplug } from "@/ui/forms";
 
@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function SettingsPage() {
   const t = translator(await currentLang());
-  const o = await owner();
-  const shops = o?.repo.shops() ?? [];
+  const o = await me();
+  const shops = o?.shops ?? [];
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       <h1>{t("settings.title")}</h1>

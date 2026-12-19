@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { db } from "@/db";
 import { momentName, translator } from "@/i18n";
-import { devices } from "@/server/devices";
-import { currentLang, owner } from "@/server/web";
+import { api } from "@/server/api";
+import { currentLang } from "@/server/web";
 import { DeviceCode, DeviceGone } from "@/ui/device";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function ExtensionPage() {
   const t = translator(await currentLang());
-  const o = await owner();
-  const list = o ? devices(db(), o.user.id) : [];
+  const known = await api.devices();
+  const list = known ?? [];
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       <header className="stack tight"><h1>{t("extp.title")}</h1><p className="lead">{t("extp.lead")}</p></header>
@@ -26,7 +25,7 @@ export default async function ExtensionPage() {
         <div className="stack">
           <section className="sheet stack">
             <h2>{t("extp.code")}</h2>
-            {o ? <DeviceCode /> : <><p>{t("connect.login.text")}</p><div><Link className="btn small" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div></>}
+            {known ? <DeviceCode /> : <><p>{t("connect.login.text")}</p><div><Link className="btn small" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div></>}
             {list.length > 0 && (
               <ul className="rivals">
                 {list.map((d) => (

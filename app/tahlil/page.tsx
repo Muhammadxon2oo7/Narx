@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { demoShop } from "@/demo";
 import { translator } from "@/i18n";
-import { statistics, statsFrom } from "@/server/stats";
-import { currentLang, owner } from "@/server/web";
+import { api } from "@/server/api";
+import { statistics } from "@/server/stats";
+import { currentLang } from "@/server/web";
 import { DemoBanner } from "@/ui/demo-banner";
 import { StatsScreen } from "@/ui/stats";
 
@@ -12,13 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StatsPage() {
   const lang = await currentLang();
   const t = translator(lang);
-  const o = await owner();
+  const own = (await api.statsPage())?.stats ?? null;
+  const real = own !== null;
   const now = new Date();
-  const real = o !== null && o.repo.shops().length > 0;
-  const demo = real ? null : demoShop(now, lang);
-  const stats = real
-    ? statistics({ user: o.user, products: o.repo.products(), history: (id) => o.repo.history(id), changes: o.repo.changes(100, undefined, true), sales: o.repo.sales(statsFrom(now)), read: o.repo.salesRead(statsFrom(now)) }, now)
-    : statistics(demo!, now);
+  const stats = own ?? statistics(demoShop(now, lang), now);
   return (
     <div className="wrap stack" style={{ gap: 24 }}>
       {!real && <DemoBanner t={t} />}
