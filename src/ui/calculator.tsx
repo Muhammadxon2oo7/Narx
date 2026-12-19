@@ -116,7 +116,7 @@ function SellAnswer({ rival, cat, uzum, bare, start, inputs, form, fees, touched
   const seen = rival ? advise({ inputs, price: rival, dayStart: rival, movesToday: 0, rule: "cheaper", margin, now: 0, rivals: [{ price: rival, prev: null, changed_at: null, seen_at: new Date(0).toISOString(), in_stock: true }] }) : null;
   const wish = floor.ok ? suggest(inputs, margin) : null;
   const beaten = seen?.kind === "below_floor";
-  const best = beaten && floor.ok ? { price: floor.price, margin: 0, reduced: false } : seen?.kind === "move" || seen?.kind === "stay" ? { price: seen.kind === "move" ? seen.price : rival!, margin: 0, reduced: false } : wish;
+  const best = beaten && floor.ok ? { price: floor.price, margin: 0, reduced: false } : seen?.kind === "move" || seen?.kind === "far" || seen?.kind === "stay" ? { price: seen.kind !== "stay" ? seen.price : rival!, margin: 0, reduced: false } : wish;
   const range = useMemo(() => {
     const a = formAssumptions(form, fees, touched);
     return a.length > 0 ? floorRange(inputs, a) : null;

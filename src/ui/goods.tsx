@@ -145,7 +145,7 @@ function Act({ i, base }: { i: RowView; base: string }) {
   if (i.advice === "move" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t(i.to > i.price ? "g.up" : "g.down")}</small></>;
   if (i.advice === "below_floor" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t("g.even")}</small></>;
   if (i.advice === "no_rival") return <Link className="textbtn" href={`${base}/${i.id}#raqobatchilar`}>{t(i.watched > 0 ? "g.do.fresh" : "g.do.rival")}</Link>;
-  return <span className={i.advice === "stay" ? "" : "attention"}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>;
+  return <span className={i.advice === "stay" ? "" : "attention"}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "far" ? "g.far" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>;
 }
 
 function Many({ g, open, onOpen }: { g: GroupView; open: boolean; onOpen: () => void }) {

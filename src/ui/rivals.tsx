@@ -16,7 +16,7 @@ export function AdviceCard({ advice, rivals, demo, onTrust, more, losing = false
   const out = losing && advice.kind === "below_floor" ? advice : null;
   const said = out ? { head: t("advice.out", { price: t.som(out.price) }), text: t("advice.out.text", { rival: t.som(out.rival) }) } : adviceText(t, advice);
   if (!said) return null;
-  const who = advice.kind === "ask" && !demo ? rivals.find((r) => r.price === advice.rival && r.prev === advice.prev) : undefined;
+  const who = advice.kind === "ask" && advice.prev !== null && !demo ? rivals.find((r) => r.price === advice.rival && r.prev === advice.prev) : undefined;
   return (
     <div className="row between advice">
       <p><b>{said.head}</b><span className="muted">{said.text}{more && <> {more}</>}</span></p>
