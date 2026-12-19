@@ -82,6 +82,30 @@ export function MoneyField({ label, hint, value, onChange, name, id: given, onEn
   );
 }
 
+/** Foiz maydoni: "12,5" yozilayotganda ham o'zgarmay turadi, tashqariga bp chiqadi. */
+export function PercentField({ label, hint, value, onChange, id: given, onEnter }: { label: string; hint?: string; value: number | null; onChange: (v: number | null) => void; id?: string; onEnter?: () => void }) {
+  const own = useId();
+  const id = given ?? own;
+  const [text, setText] = useState(value === null ? "" : String(value / 100).replace(".", ","));
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="money percent">
+        <input id={id} className="input" inputMode="decimal" enterKeyHint="next" autoComplete="off" value={text} aria-describedby={hint ? `${id}h` : undefined}
+          onKeyDown={(e) => { if (e.key === "Enter" && onEnter) { e.preventDefault(); onEnter(); } }}
+          onChange={(e) => {
+            const v = e.currentTarget.value.replace(".", ",").replace(/[^\d,]/g, "");
+            if (!/^(\d{0,2}(,\d{0,2})?)$/.test(v)) return;
+            setText(v);
+            onChange(/\d/.test(v) ? Math.round(Number(v.replace(",", ".")) * 100) : null);
+          }} />
+        <span aria-hidden="true">%</span>
+      </div>
+      {hint && <span className="hint" id={`${id}h`}>{hint}</span>}
+    </div>
+  );
+}
+
 export function Choice<T extends string | number>({ legend, value, options, onChange, note }: { legend: string; value: T | null; options: { value: T; label: string }[]; onChange: (v: T) => void; note?: ReactNode }) {
   const name = useId();
   return (
@@ -110,7 +134,7 @@ export function Parts({ b, title, notes = {} }: { b: Breakdown; title?: string; 
   const over = Math.max(0, -b.profit);
   return (
     <div>
-      <h3>{title ?? t("more.from", { price: t.som(b.price) })}</h3>
+      {title !== "" && <h3>{title ?? t("more.from", { price: t.som(b.price) })}</h3>}
       <div className={over > 0 ? "tape over" : "tape"} aria-hidden="true" style={{ ["--count" as string]: shown.length }}>
         {shown.map((k, i) => <i key={k} style={{ flexGrow: Math.max(0, b.parts[k]), ["--n" as string]: i }} />)}
         {b.profit > 0 && <i className="yours" style={{ flexGrow: b.profit }} />}
@@ -146,7 +170,7 @@ export function CopyButton({ value, label }: { value: number; label?: string }) 
         setTimeout(() => setDone(false), 1_600);
       }}
     >
-      <span aria-live="polite">{done ? t("copied") : (label ?? t("copy"))}</span>
+      <span aria-live="polite">{done ? t("copied") : (label ?? t("copy.price", { price: num(value) }))}</span>
     </button>
   );
 }

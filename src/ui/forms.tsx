@@ -33,7 +33,6 @@ export function CostFile() {
   const form = useRef<HTMLFormElement>(null);
   return (
     <form ref={form} action={action} className="stack tight">
-      <p className="muted">{t("shop.costs.text")}</p>
       <div className="pickfile">
         <input id={id} type="file" name="file" accept=".csv,text/csv" disabled={pending} onChange={(e) => e.currentTarget.files?.length && form.current?.requestSubmit()} />
         <label htmlFor={id} className="btn small" aria-busy={pending}>{t("shop.file")}</label>

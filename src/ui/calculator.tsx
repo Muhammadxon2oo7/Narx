@@ -12,7 +12,7 @@ import { DiscountCheck, PromoCheck } from "./checks";
 import { useT } from "./i18n";
 import { Art, Share } from "./icons";
 import { ShareButton } from "./share";
-import { Choice, CopyButton, MoneyField, Parts, Som } from "./parts";
+import { Choice, CopyButton, MoneyField, Parts, PercentField, Som } from "./parts";
 import { PriceLine } from "./price-line";
 import { Sources } from "./sources";
 
@@ -24,6 +24,9 @@ type Mode = "sell" | "buy";
 export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wanted = DEFAULT_MARGIN, opened, example }: { popular: PickedCategory[]; fees: FeePack; defaults?: Extra; margin?: number; opened?: { cat: PickedCategory; cost: number; price: number } | undefined; example?: Breakdown }) {
   const t = useT();
   const [mode, setMode] = useState<Mode>("sell");
+  // Tarifini bilganimiz faqat Uzum. Boshqa marketda komissiya va yetkazishni odam yozadi, tovar toifasi kerak emas.
+  const [uzum, setUzum] = useState(true);
+  const [own, setOwn] = useState<number | null>(null);
   const [cat, setCat] = useState<PickedCategory | null>(opened?.cat ?? null);
   const [cost, setCost] = useState<number | null>(opened?.cost ?? null);
   const [market, setMarket] = useState<number | null>(null);
@@ -36,18 +39,19 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
     setExtra((e) => ({ ...e, [key]: value }));
     setTouched((s) => new Set(s).add(key));
   };
-  const form: CalcForm = { ...extra, cost: cost ?? 0, commission: cat?.commission ?? 0, selfDelivery: cat?.selfDelivery ?? false };
-  const inputs = formInputs(form, fees);
-  const ready = cat !== null && (mode === "sell" ? (cost ?? 0) > 0 : (market ?? 0) > 0);
+  const form: CalcForm = { ...extra, cost: cost ?? 0, commission: (uzum ? cat?.commission : own) ?? 0, selfDelivery: uzum ? (cat?.selfDelivery ?? false) : true, ...(!uzum && { payout: "biweekly", delivery: null }) };
+  const fee = extra.delivery ?? 0;
+  const inputs = { ...formInputs(form, fees), ...(!uzum && { logistics: fee, returnCost: fee }) };
+  const ready = (uzum ? cat !== null : own !== null) && (mode === "sell" ? (cost ?? 0) > 0 : (market ?? 0) > 0);
   const notes: Partial<Record<CostKey, string>> = {
     ...(!touched.has("ads") && { ads: t("assumed") }),
     ...(!touched.has("returns") && { returns: t("assumed") }),
     ...(!touched.has("tax") && { tax: t("assumed") }),
-    ...(extra.litres === null && { logistics: t("assumed") }),
+    ...(uzum && extra.litres === null && { logistics: t("assumed") }),
   };
   const peek = ready && mode === "sell" ? floorPrice(inputs) : null;
   const show = () => document.getElementById("javob")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const precise = <Precise extra={extra} set={set} fees={fees} size={size} setSize={setSize} margin={margin} setMargin={setMargin} self={form.selfDelivery} />;
+  const precise = <Precise extra={extra} set={set} fees={fees} size={size} setSize={setSize} margin={margin} setMargin={setMargin} self={form.selfDelivery} uzum={uzum} />;
   return (
     <div className="calc">
       <section className="sheet stack ask" style={{ gap: 22 }} aria-label={t("calc.mode")}>
@@ -56,13 +60,17 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
             <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(`calc.mode.${m}`)}</button>
           ))}
         </div>
-        <CategoryPicker label={t("calc.what")} value={cat} popular={popular} onPick={setCat} autoNext="summa" />
+        <Choice legend={t("calc.place")} value={uzum ? "uzum" : "other"} onChange={(v) => setUzum(v === "uzum")} options={[{ value: "uzum", label: t("market.uzum") }, { value: "other", label: t("calc.place.other") }]} />
+        {uzum ? <CategoryPicker label={t("calc.what")} value={cat} popular={popular} onPick={setCat} autoNext="summa" /> : (
+          <PercentField label={t("table.commission")} hint={t("table.commission.hint")} value={own} onChange={setOwn} onEnter={() => document.getElementById("summa")?.focus()} />
+        )}
         {mode === "sell" ? (
           <MoneyField key="cost" id="summa" onEnter={show} label={t("calc.cost")} hint={t("calc.cost.hint")} value={cost} onChange={setCost} />
         ) : (
           <MoneyField key="market" id="summa" onEnter={show} label={t("calc.market")} hint={t("calc.market.hint")} value={market} onChange={setMarket} />
         )}
-        {form.selfDelivery && <MoneyField label={t("calc.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
+        {!uzum && <MoneyField label={t("table.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
+        {uzum && form.selfDelivery && <MoneyField label={t("calc.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
         {peek?.ok && <button type="button" className="peek" onClick={show}>{t("bot.atleast", { price: t.som(peek.price) })}</button>}
       </section>
       <div className="stack" id="javob">
@@ -70,11 +78,11 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
           <section className="sheet wait">
             {!example && <Art kind="empty" />}
             <h2>{t("calc.waiting")}</h2>
-            <p>{t(mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy")}</p>
+            <p>{t(uzum ? (mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy") : mode === "sell" ? "calc.waiting.other" : "calc.waiting.otherbuy")}</p>
             {example && <div className="example"><Parts b={example} title={t("home.example", { price: t.som(example.price) })} /></div>}
           </section>
         ) : mode === "sell" ? (
-          <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={cat!.id} start={opened?.price ?? null}>
+          <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={uzum ? cat!.id : null} uzum={uzum} bare={form.selfDelivery && extra.delivery === null} start={opened?.price ?? null}>
             {precise}
           </SellAnswer>
         ) : (
@@ -97,7 +105,7 @@ function Nothing({ kind, children }: { kind: "res.none" | "res.big" | "res.buy.n
   );
 }
 
-function SellAnswer({ cat, start, inputs, form, fees, touched, notes, margin, children }: { cat: number | null; start: number | null; margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
+function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes, margin, children }: { cat: number | null; uzum: boolean; /** Yetkazish haqi yozilmagan. */ bare: boolean; start: number | null; margin: number; inputs: CostInputs; form: CalcForm; fees: FeePack; touched: ReadonlySet<string>; notes: Partial<Record<CostKey, string>>; children: React.ReactNode }) {
   const t = useT();
   const floor = floorPrice(inputs);
   const best = floor.ok ? suggest(inputs, margin) : null;
@@ -126,6 +134,7 @@ function SellAnswer({ cat, start, inputs, form, fees, touched, notes, margin, ch
             <h2 className="legend">{t("res.atleast")}</h2>
             <Som n={floor.price} className="big" live />
             <p>{range && range.low !== range.high ? t("res.range", { low: t.som(range.low), high: t.som(range.high) }) : t("res.atleast.note")}</p>
+            {bare && <p className="attention">{t("calc.nodelivery")}</p>}
           </div>
           {best && (
             <div className="stack tight">
@@ -138,7 +147,7 @@ function SellAnswer({ cat, start, inputs, form, fees, touched, notes, margin, ch
         {best?.reduced && <p className="muted">{t("res.suggest.reduced", { want: pct(margin), got: pct(best.margin) })}</p>}
         <div className="withshare"><Share margin={b.margin} state={verdictOf(b)} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={shown} onChange={setPrice} /></div>
         <div>
-          <details><summary>{t("more.title")}</summary><div className="body"><Parts b={b} notes={notes} /><Sources fees={fees} /></div></details>
+          <details><summary>{t("more.title")}</summary><div className="body"><Parts b={b} notes={notes} />{uzum && <Sources fees={fees} />}</div></details>
           <details><summary>{t("set.title")}</summary><div className="body">{children}</div></details>
           <details><summary>{t("cut.title")}</summary><div className="body"><DiscountCheck inputs={inputs} price={shown} /></div></details>
           <details><summary>{t("promo.title")}</summary><div className="body"><PromoCheck inputs={inputs} price={shown} floor={floor.price} /></div></details>
@@ -176,7 +185,7 @@ function BuyAnswer({ inputs, price, notes, margin, children }: { margin: number;
 const sizeFrom = (litres: number | null): SizeState => ({ kind: litres === null ? "unknown" : ((["s", "m", "l"] as const).find((k) => SIZE_LITRES[k] === litres) ?? "exact"), dims: ["", "", ""] });
 const SIZE_LITRES: Record<Exclude<Size, "exact">, number | null> = { unknown: null, s: 1, m: 8, l: 30 };
 
-function Precise({ extra, set, fees, size, setSize, margin, setMargin, self }: { size: SizeState; setSize: (s: SizeState) => void; margin: number; setMargin: (v: number) => void; self: boolean; extra: Extra; set: <K extends keyof Extra>(k: K, v: Extra[K]) => void; fees: FeePack }) {
+function Precise({ extra, set, fees, size, setSize, margin, setMargin, self, uzum }: { uzum: boolean; size: SizeState; setSize: (s: SizeState) => void; margin: number; setMargin: (v: number) => void; self: boolean; extra: Extra; set: <K extends keyof Extra>(k: K, v: Extra[K]) => void; fees: FeePack }) {
   const t = useT();
   const pickSize = (s: Size) => {
     setSize({ ...size, kind: s });
@@ -207,7 +216,7 @@ function Precise({ extra, set, fees, size, setSize, margin, setMargin, self }: {
       <Choice<TaxRegime> legend={t("set.tax")} value={extra.tax} onChange={(v) => set("tax", v)} note={t("set.tax.note", { p: pct(fees.tax[extra.tax]) })} options={(["yatt", "self", "company", "unknown"] as const).map((k) => ({ value: k, label: t(`set.tax.${k}`) }))} />
       <Choice legend={t("set.ads")} value={extra.ads} onChange={(v) => set("ads", v)} options={[0, 300, 500, 1_000, 1_500, 2_000].map((v) => ({ value: v, label: pct(v) }))} />
       <Choice legend={t("set.returns")} value={extra.returns} onChange={(v) => set("returns", v)} options={[0, 300, 500, 1_000, 2_000, 3_000].map((v) => ({ value: v, label: String(v / 100) }))} />
-      <Choice<PayoutKey> legend={t("set.payout")} value={extra.payout} onChange={(v) => set("payout", v)} options={fees.payout.map((p) => ({ value: p.key, label: t(`set.payout.${p.key}`) }))} />
+      {uzum && <Choice<PayoutKey> legend={t("set.payout")} value={extra.payout} onChange={(v) => set("payout", v)} options={fees.payout.map((p) => ({ value: p.key, label: t(`set.payout.${p.key}`) }))} />}
       <MoneyField label={t("set.other")} value={extra.other || null} onChange={(v) => set("other", v ?? 0)} />
     </div>
   );

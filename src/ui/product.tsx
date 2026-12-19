@@ -5,17 +5,18 @@ import { useId, useState, useTransition } from "react";
 import { saveItem, saveRule, trustRival, type Outcome } from "../../app/actions";
 import { advise, type Rule } from "@/core/advice";
 import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from "@/core/calc";
-import { ASSUMPTION_RANGES } from "@/core/form";
+import { ASSUMED_LITRES, ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
-import { floorRange, suggest, verdictOf } from "@/core/scenarios";
-import { dayName, num, pctNum } from "@/i18n/format";
+import { comparePrices, floorRange, suggest, verdictOf } from "@/core/scenarios";
+import { dayName, num, pct, pctNum } from "@/i18n/format";
 import type { ProductView } from "@/server/board";
 import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
-import { DiscountCheck, PromoCheck } from "./checks";
+import { DiscountCheck, PromoCheck, Times } from "./checks";
 import { useT } from "./i18n";
-import { Share, StateIcon } from "./icons";
-import { CopyButton, MoneyField, Parts, Som, StateTag } from "./parts";
+import { Fold } from "./fold";
+import { StateIcon } from "./icons";
+import { CopyButton, MoneyField, Parts, Som } from "./parts";
 import { PriceLine } from "./price-line";
 import { AdviceCard, Rivals } from "./rivals";
 import { Sources } from "./sources";
@@ -33,19 +34,22 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   const [cat, setCat] = useState(category);
   const [price, setPrice] = useState(view.price);
   const [rule, setRule] = useState(view.rule);
+  // Birorta turining tannarxi ma'lum bo'lsa, ustidan yozib yubormaslik uchun belgi o'zi qo'yilmaydi.
+  const [all, setAll] = useState(view.siblings.length > 0 && view.siblings.every((s) => s.cost === null));
 
   const save = (patch: Patch) => {
     if (demo) return;
     start(async () => {
-      setSaved(await saveItem(view.id, patch).catch((): Outcome => ({ ok: false, error: "error.save" })));
+      setSaved(await saveItem(view.id, patch, all && patch.cost !== undefined).catch((): Outcome => ({ ok: false, error: "error.save" })));
       router.refresh();
     });
   };
   // Server hisobi asos, ekrandagi o'zgarish uning ustiga darhol qo'yiladi: odam natijani kutmaydi.
-  const factCommission = view.origins.commission === "sales" || view.origins.commission === "uzum";
-  const factLogistics = view.origins.logistics === "sales";
+  const uzum = view.market === "uzum";
+  const factCommission = view.origins.commission !== undefined && view.origins.commission !== "table";
+  const factLogistics = !uzum || view.sized || view.noSize || view.origins.logistics === "sales";
   const commission = factCommission ? view.base!.commission : cat?.commission;
-  const logistics = factLogistics || litres === view.litres ? view.base?.logistics : logisticsFrom(fees.logistics, litres ?? 4);
+  const logistics = factLogistics || litres === view.litres ? view.base?.logistics : logisticsFrom(fees.logistics, litres ?? ASSUMED_LITRES);
   const inputs: CostInputs | null =
     cost && commission !== undefined ? { ...(view.base ?? blank(fees)), cost, commission, ...(logistics !== undefined && { logistics, returnCost: logistics }) } : null;
   const floor = inputs ? floorPrice(inputs) : null;
@@ -62,79 +66,114 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   const notes: Partial<Record<CostKey, string>> = {
     goods: cost === view.uzumCost && view.cost === null ? t("origin.uzum") : t("origin.you"),
     commission: t(`origin.${factCommission ? view.origins.commission! : "table"}`),
-    logistics: t(factLogistics ? "origin.sales" : litres === null ? "origin.assumed" : "origin.table"),
+    logistics: t(`origin.${factLogistics ? (view.origins.logistics ?? "assumed") : litres === null ? "assumed" : "table"}`),
     ads: t("origin.assumed"),
     returns: t(`origin.${view.origins.returns ?? "assumed"}`),
+  };
+  /** Arzonlashtirish tavsiya qilinsa, buning narxi ham aytiladi: shuncha foyda uchun qancha ko'p sotish kerak. */
+  const dearer = (to: number) => {
+    const times = inputs && to < view.price ? comparePrices(inputs, view.price, to).salesTimes10 : null;
+    return times !== null && times > 10 ? <Times n={times} /> : null;
   };
   const needCost = !cost;
   // Tannarxi yo'q tovarda forma birinchi turadi va yozish paytida joyidan qimirlamaydi.
   const [formFirst] = useState(needCost);
   const data = (
-    <section className="sheet stack" style={{ gap: 20 }}>
-      <h2>{t("item.data")}</h2>
+    <div className="stack" style={{ gap: 20 }}>
       <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (cost) save({ cost }); }}>
         <MoneyField label={t("item.cost")} hint={view.cost === null && view.uzumCost ? t("item.cost.uzum", { price: t.som(view.uzumCost) }) : t("item.cost.hint")} value={cost} onChange={(v) => { setCost(v); setSaved(null); }} />
-        {!demo && <div><button className="btn small" disabled={!cost || cost === view.cost || pending} aria-busy={pending}>{t("save")}</button></div>}
+        {!demo && view.siblings.length > 0 && <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.currentTarget.checked)} /><span>{t("item.cost.all", { n: view.siblings.length })}</span></label>}
+        {!demo && <div><button className="btn small" disabled={!cost || (cost === view.cost && !all) || pending} aria-busy={pending}>{t("save")}</button></div>}
       </form>
-      {!factCommission && <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={(c) => { setCat(c); if (c?.id) save({ category_id: c.id }); }} />}
+      {uzum && !factCommission && <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={(c) => { setCat(c); if (c?.id) save({ category_id: c.id }); }} />}
       {!factLogistics && <LitreField value={litres} onChange={setLitres} onCommit={(v) => save({ litres: v })} fees={fees} />}
+      {!uzum && view.base && <p className="muted">{t("item.terms", { p: pct(view.base.commission), fee: t.som(view.base.logistics) })} {!demo && <Link className="textbtn" href={`/dokon/ulash?d=${view.shopId}`}>{t("item.terms.change")}</Link>}</p>}
       <p className="saving muted" role="status">{demo ? t("item.demo.nosave") : saved ? <span className={saved.ok ? "" : "err"}>{t(saved.ok ? "saved" : saved.error!)}</span> : null}</p>
-    </section>
+    </div>
   );
+  const rivalsNow = view.rivals.filter((r) => r.in_stock && r.fresh).map((r) => r.price);
+  const span = view.history.map((d) => [d.low, d.high]).flat();
+  const [low, high] = [Math.min(...span), Math.max(...span)];
+  const risky = view.oldPrice === "too_high";
   return (
     <div className="wrap stack" style={{ gap: 20 }}>
       <Link className="textbtn" transitionTypes={["orqaga"]} href={demo ? "/namuna" : "/dokon"}>{t("back")}</Link>
       <header className="stack tight">
         <h1>{view.title}</h1>
-        {view.variant && <p className="lead">{view.variant}</p>}
+        {view.siblings.length === 0 ? view.variant && <p className="lead">{view.variant}</p> : (
+          <nav className="filters" aria-label={t("item.variants")}>
+            {view.siblings.map((s) => <Link className="chip" key={s.id} href={`${demo ? "/namuna" : "/dokon"}/${s.id}`} replace transitionTypes={["yon"]} aria-current={s.id === view.id ? "page" : undefined}><StateIcon state={s.state} />{s.variant ?? s.id}</Link>)}
+          </nav>
+        )}
       </header>
       <div className="duo">
         <div className="stack">
-          {formFirst && data}
-          <section className="sheet stack" style={{ gap: 22 }}>
+          {formFirst && <section className="sheet stack"><h2>{t("item.data")}</h2>{data}</section>}
+          <section className="sheet stack" style={{ gap: 20 }}>
             <div className="pair">
               <div className="stack tight"><h2 className="legend">{t("item.now")}</h2><Som n={view.price} className="big" /></div>
               {now && <div className="stack tight"><h2 className="legend">{t(now.profit < 0 ? "item.loss" : "item.left")}</h2><Som n={Math.abs(now.profit)} className={`mid ${state}`} /></div>}
             </div>
-            <div className="row"><StateTag state={state} />{floor?.ok && <span>{t("shop.floor", { price: t.som(floor.price) })}</span>}</div>
-            {verdict && floor?.ok && <Why state={verdict} inputs={inputs!} price={view.price} floor={floor.price} />}
+            {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(logisticsFrom(fees.logistics, ASSUMED_LITRES)) })}</span></div>}
             {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
             {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-            {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} onTrust={(id) => act(() => trustRival(id))} />}
+            {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} />}
             {best && !ruled && (
               <div className="row between">
-                <p><b>{t("item.suggest", { price: t.som(best.price) })}</b><br /><span className="muted">{t("item.suggest.text", { profit: t.som(breakdown(inputs!, best.price).profit) })}</span></p>
+                <p><b>{t("item.suggest", { price: t.som(best.price) })}</b><br /><span className="muted">{t("item.suggest.text", { profit: t.som(breakdown(inputs!, best.price).profit) })} {dearer(best.price)}</span></p>
                 <CopyButton value={best.price} />
               </div>
             )}
+            {view.promo && <Promo view={view} inputs={inputs} />}
+            {verdict && floor?.ok && <Why state={verdict} inputs={inputs!} price={view.price} floor={floor.price} />}
           </section>
           {inputs && floor?.ok && (
             <section className="sheet stack" style={{ gap: 18 }}>
-              <div className="withshare"><Share margin={breakdown(inputs, price).margin} state={verdictOf(breakdown(inputs, price))} /><PriceLine inputs={inputs} floor={floor.price} suggested={advice.kind === "move" && ruled ? advice.price : (best?.price ?? null)} value={price} onChange={setPrice} /></div>
-              {range && range.low !== range.high && <p className="muted">{t("res.range.short", { low: t.som(range.low), high: t.som(range.high) })}</p>}
-              <div>
-                <details><summary>{t("more.title")}</summary><div className="body"><Parts b={breakdown(inputs, price)} notes={notes} /><Sources fees={fees} /></div></details>
-                <details><summary>{t("cut.title")}</summary><div className="body"><DiscountCheck inputs={inputs} price={price} /></div></details>
-                <details><summary>{t("promo.title")}</summary><div className="body"><PromoCheck inputs={inputs} price={price} floor={floor.price} /></div></details>
+              <PriceLine inputs={inputs} floor={floor.price} suggested={advice.kind === "move" && ruled ? advice.price : (best?.price ?? null)} value={price} onChange={setPrice} />
+              <div className="folds">
+                <Fold title={t("more.title")}><Parts b={breakdown(inputs, price)} notes={notes} />{range && range.low !== range.high && <p className="muted">{t("res.range.short", { low: t.som(range.low), high: t.som(range.high) })}</p>}{uzum && <Sources fees={fees} />}</Fold>
+                <Fold title={t("cut.title")}><DiscountCheck inputs={inputs} price={price} /></Fold>
+                <Fold title={t("promo.title")}><PromoCheck inputs={inputs} price={price} floor={floor.price} initial={view.promo?.price ?? null} /></Fold>
               </div>
-              <p className="muted">{t("res.advice")}</p>
             </section>
           )}
-          <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
         </div>
         <div className="stack">
-          {!formFirst && data}
-          {view.history.length > 0 && <section className="sheet"><History days={view.history} floor={floor?.ok ? floor.price : null} /></section>}
-          <OldPrice view={view} demo={demo} save={save} />
+          <section className="sheet folds">
+            <Fold id="raqobatchilar" title={t("rival.title")} open={view.rivals.length > 0 && !formFirst} value={rivalsNow.length > 0 ? t("rival.lowest", { price: t.som(Math.min(...rivalsNow)) }) : t("rival.none")}>
+              <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
+            </Fold>
+            {!formFirst && <Fold title={t("item.data")} value={view.cost === null ? t("item.cost.none") : t("item.cost.value", { price: t.som(view.cost) })}>{data}</Fold>}
+            {view.history.length > 0 && <Fold title={t("item.history")} value={low === high ? t("item.history.same", { price: t.som(low) }) : t("item.history.span", { low: num(low), high: num(high) })}><History days={view.history} floor={floor?.ok ? floor.price : null} /></Fold>}
+            <Fold title={t("old.title")} open={risky} tone={risky ? "loss" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
+          </section>
+          <p className="muted">{t("res.advice")}</p>
         </div>
       </div>
     </div>
   );
 }
 
+/** Uzumning haqiqiy taklifi: kirishdan oldin nima qolishi aytiladi. */
+function Promo({ view, inputs }: { view: ProductView; inputs: CostInputs | null }) {
+  const t = useT();
+  const p = view.promo!;
+  const day = dayName(t.lang, p.until);
+  if (p.joined) return <p className="muted">{t("item.promo.joined", { day })}</p>;
+  if (p.price === null) return null;
+  const b = inputs && breakdown(inputs, p.price);
+  const state = b ? verdictOf(b) : "unknown";
+  return (
+    <div className={`verdict ${b ? state : ""}`}>
+      <b><StateIcon state={state} />{t("item.promo", { price: t.som(p.price) })}</b>
+      <span>{t("item.promo.until", { day })} {b && (b.profit < 0 ? t("cut.loss", { loss: t.som(-b.profit) }) : t("res.suggest.note", { profit: t.som(b.profit) }))}</span>
+    </div>
+  );
+}
+
 /** Komissiyasi hali noma'lum tovar: toifa tanlangan zahoti hisoblash uchun qolgan qiymatlar. */
 const blank = (fees: FeePack): CostInputs => {
-  const logistics = logisticsFrom(fees.logistics, 4);
+  const logistics = logisticsFrom(fees.logistics, ASSUMED_LITRES);
   return { cost: 0, commission: 0, logistics, ads: 500, tax: fees.tax.yatt, returns: 500, returnCost: logistics, unsellable: 0, payoutFee: 0, other: 0, capitalMonthly: 0, capitalDays: 0 };
 };
 
@@ -142,10 +181,10 @@ function Why({ state, inputs, price, floor }: { state: ReturnType<typeof verdict
   const t = useT();
   const b = breakdown(inputs, price);
   const [a, c] = [...COST_KEYS].sort((x, y) => b.parts[y] - b.parts[x]);
-  const name = (k: CostKey) => t(`part.${k}`).replace(/^./, (x) => (t(`part.${k}`).startsWith("Uzum") ? x : x.toLowerCase()));
+  const name = (k: CostKey) => t(`part.${k}`).replace(/^./, (x) => x.toLowerCase());
   const share = Math.round(((b.parts[a!] + b.parts[c!]) * 100) / price) * 100;
   return (
-    <div className="stack tight">
+    <div className="why">
       <h3>{t("item.why")}</h3>
       <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pctNum(share), m: pctNum(Math.trunc(b.margin / 100) * 100) })}</p>
     </div>
@@ -160,7 +199,7 @@ function LitreField({ value, onChange, onCommit, fees }: { value: number | null;
       <label htmlFor={id}>{t("item.size")}</label>
       <input id={id} className="input" inputMode="numeric" style={{ maxWidth: 160 }} value={value ?? ""} aria-describedby={`${id}h`} onBlur={() => onCommit(value)}
         onChange={(e) => { const n = Number(e.currentTarget.value.replace(/\D/g, "").slice(0, 4)); onChange(n > 0 ? n : null); }} />
-      <span className="hint" id={`${id}h`}>{t("set.size.litres", { n: num(value ?? 4), fee: t.som(logisticsFrom(fees.logistics, value ?? 4)) })}{value === null && ` (${t("assumed")})`}</span>
+      <span className="hint" id={`${id}h`}>{t("set.size.litres", { n: num(value ?? ASSUMED_LITRES), fee: t.som(logisticsFrom(fees.logistics, value ?? ASSUMED_LITRES)) })}{value === null && ` (${t("assumed")})`}</span>
     </div>
   );
 }
@@ -176,8 +215,8 @@ function OldPrice({ view, demo, save }: { view: ProductView; demo: boolean; save
   const tone = { too_high: "loss", fits: "ok", fits_so_far: "attention", start_unknown: "", no_history: "", not_shown: "" }[check.status];
   const vars = { lowest: check.lowest === null ? "" : t.som(check.lowest), n: check.daysSeen, day: "lowestDay" in check ? dayName(t.lang, check.lowestDay) : "" };
   return (
-    <section className="sheet stack">
-      <div className="stack tight"><h2>{t("old.title")}</h2><p className="muted">{t("old.lead")}</p></div>
+    <div className="stack">
+      <p className="muted">{t("old.lead")}</p>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); save({ old_price: old, discount_start: start || null }); }}>
         <MoneyField label={t("old.price")} value={old} onChange={setOld} />
         {old !== null && (
@@ -193,6 +232,6 @@ function OldPrice({ view, demo, save }: { view: ProductView; demo: boolean; save
         <span>{t(`old.${check.status}.text`, vars)}</span>
       </div>
       {old !== null && <p className="muted">{t("old.law")}</p>}
-    </section>
+    </div>
   );
 }

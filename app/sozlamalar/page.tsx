@@ -29,11 +29,15 @@ export default async function SettingsPage() {
               {shops.map((s) => (
                 <div className="stack tight" key={s.id}>
                   <b>{s.name}</b>
+                  {s.name !== t(`market.${s.marketplace}`) && <span className="muted">{t(`market.${s.marketplace}`)}</span>}
                   {s.synced_at && <span className="muted">{t("shop.updated", { when: momentName(t.lang, s.synced_at) })}</span>}
-                  <div><Unplug id={s.id} name={s.name} /></div>
+                  <div className="row small">
+                    {s.marketplace !== "uzum" && <Link className="textbtn" href={`/dokon/ulash?d=${s.id}`}>{t("shop.reload")}</Link>}
+                    <Unplug id={s.id} name={s.name} />
+                  </div>
                 </div>
               ))}
-              <div><Link className="btn soft small" href="/dokon/ulash">{t("connect.submit")}</Link></div>
+              <div><Link className="btn soft small" href="/dokon/ulash">{t("shop.add")}</Link></div>
             </section>
             <section className="sheet stack tight"><b>{t("account.now", { name: accountName(o.user) })}</b><Account /></section>
           </div>

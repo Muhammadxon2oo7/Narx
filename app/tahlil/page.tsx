@@ -17,7 +17,7 @@ export default async function StatsPage() {
   const real = o !== null && o.repo.shops().length > 0;
   const demo = real ? null : demoShop(now, lang);
   const stats = real
-    ? statistics({ user: o.user, products: o.repo.products(), history: (id) => o.repo.history(id), changes: o.repo.changes(), sales: o.repo.sales(statsFrom(now)), read: o.repo.salesRead(statsFrom(now)) }, now)
+    ? statistics({ user: o.user, products: o.repo.products(), history: (id) => o.repo.history(id), changes: o.repo.changes(100, undefined, true), sales: o.repo.sales(statsFrom(now)), read: o.repo.salesRead(statsFrom(now)) }, now)
     : statistics(demo!, now);
   return (
     <div className="wrap stack" style={{ gap: 24 }}>

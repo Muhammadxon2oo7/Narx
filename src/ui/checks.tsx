@@ -8,7 +8,7 @@ import { StateIcon } from "./icons";
 import { Choice, MoneyField } from "./parts";
 
 /** 10 barobardan oshsa aniq son aldaydi: bunga yetib bo'lmaydi. */
-function Times({ n }: { n: number }) {
+export function Times({ n }: { n: number }) {
   const t = useT();
   return <span>{n > 100 ? t("cut.times.many") : t("cut.times", { x: times10(n) })}</span>;
 }

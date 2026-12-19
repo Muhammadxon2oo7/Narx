@@ -12,7 +12,10 @@ import { readCosts } from "@/server/csv";
 import { seal } from "@/server/crypto";
 import { createDevice, removeDevice } from "@/server/devices";
 import { allow } from "@/server/limit";
-import { readLink, recordRival } from "@/server/watch";
+import { MAX_FILE, MAX_SHOPS } from "@/core/market";
+import { COLUMNS, openTable, tableItems, type Column, type ColumnMap, type Table } from "@/server/table";
+import { recordRival, rivalLink } from "@/server/watch";
+import { importTable } from "@/sync/table";
 import { logOut, owner, rememberLang, type Owner } from "@/server/web";
 import { keyContext, raiseAlerts, syncShop } from "@/sync/shop";
 import { category } from "@/tariffs";
@@ -110,14 +113,16 @@ const ItemPatch = z.object({
   discount_start: day.nullable(),
 }).partial().strict();
 
-export async function saveItem(id: number, values: z.infer<typeof ItemPatch>): Promise<Outcome> {
+/** `all`: tannarx tovarning hamma turiga yoziladi. */
+export async function saveItem(id: number, values: z.infer<typeof ItemPatch>, all = false): Promise<Outcome> {
   const o = await me();
   if (!calm(o)) return fail("error.busy");
   const parsed = ItemPatch.safeParse(values);
   if (!Number.isSafeInteger(id) || !parsed.success) return fail("error.save");
   const { cost, ...rest } = parsed.data;
   if (rest.category_id != null && !category(rest.category_id)) return fail("error.save");
-  if (!o.repo.describeProduct(id, rest) || (cost !== undefined && !o.repo.setCost(id, cost, "hand"))) return fail("error.save");
+  if (!o.repo.describeProduct(id, rest)) return fail("error.save");
+  if (cost !== undefined) for (const x of all === true ? o.repo.variants(id).map((v) => v.id) : [id]) if (!o.repo.setCost(x, cost, "hand")) return fail("error.save");
   settle(o);
   return { ok: true };
 }
@@ -130,9 +135,9 @@ export async function addRival(productId: number, link: string, price: number): 
   const product = Number.isSafeInteger(productId) ? o.repo.product(productId) : undefined;
   const text = typeof link === "string" ? link.trim().slice(0, 600) : "";
   if (!product || !money.safeParse(price).success) return fail("error.save");
-  const found = text ? readLink(text) : null;
+  const found = text ? rivalLink(text) : null;
   if (text && !found) return fail("rival.badlink");
-  if (found?.product === product.external_product) return fail("rival.own");
+  if (found?.product != null && product.marketplace === "uzum" && found.product === product.external_product) return fail("rival.own");
   const id = o.repo.addRival(productId, {
     external_product: found?.product ?? null, external_sku: found?.sku ?? null, url: found?.url ?? null,
     title: found?.name || translator(o.user.lang)("rival.name"), seller: null, price, in_stock: true, source: "hand",
@@ -203,4 +208,62 @@ export async function deleteAccount() {
   o.repo.removeEverything();
   await logOut();
   redirect("/");
+}
+
+/** Jadvaldan ko'rinadigan parcha. Fayl saqlanmaydi: saqlashda brauzer uni qayta yuboradi. */
+export interface TableLook {
+  error?: MessageKey;
+  table?: { head: string[]; sample: string[][]; map: ColumnMap; count: number; skipped: string[]; skippedCount: number };
+}
+async function tableFrom(form: FormData): Promise<Table | null> {
+  const file = form.get("file");
+  const text = String(form.get("text") ?? "");
+  if (file instanceof File && file.size > 0) return file.size > MAX_FILE ? null : openTable({ file: Buffer.from(await file.arrayBuffer()) });
+  return text.trim() && text.length <= MAX_FILE ? openTable({ text }) : null;
+}
+const Columns = z.partialRecord(z.enum(COLUMNS), z.int().min(0).max(99));
+/** Ustunlarni odam almashtirgan bo'lsa o'shaniki, bo'lmasa nomidan topilgani. */
+function mapFrom(form: FormData, table: Table): ColumnMap {
+  const raw = form.get("map");
+  try {
+    const own = typeof raw === "string" ? Columns.safeParse(JSON.parse(raw)) : null;
+    return own?.success ? (own.data as Partial<Record<Column, number>>) : table.map;
+  } catch {
+    return table.map;
+  }
+}
+export async function lookTable(form: FormData): Promise<TableLook> {
+  const o = await me();
+  if (!allow(`table:${o.user.id}`, 60)) return { error: "error.busy" };
+  const table = await tableFrom(form);
+  if (!table) return { error: "table.bad" };
+  const map = mapFrom(form, table);
+  const { items, skipped } = tableItems(table, map);
+  const cut = (r: string[]) => r.slice(0, 100).map((v) => v.slice(0, 60));
+  return { table: { head: cut(table.head), sample: table.rows.slice(0, 3).map(cut), map, count: items.length, skipped: skipped.slice(0, 5), skippedCount: skipped.length } };
+}
+
+const Terms = z.object({
+  market: z.enum(["yandex", "wildberries", "ozon", "other"]),
+  name: z.string().trim().max(80),
+  commission: z.string().trim().regex(/^\d{1,2}([.,]\d{1,2})?$/).transform((v) => Math.round(Number(v.replace(",", ".")) * 100)),
+  delivery: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().min(1)).transform(Number).pipe(z.int().max(MAX_SOM)),
+});
+export async function saveTable(form: FormData): Promise<Outcome> {
+  const o = await me();
+  if (!allow(`table:${o.user.id}`, 60)) return fail("error.busy");
+  const terms = Terms.safeParse(Object.fromEntries(["market", "name", "commission", "delivery"].map((k) => [k, String(form.get(k) ?? "")])));
+  if (!terms.success) return fail("table.terms");
+  if (terms.data.commission > 9_000) return fail("table.toomuch");
+  const table = await tableFrom(form);
+  if (!table) return fail("table.bad");
+  const { items } = tableItems(table, mapFrom(form, table));
+  if (items.length === 0) return fail("table.empty");
+  const { market, name, commission, delivery } = terms.data;
+  const old = Number(form.get("shop") ?? 0);
+  if (old > 0 ? !o.repo.setTerms(old, { commission, delivery }) : o.repo.shops().length >= MAX_SHOPS) return fail(old > 0 ? "error.save" : "table.full");
+  const id = old > 0 ? old : o.repo.addTableShop({ marketplace: market, name: name || translator(o.user.lang)(`market.${market}`), commission, delivery });
+  importTable(db(), o.user.id, id, items, { replace: form.get("replace") === "on" });
+  revalidatePath("/", "layout");
+  redirect("/dokon");
 }

@@ -147,10 +147,11 @@ main { padding: 20px 0 112px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px; border: 1px solid transparent; border-radius: 999px; background: var(--sunk); font-size: 0.9375rem; text-align: left; transition: transform var(--press) ease-out; }
-.chip[aria-pressed="true"], .chip[aria-checked="true"], .chip:has(input:checked) { background: var(--ink); color: var(--on-ink); }
+.chip[aria-pressed="true"], .chip[aria-current="page"], .chip[aria-checked="true"], .chip:has(input:checked) { background: var(--ink); color: var(--on-ink); }
 .chip:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 .chip { position: relative; }
+a.chip { text-decoration: none; }
 @media (max-width: 559px) { .quick > :nth-child(n + 7) { display: none; } }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 999px; background: var(--sunk); }
 .seg button { min-height: 44px; padding: 4px 12px; overflow-wrap: anywhere; hyphens: auto; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font-weight: 540; line-height: 1.2; }
@@ -258,22 +259,76 @@ details > .body { display: grid; gap: 20px; padding: 4px 0 22px; animation: appe
 .filters .chip { flex: none; gap: 8px; }
 .filters .chip svg { width: 16px; height: 16px; }
 .items { background: var(--sheet); border-radius: var(--r-l); box-shadow: var(--lift); overflow: hidden; }
-.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 20px; text-decoration: none; }
-li + li > .item { border-top: 1px solid var(--line); }
+.item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 3px 14px; align-items: baseline; padding: 15px 20px; text-decoration: none; }
+li + li > .item, li + li > .many { border-top: 1px solid var(--line); }
+.mark-of { display: inline-flex; width: 18px; align-self: start; padding-top: 3px; }
+.mark-of svg { width: 18px; height: 18px; flex: none; }
 .item .name { font-weight: 560; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.item .sum { text-align: right; font-weight: 620; font-size: 1.125rem; letter-spacing: -0.015em; white-space: nowrap; }
-.item .sub > span { display: block; }
-.item .sub { color: var(--ink-3); font-size: 0.875rem; }
-.item .sub.r { text-align: right; }
-.item .tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; font-size: 0.875rem; }
-.item .spark { display: none; }
-@media (min-width: 720px) {
-  .item { grid-template-columns: minmax(0, 1fr) 120px 170px; align-items: center; padding: 16px 26px; }
-  .item .spark { display: block; grid-row: 1 / span 2; grid-column: 2; }
-  .item .sum, .item .sub.r { grid-column: 3; }
-  .item .sub:not(.r) { grid-column: 1; grid-row: 2; }
-}
-.spark svg { width: 100%; height: 34px; overflow: visible; }
+.item .sum { text-align: right; font-weight: 620; font-size: 1.0625rem; letter-spacing: -0.012em; white-space: nowrap; }
+.item .sub { grid-column: 2; color: var(--ink-3); font-size: 0.875rem; }
+.item .sub.r { grid-column: 3; text-align: right; }
+.item .sub.wide { grid-column: 2 / -1; }
+.item .sub .loss { color: var(--bad); font-weight: 560; } .item .sub .attention { color: var(--warn); font-weight: 560; }
+.item .sub .ok { color: var(--ink-2); }
+/* Turlari bor tovar: bitta qator, bosilsa ichi ochiladi. O'q belgisi nom yonida emas, holat belgisi ostida. */
+.many { border-top: 0; }
+.many > summary { display: grid; font-weight: inherit; min-height: 0; justify-content: stretch; }
+.many > summary::after { grid-column: 1; grid-row: 2; justify-self: center; align-self: center; width: 7px; height: 7px; margin: 0; }
+.many[open] > summary { background: var(--sunk); }
+.many > ul { animation: appear var(--quick) var(--ease) both; }
+.many .kind { padding-left: 52px; grid-template-columns: minmax(0, 1fr) auto; background: color-mix(in srgb, var(--sunk) 45%, var(--sheet)); }
+.many .kind .sub { grid-column: 1; } .many .kind .sub.r { grid-column: 2; } .many .kind .sub.wide { grid-column: 1 / -1; }
+.many .kind .name { font-weight: 480; }
+@media (min-width: 560px) { .item { padding: 15px 26px; } .many .kind { padding-left: 58px; } }
+/* Tor ekranda qolgan pul va sotilgani alohida qatorga tushadi, so'z o'rtasidan bo'linmaydi. */
+@media (max-width: 559px) { .item .sub, .item .sub.r { grid-column: 2 / -1; text-align: left; } .many .kind .sub, .many .kind .sub.r { grid-column: 1 / -1; } }
+
+/* Nima qilish kerak */
+.todo > li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px 14px; padding: 14px 0; }
+.todo > li + li { border-top: 1px solid var(--line); }
+.todo > li:first-child { padding-top: 0; } .todo > li:last-child { padding-bottom: 0; }
+.todo p > * { display: block; }
+.todo p > a { width: fit-content; max-width: 100%; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; }
+.todo p > b { font-weight: 600; }
+.todo p > span { color: var(--ink-3); font-size: 0.9375rem; }
+.todo .btn { grid-column: 2; justify-self: start; }
+@media (min-width: 640px) { .todo > li { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; } .todo .mark-of { align-self: start; } .todo .btn { grid-column: 3; } }
+
+/* Yig'ilgan bo'limlar: javobi o'ng tomonda, ichi bosilganda */
+.folds > details:first-child { border-top: 0; }
+.sheet.folds { padding-block: 8px; }
+.folds summary { gap: 12px; }
+.folds summary h2 { font-size: 1.0625rem; flex: none; max-width: 60%; }
+.folds .value { margin-left: auto; color: var(--ink-3); font-weight: 480; font-size: 0.9375rem; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.folds .value.loss { color: var(--bad); }
+.inner { border-top: 0; }
+.inner > summary { justify-content: flex-start; gap: 12px; min-height: 44px; font-weight: 520; color: var(--ink-2); }
+.why { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+.grow { flex: 1 1 260px; }
+
+/* Solishtirish: pul uzunlik bilan ham ko'rinadi */
+.ranks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, auto); gap: 14px 16px; }
+.ranks li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 5px; align-items: baseline; }
+.ranks .who { font-weight: 540; line-height: 1.35; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.ranks span.who { text-decoration: none; }
+.ranks .sum { font-weight: 620; white-space: nowrap; text-align: right; }
+.ranks i { display: block; height: 8px; border-radius: 4px; background: var(--sunk); align-self: center; }
+.ranks b { display: block; height: 100%; border-radius: 4px; background: var(--rest); }
+.ranks b.loss { background: var(--bad); }
+.ranks small { color: var(--ink-3); font-size: 0.8125rem; text-align: right; }
+
+/* Tannarx yozish va jadval */
+.ask-cost { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 14px 20px; }
+.items li + li > .ask-cost { border-top: 1px solid var(--line); }
+.ask-cost label { grid-column: 1 / -1; display: grid; gap: 2px; }
+.ask-cost label b { font-weight: 560; line-height: 1.35; } .ask-cost label small { color: var(--ink-3); font-size: 0.875rem; }
+.ask-cost .saving { grid-column: 1 / -1; min-height: 0; } .ask-cost .saving:empty { display: none; }
+.ask-cost .input { font-size: 1.125rem; }
+@media (min-width: 720px) { .ask-cost { grid-template-columns: minmax(0, 1fr) 200px auto; padding: 14px 26px; } .ask-cost label { grid-column: 1; } .ask-cost .saving { grid-column: 2 / -1; } }
+.columns { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.columns .field > span { font-size: 0.9375rem; color: var(--ink-2); }
+textarea.input { padding: 12px 16px; font-size: 1rem; line-height: 1.5; resize: vertical; }
+select.input { font-size: 1rem; text-overflow: ellipsis; appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: right 22px center, right 16px center; background-repeat: no-repeat; }
 .duo { display: grid; gap: var(--gap); }
 @media (min-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -305,12 +360,6 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .promise dt { font-weight: 600; font-size: 1.0625rem; }
 .promise dd { color: var(--ink-2); max-width: 60ch; }
 @media (min-width: 760px) { .promise > div { grid-template-columns: 5fr 7fr; } }
-.compare { width: 100%; border-collapse: collapse; }
-.compare th, .compare td { padding: 14px 12px 14px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-weight: 400; }
-.compare thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
-.compare tbody th { color: var(--ink-2); }
-.compare td:last-child { font-weight: 560; }
-@media (max-width: 559px) { .compare tbody tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); } .compare tbody th { grid-column: 1 / -1; padding-bottom: 0; } .compare tbody th, .compare td { border: 0; } .compare thead { display: grid; } .compare thead tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--ink); } .compare thead th { border: 0; } .compare thead td { display: none; } }
 .bot { display: grid; gap: 24px; align-items: center; padding: clamp(24px, 5vw, 48px); border-radius: var(--r-l); background: var(--ink); color: var(--on-ink); }
 .bot .lead { color: inherit; opacity: 0.82; }
 .bot .btn { background: var(--on-ink); color: var(--ink); justify-self: start; }

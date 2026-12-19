@@ -17,7 +17,7 @@ globalThis.fetch = async (input, init) => {
   if (url.hostname !== HOST) return real(input, init);
   seen({ via: "fetch", method: init?.method ?? "GET", path: url.pathname, headers: [...new Headers(init?.headers).keys()] });
   if (url.pathname.endsWith("/v1/shops")) return json([{ id: 7001, name: "Soxta do'kon" }]);
-  if (url.pathname.includes("/product/shop/")) return json({ productList: [{ productId: 1, title: "Soxta termos", category: "Термосы", skuList: [{ skuId: 11, skuTitle: "ko'k", price: 120000, purchasePrice: null, commission: 25, archived: false, quantityActive: 3, quantityFbs: 0 }] }], totalProductsAmount: 1 });
+  if (url.pathname.includes("/product/shop/")) return json({ productList: [{ productId: 1, title: "Soxta termos", category: "Термосы", skuList: [{ skuId: 11, skuTitle: "ko'k", price: 120000, purchasePrice: null, commission: 25, archived: false, quantityActive: 3, quantityFbs: 0, skuDimension: { length: 100, width: 100, height: 300 } }] }], totalProductsAmount: 1 });
   return json({ orderItems: [], totalElements: 0 });
 };
 for (const [name, mod] of [["http", http], ["https", https]]) {

@@ -4,11 +4,11 @@ import { renderSVG } from "uqr";
 import { breakdown } from "@/core/calc";
 import { FORM_DEFAULTS, formInputs } from "@/core/form";
 import { decodeShare } from "@/core/share";
-import { isLang, num, translator } from "@/i18n";
+import { isLang, translator } from "@/i18n";
 import { popularCategories } from "@/server/popular";
 import { openShare, pick } from "@/server/quote";
 import { currentLang, owner } from "@/server/web";
-import { categories, feePack } from "@/tariffs";
+import { feePack } from "@/tariffs";
 import { Calculator } from "@/ui/calculator";
 
 type Props = { searchParams: Promise<{ h?: string | string[]; l?: string | string[] }> };
@@ -73,19 +73,8 @@ export default async function Home({ searchParams }: Props) {
             </section>
           )}
           <section className="section">
-            <h2>{t("home.compare")}</h2>
-            <table className="compare">
-              <thead><tr><td /><th scope="col">{t("home.byhand")}</th><th scope="col">Narxla</th></tr></thead>
-              <tbody>
-                {(["rate", "costs", "change", "sure"] as const).map((k) => (
-                  <tr key={k}><th scope="row">{t(`home.${k}`)}</th><td>{t(`home.${k}.hand`)}</td><td>{k === "rate" ? t("home.rate.us", { n: num(categories().length) }) : t(`home.${k}.us`)}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-          <section className="section">
             <h2>{t("home.faq")}</h2>
-            <div>{([1, 2, 3, 4, 5] as const).map((n) => <details key={n}><summary>{t(`faq.${n}`)}</summary><div className="body"><p>{t(`faq.${n}.text`)}</p></div></details>)}</div>
+            <div>{([1, 2, 6, 3, 4, 5] as const).map((n) => <details key={n}><summary>{t(`faq.${n}`)}</summary><div className="body"><p>{t(`faq.${n}.text`)}</p></div></details>)}</div>
           </section>
         </>
       )}

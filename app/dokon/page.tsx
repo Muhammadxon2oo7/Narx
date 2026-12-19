@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FILTERS } from "@/core/portfolio";
 import { momentName, translator } from "@/i18n";
-import { board } from "@/server/board";
+import { board, groupCounts, grouped } from "@/server/board";
+import { sizeFees, todo } from "@/server/todo";
 import { advices } from "@/server/watch";
 import { currentLang, owner } from "@/server/web";
 import { Board, ShopHead } from "@/ui/board";
-import { CostFile } from "@/ui/forms";
 import { Refresher } from "@/ui/refresher";
+import { Todo } from "@/ui/todo";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: translator(await currentLang())("nav.shop") };
 }
-export default async function Shop() {
+export default async function Shop({ searchParams }: { searchParams: Promise<{ f?: string | string[] }> }) {
   const o = await owner();
   const shops = o?.repo.shops() ?? [];
   if (!o || shops.length === 0) redirect("/namuna");
   const t = translator(await currentLang());
   const products = o.repo.products();
-  const view = board(o.user, products, (id) => o.repo.history(id, 30), advices(o.repo, o.user, products));
+  const advice = advices(o.repo, o.user, products);
+  const view = board(o.user, products, (id) => o.repo.history(id), advice);
+  const groups = grouped(view);
+  const { f } = await searchParams;
+  const filter = FILTERS.find((x) => x === f) ?? null;
+  const resting = o.repo.resting();
   const synced = shops.map((s) => s.synced_at).filter((x) => x !== null).sort()[0];
   const waiting = shops.some((s) => s.status === "new");
   return (
@@ -38,15 +45,18 @@ export default async function Shop() {
         </section>
       ) : (
         <>
-          <ShopHead view={view}>
+          <ShopHead left={view.left30} covered={groups.filter((g) => g.items.some((i) => i.profit !== null && (i.sold30 ?? 0) > 0)).length}>
             <h1>{shops.length === 1 ? shops[0]!.name : t("nav.shop")}</h1>
             {synced && <p className="muted">{t("shop.updated", { when: momentName(t.lang, synced) })}</p>}
           </ShopHead>
-          <Board view={view} base="/dokon" />
-          <section className="sheet stack">
-            <div className="row between"><h2>{t("shop.costs")}</h2><a className="btn soft small" href="/api/jadval" download>{t("shop.export")}</a></div>
-            <CostFile />
-          </section>
+          <Todo tasks={todo(view, advice)} fees={sizeFees()} base="/dokon" />
+          <Board key={filter} groups={groups} counts={groupCounts(groups)} base="/dokon" initial={filter} />
+          {resting > 0 && <p className="muted">{t("shop.rest", { n: resting })}</p>}
+          <div className="row">
+            <Link className="btn soft small" href="/dokon/tannarx">{t("shop.costs")}</Link>
+            {shops.filter((s) => s.marketplace !== "uzum").map((s) => <Link className="btn soft small" key={s.id} href={`/dokon/ulash?d=${s.id}`}>{t("table.update", { name: s.name })}</Link>)}
+            <Link className="btn soft small" href="/dokon/ulash">{t("shop.add")}</Link>
+          </div>
         </>
       )}
       {waiting && <Refresher />}

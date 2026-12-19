@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { addRival, removeRival, updateRival, type Outcome } from "../../app/actions";
 import { cheapest, RULES, type Advice, type Rule } from "@/core/advice";
 import { adviceText } from "@/i18n/advice";
@@ -10,14 +10,14 @@ import { useT } from "./i18n";
 import { CopyButton, Choice, MoneyField, Som } from "./parts";
 
 /** Bitta asosiy maslahat: nima qilish kerak va nega. Raqobatchi bo'lmasa null qaytadi, sahifa o'z tavsiyasini ko'rsatadi. */
-export function AdviceCard({ advice, rivals, demo, onTrust }: { advice: Advice; rivals: RivalView[]; demo: boolean; onTrust: (id: number) => void }) {
+export function AdviceCard({ advice, rivals, demo, onTrust, more }: { advice: Advice; rivals: RivalView[]; demo: boolean; onTrust: (id: number) => void; more?: ReactNode }) {
   const t = useT();
   const said = adviceText(t, advice);
   if (!said) return null;
   const who = advice.kind === "ask" && !demo ? rivals.find((r) => r.price === advice.rival && r.prev === advice.prev) : undefined;
   return (
     <div className="row between">
-      <p><b>{said.head}</b><br /><span className="muted">{said.text}</span></p>
+      <p><b>{said.head}</b><br /><span className="muted">{said.text}{more && <> {more}</>}</span></p>
       {advice.kind === "move" && <CopyButton value={advice.price} />}
       {who && <button type="button" className="btn soft small" onClick={() => onTrust(who.id)}>{t("advice.trust")}</button>}
     </div>
@@ -31,11 +31,8 @@ export function Rivals({ productId, rivals, rule, onRule, now, demo }: { product
   const [low, high] = [Math.min(...live), Math.max(...live)];
   const first = cheapest(rivals, now)?.id;
   return (
-    <section className="sheet stack" style={{ gap: 18 }} id="raqobatchilar">
-      <div className="stack tight">
-        <h2>{t("rival.title")}</h2>
-        <p className="muted">{live.length > 1 && low < high ? t("rival.range", { low: t.som(low), high: t.som(high) }) : live.length > 0 ? t("rival.one", { price: t.som(low) }) : t("rival.lead")}</p>
-      </div>
+    <div className="stack" style={{ gap: 18 }}>
+      <p className="muted">{live.length > 1 && low < high ? t("rival.range", { low: t.som(low), high: t.som(high) }) : live.length > 0 ? t("rival.one", { price: t.som(low) }) : t("rival.lead")}</p>
       {rivals.length > 0 && <ul className="rivals">{rivals.map((r) => <li key={r.id}><Row r={r} best={r.id === first} demo={demo} /></li>)}</ul>}
       {rivals.length > 0 && (
         <Choice legend={t("rule.title")} value={rule} onChange={onRule} note={t("rule.note")} options={RULES.map((value) => ({ value, label: t(`rule.${value}`) }))} />
@@ -46,7 +43,7 @@ export function Rivals({ productId, rivals, rule, onRule, now, demo }: { product
           {rivals.length > 0 && <p className="muted">{t("rival.auto")} <Link className="textbtn" href="/kengaytma">{t("rival.auto.link")}</Link></p>}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

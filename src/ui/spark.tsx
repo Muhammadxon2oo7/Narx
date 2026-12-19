@@ -11,18 +11,6 @@ function stepPath(values: number[], low: number, high: number): string {
   return values.map((v, i) => `${i === 0 ? "M0" : "L" + (i * w).toFixed(2)} ${y(v).toFixed(2)}H${((i + 1) * w).toFixed(2)}`).join("");
 }
 
-export function Spark({ values, floor }: { values: number[]; floor: number | null }) {
-  if (values.length < 2) return null;
-  const all = floor === null ? values : [...values, floor];
-  const [low, high] = [Math.min(...all), Math.max(...all)];
-  return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {floor !== null && high > low && <path d={stepPath([floor], low, high)} stroke="var(--line-2)" strokeWidth="1.500" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" fill="none" />}
-      <path d={stepPath(values, low, high)} stroke="var(--ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function History({ days, floor }: { days: PriceDay[]; floor: number | null }) {
   const t = useT();
   const id = useId();
@@ -41,7 +29,6 @@ export function History({ days, floor }: { days: PriceDay[]; floor: number | nul
   const enough = days.length >= 2;
   return (
     <div className="stack">
-      <h2>{t("item.history")}</h2>
       {enough && (
         <div className="hist">
           <label htmlFor={id} className="row between">
