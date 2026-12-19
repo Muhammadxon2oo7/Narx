@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 import { watchOffer, type Outcome } from "../../app/actions";
 import { momentName, num } from "@/i18n/format";
 import type { OffersView, OfferView } from "@/server/offers";
@@ -9,12 +10,21 @@ import { Som } from "./parts";
 /** Ochiq do'kon sahifalaridan topilgan narxlar. Raqobatchi qilib qo'shish har doim sotuvchining qarori. */
 export function Offers({ productId, offers, demo }: { productId: number; offers: OffersView; demo: boolean }) {
   const t = useT();
+  const router = useRouter();
+  const waiting = !demo && offers.looked < offers.shops;
+  // Yangi tovar birinchi daqiqalarda qidiriladi: natija sahifani yangilamasdan chiqadi. Ko'rinmay turgan sahifa so'ramaydi.
+  useEffect(() => {
+    if (!waiting) return;
+    let left = 12;
+    const id = setInterval(() => { if (left-- <= 0) clearInterval(id); else if (!document.hidden) router.refresh(); }, 15_000);
+    return () => clearInterval(id);
+  }, [waiting, router]);
   const same = offers.list.filter((o) => o.same), alike = offers.list.filter((o) => !o.same);
   return (
     <section className="sheet stack" aria-labelledby="dokonlarda">
       <div className="stack tight">
         <h2 id="dokonlarda">{t("offer.title")}</h2>
-        <p className="muted">{offers.list.length > 0 ? t("offer.lead", { n: num(new Set(offers.list.map((o) => o.shop)).size) }) : offers.looked < offers.shops ? t("offer.wait") : t("offer.none", { n: num(offers.shops) })}</p>
+        <p className="muted">{offers.alias && <>{t("offer.alias", { name: offers.alias })} </>}{offers.list.length > 0 ? t("offer.lead", { n: num(new Set(offers.list.map((o) => o.shop)).size) }) : offers.looked < offers.shops ? t("offer.wait") : t("offer.none", { n: num(offers.shops) })}</p>
       </div>
       {same.length > 0 && <ul className="rivals">{same.map((o) => <li key={o.id}><Row productId={productId} o={o} demo={demo} /></li>)}</ul>}
       {alike.length > 0 && (

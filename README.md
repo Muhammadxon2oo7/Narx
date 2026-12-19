@@ -34,6 +34,7 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
 | Tahlil | 12 ta savolga javob: bozordagi o'rin, raqobatchi o'zgarishi, aksiya, xarid chegarasi, chetdan olib kelish, qoldiq, foyda va boshqalar. Saralash, solishtirish, Excel, CSV, saqlangan ko'rinish |
+| Nomni aniqlash | "ayfon 15 pro 256" kabi nomni aniq modelga keltiradi (ixtiyoriy, Groq kaliti bilan) |
 | Tezkor qidiruv | Ctrl+K bilan bo'lim, tovar yoki savolga nomi orqali o'tish, kirill va lotin yozuvida |
 | Savdo natijasi | 30 kunda qancha qoladi, pul qayerga ketadi, narx o'zgarishining natijasi |
 | Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi, Uzumda ham, boshqa do'konda ham |
