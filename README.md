@@ -32,6 +32,7 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Do'konim | Tepada bugun nima qilish kerakligi, pastda tovarlar: bittasidan qancha qoladi. Turlari bitta qatorga yig'iladi |
 | Boshqa marketlar | Jadval ustunlari o'zi topiladi, komissiya va yetkazish haqini egasi yozadi |
 | Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
+| Siz va raqobatchi | Ikki tovar rasmi bilan yonma-yon: narx, buyurtma soni, sharh, reyting, rasm va turlar. Boshqasi bitta bosishda tanlanadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
 | Sotuvga nima ta'sir qilyapti | Uzum do'koni ulangan bo'lsa, har tovar o'sha bo'limdagi o'xshashlari bilan solishtiriladi: buyurtma soni, narx, reyting, rasm, sharh, turlar va qoldiq |
 | Tahlil | 14 ta savolga javob: sotuvga nima xalaqit beryapti, bozordagi o'rin, xaridor kimdan olayotgani, raqobatchi o'zgarishi, aksiya, xarid chegarasi, chetdan olib kelish, qoldiq, foyda va boshqalar. Saralash, solishtirish, Excel, CSV, saqlangan ko'rinish |

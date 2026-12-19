@@ -194,7 +194,8 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           )}
         </div>
         <div>
-          <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />
+          {/* Yolg'iz va o'zgarmagan narxning tekis chizig'i hech nima aytmaydi. */}
+          {(view.rivals.length > 0 || floor?.ok || view.history.some((h) => h.low !== view.price || h.high !== view.price)) && <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />}
           {kin && kin.list.length === 0 && <NoKin kin={kin} />}
           {/* Brendsiz tovar nomi bo'yicha topilmaydi: o'xshashlari ko'rsatilgan bo'lsa, bo'sh bo'lim chalg'itadi. */}
           {offers && (offers.list.length > 0 || !kin?.list.length) && <Offers productId={view.id} offers={offers} demo={demo} />}
