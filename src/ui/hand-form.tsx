@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { addGood, type Outcome } from "../../app/actions";
 import { advise } from "@/core/advice";
 import { breakdown, floorPrice, type CostInputs } from "@/core/calc";
@@ -34,6 +34,19 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
   const [result, setResult] = useState<Outcome | null>(null);
   const [pending, send] = useTransition();
   const uzum = market === "uzum";
+  // Toifa nomdan o'zi topiladi. Odam o'zi tanlagan yoki o'zgartirgan bo'lsa, unga tegilmaydi.
+  const chosen = useRef(false);
+  const [picking, setPicking] = useState(false);
+  const pickCat = (c: PickedCategory | null) => { chosen.current = c !== null; setCat(c); if (c) setPicking(false); };
+  const q = title.trim();
+  useEffect(() => {
+    if (!uzum || chosen.current || q.length < 3) return;
+    const stop = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/toifa?q=${encodeURIComponent(q)}`, { signal: stop.signal }).then((r) => (r.ok ? (r.json() as Promise<PickedCategory[]>) : [])).then((list) => { if (!chosen.current) setCat(list[0] ?? null); }, () => undefined);
+    }, 300);
+    return () => { clearTimeout(timer); stop.abort(); };
+  }, [q, uzum]);
   const rate = uzum ? cat?.commission : commission;
   const own = !uzum || cat?.selfDelivery === true;
   const set = (i: number, v: Partial<Foe>) => setFoes((all) => all.map((f, n) => (n === i ? { ...f, ...v } : f)));
@@ -46,7 +59,7 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
     if (own && (delivery !== null || !uzum)) inputs = { ...inputs, logistics: delivery ?? 0, returnCost: delivery ?? 0 };
     if (!uzum) inputs = { ...inputs, payoutFee: 0 };
   }
-  const missing = [!title.trim() && "hand.title", !price && "hand.price", uzum ? !cat && "calc.what" : commission === null && "table.commission"].filter((x) => x !== false) as ("hand.title" | "hand.price" | "calc.what" | "table.commission")[];
+  const missing = [!title.trim() && "hand.title", !price && "hand.price", !uzum && commission === null && "table.commission"].filter((x) => x !== false) as ("hand.title" | "hand.price" | "table.commission")[];
   const save = () => {
     if (missing.length > 0 || !price) return setResult({ ok: false, error: "hand.need" });
     send(async () => {
@@ -57,33 +70,39 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
   };
   return (
     <div className="decide">
-      <form className="sheet stack" style={{ gap: 22 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={OFFERED.map((value) => ({ value, label: t(`market.${value}`) }))} />
+      <form className="sheet stack" style={{ gap: 20 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="field">
           <label htmlFor="nomi">{t("hand.title")}</label>
           <input id="nomi" className="input" maxLength={200} autoComplete="off" placeholder={t("hand.title.hint")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
         </div>
-        {uzum ? <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={setCat} autoNext="narxi" /> : <PercentField label={t("table.commission")} hint={t("table.commission.hint")} value={commission} onChange={setCommission} />}
-        {own && <MoneyField label={t("table.delivery")} hint={t("table.delivery.hint")} value={delivery} onChange={setDelivery} />}
         <div className="halves">
           <MoneyField id="narxi" label={t("hand.price")} value={price} onChange={setPrice} />
-          <MoneyField label={t("item.cost")} value={cost} onChange={setCost} />
+          <MoneyField label={t("hand.cost")} value={cost} onChange={setCost} />
         </div>
-        <fieldset className="foebox">
-          <legend>{t("hand.foes")}</legend>
-          <p className="muted">{t("hand.foes.text")}</p>
-          {foes.map((f, i) => (
-            <div className="halves" key={i}>
-              <div className="field"><label htmlFor={`foe${i}`}>{t("hand.foe.name", { n: i + 1 })}</label><input id={`foe${i}`} className="input" maxLength={120} autoComplete="off" value={f.name} onChange={(e) => set(i, { name: e.currentTarget.value })} /></div>
-              <MoneyField label={t("rival.price")} value={f.price} onChange={(v) => set(i, { price: v })} />
-            </div>
-          ))}
-          {foes.length < FOES && <div><button type="button" className="textbtn" onClick={() => setFoes((all) => [...all, { name: "", price: null }])}>{t("hand.foe.more")}</button></div>}
-        </fieldset>
+        {uzum && cat && !picking && <p className="guess"><span className="muted">{t("hand.cat", { name: cat.name, p: pct(cat.commission) })}</span><button type="button" className="textbtn" onClick={() => setPicking(true)}>{t("calc.what.change")}</button></p>}
+        {uzum && picking && <CategoryPicker label={t("item.category")} value={null} popular={popular} onPick={pickCat} />}
+        {!uzum && <PercentField label={t("table.commission")} hint={t("table.commission.hint")} value={commission} onChange={setCommission} />}
+        <details className="more-fields">
+          <summary>{t("hand.more")}</summary>
+          <div className="body">
+            <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={OFFERED.map((value) => ({ value, label: t(`market.${value}`) }))} />
+            {own && <MoneyField label={t("table.delivery")} hint={t("table.delivery.hint")} value={delivery} onChange={setDelivery} />}
+            <fieldset className="foebox">
+              <legend>{t("hand.foes")}</legend>
+              {foes.map((f, i) => (
+                <div className="halves" key={i}>
+                  <div className="field"><label htmlFor={`foe${i}`}>{t("hand.foe.name", { n: i + 1 })}</label><input id={`foe${i}`} className="input" maxLength={120} autoComplete="off" value={f.name} onChange={(e) => set(i, { name: e.currentTarget.value })} /></div>
+                  <MoneyField label={t("rival.price")} value={f.price} onChange={(v) => set(i, { price: v })} />
+                </div>
+              ))}
+              {foes.length < FOES && <div><button type="button" className="textbtn" onClick={() => setFoes((all) => [...all, { name: "", price: null }])}>{t("hand.foe.more")}</button></div>}
+            </fieldset>
+          </div>
+        </details>
         {/* Yozib turganida chiqqan javob klaviatura ostida qolib ketmasin: telefonda natija tugmadan oldin turadi. */}
         <div className="inline"><Answer inline price={price} inputs={inputs} foes={known} margin={margin} /></div>
         <p className="err" role="alert">{result?.error && (result.error !== "hand.need" || missing.length > 0) && <>{t(result.error)}{missing.length > 0 && result.error === "hand.need" && ` ${missing.map((m) => t(m).replace(/\?$/, "")).join(", ")}.`}</>}</p>
-        <div className="row"><button className="btn" disabled={pending} aria-busy={pending}>{t("hand.save")}</button><span className="muted">{t("hand.save.note")}</span></div>
+        <div className="row"><button className="btn" disabled={pending} aria-busy={pending}>{t("hand.save")}</button></div>
       </form>
       <div className="beside"><Answer price={price} inputs={inputs} foes={known} margin={margin} /></div>
     </div>

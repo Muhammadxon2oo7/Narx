@@ -159,7 +159,7 @@ test("kod yuklanmasdan bosilgan tugma yo'qolmaydi", async ({ page }) => {
   await page.route("**/_next/static/**/*.js", async (route) => { await held; await route.continue(); });
   await page.goto("/namuna/tovarlar", { waitUntil: "commit" });
   await page.locator(".filters").getByRole("button", { name: /^Zarar/ }).click();
-  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(14);
+  await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(40);
   open();
   await expect(page.locator(".goods tbody tr:not(.kind)")).toHaveCount(1);
 });
@@ -234,7 +234,9 @@ test("til almashsa sahifa va html belgisi ham almashadi", async ({ page }) => {
 test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun tanlanadi", async ({ page }) => {
   await page.goto("/dokon");
   await expect(page).toHaveURL(/namuna/);
-  await expect(page.getByText("Namuna ma\u02BClumot").first()).toBeVisible();
+  // Namuna ekanligi har ekranda bitta joyda yoziladi, do'kon yaratish ham bitta tugma.
+  await expect(page.getByText("sotuvchi namuna").filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator('a[href="/dokon/ulash"]').filter({ visible: true })).toHaveCount(1);
   for (const name of ["Sizdan arzoni bor", "Zararga sotilyapti"]) {
     await page.goto("/namuna");
     const tile = page.locator(".tile").filter({ hasText: name });
@@ -254,6 +256,39 @@ test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun
   await expect(day).toHaveAttribute("aria-valuetext", /489\u00A0000/);
 });
 
+test("asosiy grafik: ko'rsatkich va davr almashadi, kun tanlansa soni ko'rinadi", async ({ page }) => {
+  await page.goto("/namuna");
+  const trend = page.locator(".trend");
+  const big = trend.locator(".sumup b");
+  const profit = await big.innerText();
+  await trend.getByRole("button", { name: "Savdo", exact: true }).click();
+  await expect(big).not.toHaveText(profit);
+  await trend.getByRole("button", { name: "Sotuv soni" }).click();
+  await trend.getByRole("button", { name: "7 kun" }).click();
+  await expect(trend.locator(".cols > i")).toHaveCount(7);
+  const day = trend.getByRole("slider", { name: "Kunni tanlang" });
+  // Yetti kunning soni tepadagi yig'indiga teng.
+  let sum = 0;
+  await day.focus();
+  for (let k = 6; k >= 0; k--) {
+    await expect(day).toHaveValue(String(k));
+    sum += Number(/: (.*) ta/.exec((await day.getAttribute("aria-valuetext"))!)![1]!.replace(/\D/g, ""));
+    await day.press("ArrowLeft");
+  }
+  expect(Number((await big.innerText()).replace(/\D/g, ""))).toBe(sum);
+  await expect(trend.locator(".bubble")).toBeVisible();
+});
+
+test("kirmagan odam: faqat nomi va narxi bilan ham tovar saqlanadi", async ({ page }) => {
+  await page.goto("/namuna");
+  await page.locator('a[href="/dokon/ulash"]').filter({ visible: true }).click();
+  await page.getByLabel("Tovar nomi").fill("Zzqx buyum");
+  await page.getByLabel("Hozirgi narxingiz").fill("139000");
+  await page.getByRole("button", { name: "Saqlash", exact: true }).click();
+  await page.waitForURL(/dokon\/\d+$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Zzqx buyum");
+});
+
 test("tezkor qidiruv: tugma va Ctrl+K bilan ochiladi, tovar va savolga klaviatura bilan o'tadi", async ({ page }) => {
   await page.goto("/namuna");
   const box = page.getByRole("combobox");
@@ -263,7 +298,7 @@ test("tezkor qidiruv: tugma va Ctrl+K bilan ochiladi, tovar va savolga klaviatur
   await expect(box).toHaveCount(0);
   await page.keyboard.press("Control+k");
   // Kirill yozuvi ham o'sha tovarni topadi.
-  await box.fill("чойнак");
+  await box.fill("чойнак xiaomi");
   await expect(page.getByRole("option")).toHaveCount(1);
   expect((await new AxeBuilder({ page }).include(".palette").analyze()).violations).toEqual([]);
   await box.press("Enter");
@@ -280,14 +315,15 @@ test("tezkor qidiruv: tugma va Ctrl+K bilan ochiladi, tovar va savolga klaviatur
 test("kirmagan odam: tovarini yozadi, javobni ko'radi, saqlaydi, narxini yangilaydi va o'chiradi", async ({ page }) => {
   // Har sinov alohida manzildan kelgan odamdek: yangi joy ochish manzil bo'yicha cheklangan.
   await page.goto("/dokon/ulash");
-  const save = page.getByRole("button", { name: "Saqlash va kuzatish" });
+  const save = page.getByRole("button", { name: "Saqlash", exact: true });
   await save.click();
   await expect(page.getByRole("alert").filter({ hasText: "yetishmayapti" })).toContainText("Tovar nomi");
   await page.getByLabel("Tovar nomi").fill("Termos 1 litr");
-  await page.getByLabel("Uzumdagi toifasi").fill("termos");
-  await page.getByRole("button", { name: /^Termos/ }).click();
+  // Toifa nomdan o'zi topiladi, odam faqat ikki maydonni to'ldiradi.
+  await expect(page.locator(".guess")).toContainText("Termos");
   await page.getByLabel("Hozirgi narxingiz").fill("139000");
-  await page.getByLabel("Qanchaga olgansiz?").fill("61000");
+  await page.getByLabel("Tannarxi (ixtiyoriy)").fill("61000");
+  await page.getByText("Qo\u02BBshimcha (ixtiyoriy)").click();
   await page.getByLabel("1-raqobatchi nomi").fill("Uy olami");
   await page.getByLabel("Hozirgi narxi", { exact: true }).fill("132900");
   const left = page.getByText("Tavsiya narx 131\u00A0500").filter({ visible: true });
@@ -386,7 +422,7 @@ test("egasi: raqobatchi qo'shiladi, tavsiya chiqadi, qoida saqlanadi, olib tashl
 
 test("tahlil: namunada haftalik natija, narx natijasi va kun tanlash ishlaydi; yangi do'konda raqam o'ylab topilmaydi", async ({ page }) => {
   await page.goto("/tahlil?b=raqobat");
-  await expect(page.getByText("Namuna ma\u02BClumot")).toBeVisible();
+  await expect(page.getByText("sotuvchi namuna").filter({ visible: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Raqobatchi do\u02BBkonlar" })).toBeVisible();
   await page.locator(".sellers a").first().click();
   await expect(page).toHaveURL(/bozor\?q=/);
@@ -417,9 +453,9 @@ test("tahlil savoli: javob, saralash, solishtirish va fayl bitta ko'rinishdan ch
   await page.getByRole("link", { name: "Har sotuvdan nima qoladi?" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Har sotuvdan nima qoladi?");
   await expect(page.getByRole("heading", { name: "Nimaga asoslangan" })).toBeVisible();
-  await page.getByRole("searchbox").fill("choynak");
+  await page.getByRole("searchbox").fill("kettle");
   await expect(page.locator(".res tbody tr")).toHaveCount(1);
-  await expect(page).toHaveURL(/q=choynak/);
+  await expect(page).toHaveURL(/q=kettle/);
   // Yuklab olingan fayl ham aynan shu qidiruv bilan.
   const csv = await (await page.request.get((await page.getByRole("link", { name: "CSV" }).getAttribute("href"))!)).text();
   expect(csv.trim().split("\r\n")).toHaveLength(2);

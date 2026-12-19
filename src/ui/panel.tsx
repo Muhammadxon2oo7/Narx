@@ -2,16 +2,10 @@ import Link from "next/link";
 import { gapOf } from "@/core/portfolio";
 import { momentName, num, signed, type MessageKey, type Translator } from "@/i18n";
 import type { Move, Overview, Place } from "@/server/overview";
+import { Spark } from "./spark";
 
 export type Base = "/namuna" | "/dokon";
 const ROWS = 8, NEWS = 6;
-
-/** Sahifaning birinchi gapi: qaysi masalada eng ko'p pul turibdi. */
-export function Lead({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
-  if (!o.lead) return null;
-  const w = o.worth[o.lead]!;
-  return <p className="finding">{t(`lead.${o.lead}`, { n: num(o[o.lead]), sum: t.som(w.high) })} <Link href={`${base}/tovarlar?f=${o.lead}`} transitionTypes={["yon"]}>{t("lead.open")}</Link></p>;
-}
 
 /** To'rt savolga to'rt son. Har biri bosilsa, o'sha tovarlarning o'zi ochiladi. */
 export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
@@ -27,6 +21,7 @@ export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }
           <Link className="tile" href={`${base}/tovarlar?f=${f}`} transitionTypes={["yon"]}>
             <span>{t(key)}</span>
             <b className={n > 0 ? tone : ""}>{num(n)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
+            <i className={`meter ${tone}`} aria-hidden="true"><i style={{ width: `${o.groups === 0 ? 0 : (n / o.groups) * 100}%` }} /></i>
             <span className="muted">{n > 0 && o.worth[f] ? t(`kpi.${f}.sum`, { sum: t.som(o.worth[f].high) }) : t(`${key}.text` as MessageKey)}</span>
           </Link>
         </li>
@@ -56,7 +51,6 @@ export function Places({ t, places, base }: { t: Translator; places: Place[]; ba
   return (
     <section className="sheet stack" aria-labelledby="orin">
       <div className="head"><h2 id="orin">{t("place.title")}</h2>{places.length > ROWS && <Link className="textbtn" href={`${base}/tovarlar`}>{t("shop.all")}</Link>}</div>
-      <p className="muted">{t("place.lead")}</p>
       <ul className="keys" aria-hidden="true">
         <li><i className="dot-you" />{t("place.you")}</li><li><i className="bar-them" />{t("place.them")}</li><li><i className="dot-to" />{t("place.to")}</li><li><i className="tick-floor" />{t("place.floor")}</li>
       </ul>
@@ -87,6 +81,24 @@ export function Places({ t, places, base }: { t: Translator; places: Place[]; ba
         })}
       </ul>
       <p className="scale muted" aria-hidden="true"><span>{t("place.cheaper")}</span><span>{t("place.dearer")}</span></p>
+    </section>
+  );
+}
+
+/** Eng ko'p foyda keltirayotgan tovarlar: ulushi ustunda, yo'nalishi chiziqda. */
+export function Tops({ t, tops, base }: { t: Translator; tops: { id: number; title: string; kept: number; sold: number; share: number; trend: number[] }[]; base: Base }) {
+  const most = Math.max(...tops.map((x) => x.kept), 1);
+  return (
+    <section className="sheet stack" aria-labelledby="tops">
+      <div className="head"><h2 id="tops">{t("tops.title")}</h2><Link className="textbtn" href="/tahlil/foyda">{t("shop.all")}</Link></div>
+      <ul className="tops">
+        {tops.map((x) => (
+          <li key={x.id}>
+            <Link href={`${base}/${x.id}`} transitionTypes={["ichkari"]}><span>{x.title}</span><Spark values={x.trend} tone="yours" /><b>{num(Math.round(x.kept / 1_000) * 1_000)}</b></Link>
+            <i aria-hidden="true"><i style={{ width: `${(x.kept / most) * 100}%` }} /></i>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

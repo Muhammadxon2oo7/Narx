@@ -9,7 +9,7 @@ import { currentLang, me, THEME } from "@/server/web";
 import { I18n } from "@/ui/i18n";
 import { Met } from "@/ui/met";
 import { Mark } from "@/ui/icons";
-import { LangSwitch, Search, Side, Tabs, TopNav } from "@/ui/nav";
+import { LangSwitch, Search, Side, Start, Tabs, TopNav } from "@/ui/nav";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,6 +64,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
               <TopNav guest={guest} />
               <span className="push" />
               <Search guest={guest} />
+              <Start guest={guest} />
               <LangSwitch />
             </div>
           </header>

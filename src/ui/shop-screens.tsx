@@ -5,15 +5,15 @@ import { momentName, num, type Translator } from "@/i18n";
 import type { MarketTypes } from "@/server/market-view";
 import type { RivalRow, ShopView } from "@/server/overview";
 import { sizeFees } from "@/server/todo";
-import { Daily } from "./daily";
 import { Fold } from "./fold";
 import { Goods } from "./goods";
 import { MarketTypesView } from "./market";
-import { Lead, Moves, Places, Tiles, type Base } from "./panel";
+import { Moves, Places, Tiles, Tops, type Base } from "./panel";
 import { RivalTable } from "./rival-table";
 import { Todo } from "./todo";
+import { Trend } from "./trend";
 
-/** Umumiy: bozordagi o'rni chapda, qiladigan ish o'ngda. Pastda nima o'zgargani. */
+/** Umumiy: tepada savdo grafigi, keyin to'rt son, pastda bozordagi o'rni va qiladigan ish. */
 export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /** Ochiq do'konlarda narxi topilgan, lekin raqobatchisi qo'shilmagan tovarlar. */ found?: number; action?: ReactNode; t: Translator; v: ShopView; base: Base; title: string; note?: ReactNode }) {
   const { overview: o } = v;
   return (
@@ -21,20 +21,20 @@ export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /**
       <div className="head">
         <header className="pagehead">
           <h1>{title}</h1>
-          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note} {o.rivals.seen && <>{t("home.seen", { when: momentName(t.lang, o.rivals.seen) })} <Link href="/manbalar">{t("home.sources")}</Link></>}</p>
+          <p className="muted">{t("home.count", { n: num(o.groups), r: num(o.rivals.live) })} {note ?? (o.rivals.seen && t("home.seen", { when: momentName(t.lang, o.rivals.seen) }))}</p>
         </header>
         {action}
       </div>
-      <Lead t={t} o={o} base={base} />
+      {v.series.length >= 7 && <Trend days={v.series} marks={v.marks} />}
       <Tiles t={t} o={o} base={base} />
       <div className="board">
         <div>
           {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : <NoRivals t={t} base={base} found={found} />}
-          {v.daily.length >= 7 && <section className="sheet stack"><div className="head"><h2>{t("daily.title")}</h2><Link className="textbtn" href="/tahlil?b=savdo">{t("nav.stats")}</Link></div><Daily days={v.daily} /></section>}
+          {v.tops.length > 1 && <Tops t={t} tops={v.tops} base={base} />}
         </div>
         <div>
           <Todo tasks={v.tasks} fees={sizeFees()} base={base} />
-          {o.places.length > 0 && <Moves t={t} moves={o.moves} base={base} />}
+          {o.moves.length > 0 && <Moves t={t} moves={o.moves} base={base} />}
         </div>
       </div>
     </>
@@ -45,7 +45,7 @@ export function GoodsScreen({ t, v, base, f, children }: { t: Translator; v: Sho
   const filter: Filter | null = FILTERS.find((x) => x === f) ?? null;
   return (
     <>
-      <header className="pagehead"><h1>{t("nav.goods")}</h1><p className="muted">{t("g.lead")}</p></header>
+      <header className="pagehead"><h1>{t("nav.goods")}</h1></header>
       <Goods key={filter} groups={v.groups} base={base} initial={filter} />
       {children}
     </>
@@ -55,7 +55,7 @@ export function GoodsScreen({ t, v, base, f, children }: { t: Translator; v: Sho
 export function MarketScreen({ t, rows, market, base, q, children }: { /** Boshqa sahifadan tanlab kelingan do'kon nomi. */ q?: string | string[] | undefined; t: Translator; rows: RivalRow[]; market: MarketTypes | null; base: Base; children?: ReactNode }) {
   return (
     <>
-      <header className="pagehead"><h1>{t("m.title")}</h1><p className="muted">{t("m.lead")}</p></header>
+      <header className="pagehead"><h1>{t("m.title")}</h1></header>
       {rows.length > 0 ? <RivalTable key={String(q)} rows={rows} base={base} find={typeof q === "string" ? q.slice(0, 120) : ""} /> : <NoRivals t={t} base={base} />}
       {children}
       {market && <section className="sheet folds"><Fold title={t("m.stat")} value={t("m.stat.value")}><MarketTypesView market={market} /></Fold></section>}

@@ -32,11 +32,11 @@ export default async function Add({ searchParams }: Props) {
     <div className="wrap stack page">
       <header className="pagehead">
         <h1>{old ? t("table.update", { name: old.name }) : t("add.title")}</h1>
-        <p className="muted">{t(old ? "table.update.lead" : "add.lead")}</p>
+        {old && <p className="muted">{t("table.update.lead")}</p>}
       </header>
       {!old && (
-        <nav className="ways" aria-label={t("add.ways")}>
-          {WAYS.map((w) => <Link key={w} href={`/dokon/ulash?y=${w}`} replace scroll={false} aria-current={w === way ? "page" : undefined}><b>{t(`add.${w}`)}</b><small>{t(`add.${w}.text`)}</small></Link>)}
+        <nav className="seg views" aria-label={t("add.ways")}>
+          {WAYS.map((w) => <Link key={w} href={`/dokon/ulash?y=${w}`} replace scroll={false} aria-current={w === way ? "page" : undefined}>{t(`add.${w}`)}</Link>)}
         </nav>
       )}
       {way === "qol" && <HandForm popular={popularCategories(lang).slice(0, 6)} fees={feePack()} margin={o?.user.margin ?? DEFAULT_MARGIN} start={isMarket(m) ? m : "uzum"} prefs={o && { tax: o.user.tax_regime, ads: o.user.ads, returns: o.user.returns, payout: o.user.payout }} />}

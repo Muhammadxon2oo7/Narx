@@ -9,6 +9,7 @@ import type { GroupView, RowView } from "@/server/board";
 import { useT } from "./i18n";
 import { Art, StateIcon } from "./icons";
 import { CopyButton } from "./parts";
+import { Spark } from "./spark";
 import { Head, SortSelect, sorted, useOrder, type Column } from "./table";
 
 const PAGE = 50;
@@ -133,7 +134,7 @@ function One({ g, i, base, place = false, kind = false }: { g: GroupView; i: Row
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={gap(i)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} base={base} /></td>
       <td role="cell" className="n" data-l={t("g.profit")}>{i.profit === null ? <span className="none">{t("g.unknown")}</span> : <span className={i.profit < 0 ? "loss" : ""}>{num(i.profit)}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.sold")}>{i.sold30 === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(i.sold30) })}</td>
+      <td role="cell" className="n" data-l={t("g.sold")}>{i.sold30 === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(i.sold30) })}{!kind && g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );
 }
@@ -174,7 +175,7 @@ function Many({ g, open, onOpen }: { g: GroupView; open: boolean; onOpen: () => 
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={most(g.items.map(gap), Math.max)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}>{tips > 0 ? <button type="button" className="textbtn" onClick={onOpen}>{t("g.tips", { n: tips })}</button> : <span className="none">{t("g.unknown")}</span>}</td>
       <td role="cell" className="n" data-l={t("g.profit")}>{span(profit) === null ? <span className="none">{t("g.unknown")}</span> : <span className={profit.some((p) => p !== null && p < 0) ? "loss" : ""}>{span(profit)}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.sold")}>{sold === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(Number(sold)) })}</td>
+      <td role="cell" className="n" data-l={t("g.sold")}>{sold === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(Number(sold)) })}{g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );
 }

@@ -1,3 +1,4 @@
+import { freshDemo } from "@/server/demo-live";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Alert } from "@/db/repo";
@@ -18,6 +19,7 @@ export default async function Alerts() {
   const t = translator(lang);
   const own = (await api.alertsPage())?.alerts ?? null;
   const real = own !== null;
+  await freshDemo();
   const list = own ?? demoAlerts(lang);
   return (
     <div className="wrap stack" style={{ gap: 24 }}>

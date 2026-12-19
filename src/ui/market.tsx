@@ -5,6 +5,7 @@ import { SOURCE, type MarketView, type TypeChange } from "@/market/pack";
 import type { MarketTypes } from "@/server/market-view";
 import { Fold } from "./fold";
 import { useT } from "./i18n";
+import { Spark } from "./spark";
 
 /** Bir yil oldingi narxning bugungi teng qiymati. Yuzgacha yaxlitlanadi: bu o'rtacha, aniq narx emas. */
 const grown = (price: number, year: number) => Math.round((price * (10_000 + year)) / 1_000_000) * 100;
@@ -47,7 +48,6 @@ export function MarketFold({ view: { type, all, store, month }, price }: { view:
 export function MarketTypesView({ market: { types, all, month } }: { market: MarketTypes }) {
   const t = useT();
   const shown = types.slice(0, 4);
-  const most = Math.max(...shown.map((x) => Math.abs(x.year)), 1);
   return (
     <section className="sheet stack">
       <h2>{t("market.types")}</h2>
@@ -57,7 +57,7 @@ export function MarketTypesView({ market: { types, all, month } }: { market: Mar
           <li key={x.code}>
             <span className="who">{x.name}</span>
             <span className="sum">{signed(x.year)}</span>
-            <i aria-hidden="true"><b className="flat" style={{ width: `${Math.max(1, (Math.abs(x.year) / most) * 100)}%` }} /></i>
+            <Spark values={x.line} wide />
             <small>{x.month === null ? t("market.types.count", { n: num(x.count) }) : t("market.types.line", { n: num(x.count), month: signed(x.month) })}</small>
           </li>
         ))}

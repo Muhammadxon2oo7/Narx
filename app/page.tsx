@@ -1,7 +1,8 @@
+import { freshDemo } from "@/server/demo-live";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { renderSVG } from "uqr";
-import { DEMO_DAY, demoShop } from "@/demo";
+import { demoDay, demoShop } from "@/demo";
 import { demoPage } from "@/demo/pages";
 import { breakdown } from "@/core/calc";
 import { dayName, translator } from "@/i18n";
@@ -29,6 +30,7 @@ export default async function Home({ searchParams }: Props) {
   const t = translator(lang);
   const user = (await me().catch(() => null))?.user;
   const bot = process.env.BOT_USERNAME;
+  await freshDemo();
   const shop = demoShop(lang);
   const items = new Map(board(shop.user, shop.products, shop.history, shop.advices).items.map((i) => [i.id, i]));
   const item = (id: number) => ({ ...items.get(id)!, profit: items.get(id)!.result!.profit, rivals: shop.rivals.filter((r) => r.product_id === id), advice: shop.advices.get(id)!.advice });
@@ -38,7 +40,7 @@ export default async function Home({ searchParams }: Props) {
   const inputs = resolveInputs(product, shop.user).inputs!;
   const prices = [...new Set(shops.map((r) => r.price))];
   const view = demoPage(lang);
-  const day = dayName(lang, DEMO_DAY);
+  const day = dayName(lang, demoDay());
   const sources = [...Map.groupBy(shop.rivals, (r) => shopName(sourceOf(r.url)!))].map(([name, list]) => [name, list.length] as const).sort((x, y) => y[1] - x[1]);
   return (
     <div className="wrap home">

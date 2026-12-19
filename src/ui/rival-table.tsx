@@ -32,6 +32,8 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
   const [text, setText] = useState(find);
   const [shown, setShown] = useState(PAGE);
   const { order, pick, setOrder } = useOrder(COLUMNS);
+  const shifted = rows.some((r) => r.was !== null);
+  const columns = shifted ? COLUMNS : COLUMNS.filter((c) => c.key !== "change");
   const needle = useDeferredValue(text.trim().toLowerCase());
   const recent = [...rows].sort((a, b) => ((a.was === null ? "" : a.changedAt!) < (b.was === null ? "" : b.changedAt!) ? 1 : -1));
   const list = sorted(recent.filter((r) => (!filter || FILTERS[filter](r)) && (!needle || `${r.seller} ${r.title} ${r.variant ?? ""}`.toLowerCase().includes(needle))), order, value);
@@ -39,7 +41,7 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
     <section className="stack">
       <div className="tools">
         <input className="input" type="search" aria-label={t("m.search")} placeholder={t("m.search")} value={text} onChange={(e) => { setText(e.currentTarget.value); setShown(PAGE); }} />
-        <SortSelect columns={COLUMNS} order={order} setOrder={setOrder} />
+        <SortSelect columns={columns} order={order} setOrder={setOrder} />
       </div>
       <div className="filters" role="group" aria-label={t("shop.filter")}>
         <button type="button" className="chip" aria-pressed={filter === null} onClick={() => setFilter(null)}>{t("shop.all")} {num(rows.length)}</button>
@@ -51,7 +53,7 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
         <div className="tablebox">
           <table className="table foes" role="table">
             <caption className="vh">{t("m.title")}</caption>
-            <Head columns={COLUMNS} order={order} pick={pick} />
+            <Head columns={columns} order={order} pick={pick} />
             <tbody role="rowgroup">
               {list.slice(0, shown).map((r) => {
                 const [gap, moved] = [gapOf(r.yours, r.price), change(r)];
@@ -60,7 +62,7 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
                     <th role="rowheader" scope="row"><div className="what">{r.url ? <a href={r.url} target="_blank" rel="noreferrer">{r.seller}</a> : <b>{r.seller}</b>}{(!r.fresh || !r.inStock) && <small className="attention">{t(r.inStock ? "rival.stale" : "rival.out")}</small>}</div></th>
                     <td role="cell" className="prod"><Link href={`${base}/${r.product}`} transitionTypes={["ichkari"]}>{r.title}{r.variant && <small>{r.variant}</small>}</Link></td>
                     <td role="cell" className="n" data-l={t("m.price")}><b>{num(r.price)}</b></td>
-                    <td role="cell" className="n" data-l={t("m.change")}>{moved === null ? <span className="none">{t("m.same")}</span> : <>{signed(moved)}<small>{t("m.was", { price: num(r.was!) })}</small></>}</td>
+                    {shifted && <td role="cell" className="n" data-l={t("m.change")}>{moved === null ? <span className="none">{t("m.same")}</span> : <>{signed(moved)}<small>{t("m.was", { price: num(r.was!) })}</small></>}</td>}
                     <td role="cell" className="n" data-l={t("g.price")}>{num(r.yours)}</td>
                     <td role="cell" className="n" data-l={t("m.gap")}>{gap === 0 ? t("gap.same") : <span className={gap > 0 ? "attention" : ""}>{signed(gap)}</span>}</td>
                     <td role="cell" className="n" data-l={t("m.seen")}>{momentName(t.lang, r.seenAt)}<small>{t(`m.by.${r.source}`)}</small></td>

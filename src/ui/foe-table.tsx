@@ -24,13 +24,16 @@ export function FoeTable({ foes, base }: { foes: Foe[]; base: "/namuna" | "/doko
   const [all, setAll] = useState(false);
   const { order, pick, setOrder } = useOrder(COLUMNS);
   const list = sorted(foes, order, value);
+  // Hech kim narxini o'zgartirmagan bo'lsa, bir xil so'z takrorlangan ustun chizilmaydi.
+  const moved = foes.some((f) => f.down + f.up > 0);
+  const columns = moved ? COLUMNS : COLUMNS.filter((c) => c.key !== "moves");
   return (
     <section className="stack tight" aria-labelledby="dokonlar">
-      <div className="head"><h2 id="dokonlar">{t("foe.title")}</h2><SortSelect columns={COLUMNS} order={order} setOrder={setOrder} /></div>
+      <div className="head"><h2 id="dokonlar">{t("foe.title")}</h2><SortSelect columns={columns} order={order} setOrder={setOrder} /></div>
       <div className="tablebox">
         <table className="table foes sellers" role="table">
           <caption className="vh">{t("foe.title")}</caption>
-          <Head columns={COLUMNS} order={order} pick={pick} />
+          <Head columns={columns} order={order} pick={pick} />
           <tbody role="rowgroup">
             {(all ? list : list.slice(0, PAGE)).map((f) => (
               <tr role="row" key={f.key}>
@@ -38,7 +41,7 @@ export function FoeTable({ foes, base }: { foes: Foe[]; base: "/namuna" | "/doko
                 <td role="cell" className="n" data-l={t("foe.goods")}>{num(f.goods)}</td>
                 <td role="cell" className="n" data-l={t("m.f.cheaper")}><span className={f.cheaper > 0 ? "attention" : ""}>{num(f.cheaper)}</span></td>
                 <td role="cell" className="n" data-l={t("foe.gap")}>{f.gap === null ? <span className="none">{t("rival.stale")}</span> : f.gap === 0 ? t("gap.same") : <span className={f.gap > 0 ? "attention" : ""}>{signed(f.gap)}</span>}</td>
-                <td role="cell" className="n" data-l={t("foe.moves")}>{f.down + f.up === 0 ? <span className="none">{t("m.same")}</span> : [f.down > 0 && t("foe.down", { n: f.down }), f.up > 0 && t("foe.up", { n: f.up })].filter(Boolean).join(", ")}</td>
+                {moved && <td role="cell" className="n" data-l={t("foe.moves")}>{f.down + f.up === 0 ? <span className="none">{t("m.same")}</span> : [f.down > 0 && t("foe.down", { n: f.down }), f.up > 0 && t("foe.up", { n: f.up })].filter(Boolean).join(", ")}</td>}
               </tr>
             ))}
           </tbody>

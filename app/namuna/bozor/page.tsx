@@ -1,3 +1,4 @@
+import { freshDemo } from "@/server/demo-live";
 import type { Metadata } from "next";
 import { demoMarket } from "@/demo/pages";
 import { translator } from "@/i18n";
@@ -11,5 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DemoMarket({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const lang = await currentLang();
   const t = translator(lang);
+  await freshDemo();
   return <div className="wrap stack page"><DemoBanner t={t} /><MarketScreen t={t} {...await demoMarket(lang)} base="/namuna" q={(await searchParams).q} /></div>;
 }

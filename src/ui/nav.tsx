@@ -25,7 +25,7 @@ function menu(path: string, guest: boolean): Record<"work" | "tools" | "tabs", I
   const add: Item = { key: guest ? "nav.add" : "nav.more", href: "/dokon/ulash", on: /^\/dokon\/ulash$/, Icon: AddIcon };
   return {
     work,
-    tools: [{ key: "nav.calc", href: "/kalkulyator", on: /^\/kalkulyator$/, Icon: CalcIcon }, add, { key: "nav.settings", href: "/sozlamalar", on: /^\/sozlamalar$/, Icon: GearIcon }],
+    tools: [{ key: "nav.calc", href: "/kalkulyator", on: /^\/kalkulyator$/, Icon: CalcIcon }, ...(guest ? [] : [add]), { key: "nav.settings", href: "/sozlamalar", on: /^\/sozlamalar$/, Icon: GearIcon }],
     // Telefonda beshta joy bor. Kirmagan odamga xabar emas, do'kon qo'shish kerakroq.
     tabs: guest ? [...work.slice(0, 4), { ...add, key: "nav.add.short" }] : work,
   };
@@ -88,6 +88,13 @@ export function Search({ guest }: { guest: boolean }) {
       {open > shut && <Palette key={open} pages={[...work, ...tools, { key: "market.more", href: "/manbalar" }]} demo={guest || path.startsWith("/namuna")} onClose={() => setShut(open)} />}
     </>
   );
+}
+
+/** Namunada yurgan odamga bitta taklif, hamma sahifada bir joyda. Telefonda shu ish pastki menyuda. */
+export function Start({ guest }: { guest: boolean }) {
+  const t = useT();
+  const path = usePathname();
+  return guest && APP.test(path) && path !== "/dokon/ulash" ? <Link className="btn small start" href="/dokon/ulash" transitionTypes={["yon"]}>{t("shop.demo.connect")}</Link> : null;
 }
 
 /** Ish joyidan tashqarida yuqoridagi qisqa menyu. */

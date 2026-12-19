@@ -35,11 +35,8 @@ export default async function CalculatorPage({ searchParams }: Props) {
   const example = breakdown(formInputs({ ...FORM_DEFAULTS, cost: 58_000, commission: thermos.commission, selfDelivery: false }, fees), 109_000);
   const mine = user && { litres: null, tax: user.tax_regime, ads: user.ads, returns: user.returns, payout: user.payout, other: 0, delivery: null };
   return (
-    <div className="wrap stack" style={{ gap: 28 }}>
-      <header className="hero">
-        <h1>{t("calc.title")}</h1>
-        <p className="lead">{t("calc.lead")}</p>
-      </header>
+    <div className="wrap stack page">
+      <header className="pagehead"><h1>{t("calc.title")}</h1></header>
       <Calculator
         popular={popularCategories(lang)}
         fees={fees}

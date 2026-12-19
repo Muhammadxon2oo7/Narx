@@ -21,7 +21,7 @@ export function ResultScreen({ t, result: r, params, real }: { t: Translator; re
         </header>
       </div>
       {r.fields && (
-        <Form action={`/tahlil/${r.id}`} className="sheet ask noprint" scroll={false}>
+        <Form action={`/tahlil/${r.id}`} className="sheet inputs noprint" scroll={false}>
           {r.fields.map((f) => (
             <div className="field" key={f.id}>
               <label htmlFor={`m-${f.id}`}>{f.label}</label>
