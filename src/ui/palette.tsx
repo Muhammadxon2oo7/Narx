@@ -33,7 +33,7 @@ export default function Palette({ pages, demo, onClose }: { pages: { key: Messag
   }, [demo]);
 
   const all = useMemo(() => {
-    const entry = (kind: Entry["kind"], label: string, note: string | null, href: string): Entry => ({ kind, label, note, href, key: ` ${plain(`${label} ${note ?? ""}`)}` });
+    const entry = (kind: Entry["kind"], label: string, note: string | null, href: string): Entry => ({ kind, label, note, href, key: ` ${plain(`${label} ${note ?? ""} ${kind === "ask" ? href : ""}`)}` });
     const got = typeof list === "string" ? null : list;
     return [
       ...pages.map((p) => entry("page", t(p.key), null, p.href)),

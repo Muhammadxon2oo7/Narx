@@ -37,7 +37,7 @@ export default async function Home({ searchParams }: Props) {
   const prices = shops.map((r) => r.price);
   const view = demoPage(lang);
   const day = dayName(lang, DEMO_DAY);
-  const sources = [...Map.groupBy(shop.rivals, (r) => r.seller!)].map(([name, list]) => [name, new Set(list.map((r) => r.url)).size] as const).sort((x, y) => y[1] - x[1]);
+  const sources = [...Map.groupBy(shop.rivals, (r) => r.seller!)].map(([name, list]) => [name, list.length] as const).sort((x, y) => y[1] - x[1]);
   return (
     <div className="wrap home">
       <div className="intro">

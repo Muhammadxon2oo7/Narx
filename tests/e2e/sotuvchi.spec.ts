@@ -235,7 +235,7 @@ test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun
   await page.goto("/dokon");
   await expect(page).toHaveURL(/namuna/);
   await expect(page.getByText("Namuna ma\u02BClumot").first()).toBeVisible();
-  for (const name of ["Bozordan qimmat", "Zararga sotilyapti"]) {
+  for (const name of ["Sizdan arzoni bor", "Zararga sotilyapti"]) {
     await page.goto("/namuna");
     const tile = page.locator(".tile").filter({ hasText: name });
     const n = Number(/^\d+/.exec(await tile.locator("b").innerText())![0]);

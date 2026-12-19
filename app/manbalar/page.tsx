@@ -26,6 +26,8 @@ export default async function Where() {
   const shops = groupOf(SOURCES, "shops");
   const live = await api.sources().catch(() => null);
   const sum = (k: "pages" | "offers" | "fresh") => (live?.shops ?? []).reduce((n, h) => n + h[k], 0);
+  const wired = shops.filter((s) => enabled(s.id));
+  const working = wired.filter((s) => live?.shops.some((h) => h.id === s.id && h.stopped_at === null)).length;
   const last = (live?.shops ?? []).map((h) => h.read_at).filter((x) => x !== null).sort().at(-1) ?? null;
   const rate = (live?.rates ?? RATES).at(-1)!;
   return (
@@ -34,7 +36,7 @@ export default async function Where() {
         <header className="stack tight"><h1>{t("market.more")}</h1><p className="lead">{t("so.lead")}</p></header>
         {live ? (
           <ul className="tiles">
-            {([["so.sum.on", num(shops.filter((s) => enabled(s.id)).length)], ["so.sum.pages", num(sum("pages"))], ["so.sum.read", num(sum("offers")), t("so.sum.fresh"), num(sum("fresh"))], ["so.sum.last", last ? momentName(lang, last) : t("so.none")]] as const).map(([k, v, note, n]) => (
+            {([["so.sum.on", t("so.sum.of", { n: num(working), m: num(wired.length) })], ["so.sum.pages", num(sum("pages"))], ["so.sum.read", num(sum("offers")), t("so.sum.fresh"), num(sum("fresh"))], ["so.sum.last", last ? momentName(lang, last) : t("so.none")]] as const).map(([k, v, note, n]) => (
               <li className="tile" key={k}><span>{t(k)}</span><b>{v}</b>{note && <span className="muted">{note}: {n}</span>}</li>
             ))}
           </ul>

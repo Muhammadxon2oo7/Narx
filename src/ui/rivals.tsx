@@ -70,7 +70,7 @@ function Row({ r, best, demo }: { r: RivalView; best: boolean; demo: boolean }) 
         <span className="who">{name}</span>
         <Som n={r.price} className={best ? "sum best" : "sum"} />
       </div>
-      <span className="muted">{signs}</span>
+      <span className="muted">{signs}{r.url && <>. <a href={r.url} target="_blank" rel="noreferrer nofollow">{t("rival.open")}</a></>}</span>
       {!demo && (edit ? (
         <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (price) run(() => updateRival(r.id, price)); }}>
           <MoneyField label={t("rival.newprice", { name })} value={price} onChange={setPrice} />
@@ -78,7 +78,6 @@ function Row({ r, best, demo }: { r: RivalView; best: boolean; demo: boolean }) 
         </form>
       ) : (
         <div className="row small">
-          {r.url && <a className="textbtn" href={r.url} target="_blank" rel="noreferrer">{t("rival.open")}</a>}
           <button type="button" className="textbtn" onClick={() => setEdit(true)}>{t("rival.update")}</button>
           <button type="button" className="textbtn" disabled={pending} onClick={() => run(() => removeRival(r.id))}>{t("rival.remove")}</button>
         </div>

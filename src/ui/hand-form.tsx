@@ -113,7 +113,7 @@ function Answer({ price, inputs, foes, margin, inline = false }: { /** Shakl ich
       {!inputs && <p>{t("hand.nocost")}</p>}
       {floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
       {floor?.ok && lowest !== null && <AdviceCard advice={advice} rivals={rivals} demo losing={state === "loss"} onTrust={() => undefined} />}
-      {floor?.ok && lowest === null && best && <div className="advice"><p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 100) * 100) })}</span></p></div>}
+      {floor?.ok && lowest === null && best && <div className="advice"><p><b>{t("item.alone")}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.trunc(best.margin / 10) * 10) })}</span></p></div>}
       {floor?.ok && <p className="muted">{t("hand.assumed", { ads: pct(inputs!.ads), returns: pct(inputs!.returns) })}</p>}
     </section>
   );

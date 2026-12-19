@@ -140,7 +140,7 @@ function SellAnswer({ rival, cat, uzum, bare, start, inputs, form, fees, touched
         <div className="pair">
           {best && !beaten && (
             <div className="stack tight">
-              <h2 className="legend">{seen ? t("place.to") : t("res.wish", { p: pctNum(Math.trunc(best.margin / 100) * 100) })}</h2>
+              <h2 className="legend">{seen ? t("place.to") : t("res.wish", { p: pctNum(Math.trunc(best.margin / 10) * 10) })}</h2>
               <Som n={best.price} className="big" live />
               <p>{t(seen ? "res.market.note" : "res.suggest.note", { profit: t.som(breakdown(inputs, best.price).profit) })}</p>
               {!seen && <p className="muted">{t("res.wish.note")}</p>}

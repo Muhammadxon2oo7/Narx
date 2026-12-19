@@ -128,6 +128,7 @@ function Sales({ stats, base }: Props) {
 
 function Trials({ stats, base }: Props) {
   const t = useT();
+  const [all, setAll] = useState(false);
   const item = (i: { id: number; title: string; variant: string | null }) => <Link className="who" href={`${base}/${i.id}`}>{i.title}{i.variant && <small>{i.variant}</small>}</Link>;
   // Hozirgi narxi eng yaxshisi bo'lgan tovarda qiladigan ish yo'q: oldinda faqat farq qilganlari.
   const worth = stats.best.filter((b) => !b.found.same && b.found.best.perDay > 0 && b.found.best.price !== b.price);
@@ -139,14 +140,15 @@ function Trials({ stats, base }: Props) {
           {stats.changes.length === 0 ? <p className="muted">{t("stats.changes.none")}</p> : (
             <>
               <ul className="rivals">
-                {stats.changes.slice(0, 6).map((c) => (
+                {stats.changes.slice(0, all ? undefined : 6).map((c) => (
                   <li key={c.id} className="stack tight">
                     <div className="row between">{item({ ...c, id: c.product_id })}<span className="sum">{num(c.was)} <span aria-hidden="true">→</span><span className="vh">,</span> {num(c.price)}</span></div>
                     <p>{c.effect ? t("stats.effect", { a: times10(c.effect.before10), b: times10(c.effect.after10), x: t.som(round(c.effect.perDayBefore)), y: t.som(round(c.effect.perDayAfter)) }) : <span className="muted">{t("stats.effect.wait")}</span>}</p>
-                    <div className="row between"><span className="muted">{dayName(t.lang, c.day)}{c.byAdvice && `, ${t("stats.advised")}`}</span>{c.effect && c.effect.perDayAfter < c.effect.perDayBefore && <CopyButton value={c.was} label={t("stats.was")} />}</div>
+                    <div className="row between"><span className="muted">{dayName(t.lang, c.day)}{c.byAdvice && `, ${t("stats.advised")}`}</span>{c.wasGood && c.effect && c.effect.perDayAfter < c.effect.perDayBefore && <CopyButton value={c.was} label={t("stats.was")} />}</div>
                   </li>
                 ))}
               </ul>
+              {!all && stats.changes.length > 6 && <div><button type="button" className="btn soft small" onClick={() => setAll(true)}>{t("shop.more", { n: num(stats.changes.length - 6) })}</button></div>}
               <p className="muted">{t("stats.effect.note")}</p>
             </>
           )}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Fragment, useDeferredValue, useState } from "react";
 import type { Market } from "@/core/market";
+import { effort } from "@/core/effort";
 import { FILTERS, gapOf, inFilter, type Filter } from "@/core/portfolio";
 import { num, signed } from "@/i18n/format";
 import type { GroupView, RowView } from "@/server/board";
@@ -142,7 +143,10 @@ function Act({ i, base }: { i: RowView; base: string }) {
   const t = useT();
   if (i.noSize) return <Link className="textbtn" href={`${base}/${i.id}`}>{t("g.do.size")}</Link>;
   if (i.need !== null) return <Link className="textbtn" href={`${base}/${i.id}`}>{t(i.need === "cost" ? "g.do.cost" : "g.do.category")}</Link>;
-  if (i.advice === "move" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t(i.to > i.price ? "g.up" : "g.down")}</small></>;
+  if (i.advice === "move" && i.to !== null) {
+    const times = i.to < i.price && i.profit !== null ? effort({ profit: i.profit, gain: i.gain }) : null;
+    return <><CopyButton value={i.to} short /><small>{t(i.to > i.price ? "g.up" : "g.down")}{times !== null && times > 1 && <span className="far">, {t("g.times", { k: String(times).replace(".", ",") })}</span>}</small></>;
+  }
   if (i.advice === "below_floor" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t("g.even")}</small></>;
   if (i.advice === "no_rival") return <Link className="textbtn" href={`${base}/${i.id}#raqobatchilar`}>{t(i.watched > 0 ? "g.do.fresh" : "g.do.rival")}</Link>;
   return <span className={i.advice === "stay" ? "" : "attention"}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "far" ? "g.far" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>;
