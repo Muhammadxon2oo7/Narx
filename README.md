@@ -33,7 +33,8 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Boshqa marketlar | Jadval ustunlari o'zi topiladi, komissiya va yetkazish haqini egasi yozadi |
 | Tannarxlar | Yozilmaganlari bitta ekranda: Enter saqlaydi va keyingisiga o'tadi |
 | Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
-| Tahlil | 13 ta savolga javob: bozordagi o'rin, xaridor kimdan olayotgani, raqobatchi o'zgarishi, aksiya, xarid chegarasi, chetdan olib kelish, qoldiq, foyda va boshqalar. Saralash, solishtirish, Excel, CSV, saqlangan ko'rinish |
+| Sotuvga nima ta'sir qilyapti | Uzum do'koni ulangan bo'lsa, har tovar o'sha bo'limdagi o'xshashlari bilan solishtiriladi: buyurtma soni, narx, reyting, rasm, sharh, turlar va qoldiq |
+| Tahlil | 14 ta savolga javob: sotuvga nima xalaqit beryapti, bozordagi o'rin, xaridor kimdan olayotgani, raqobatchi o'zgarishi, aksiya, xarid chegarasi, chetdan olib kelish, qoldiq, foyda va boshqalar. Saralash, solishtirish, Excel, CSV, saqlangan ko'rinish |
 | Nomni aniqlash | "ayfon 15 pro 256" kabi nomni aniq modelga keltiradi (ixtiyoriy, Groq kaliti bilan) |
 | Tezkor qidiruv | Ctrl+K bilan bo'lim, tovar yoki savolga nomi orqali o'tish, kirill va lotin yozuvida |
 | Savdo natijasi | 30 kunda qancha qoladi, pul qayerga ketadi, narx o'zgarishining natijasi |

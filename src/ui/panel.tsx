@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { Factor } from "@/core/factors";
 import { gapOf } from "@/core/portfolio";
+import { factorLine } from "@/i18n/factor";
 import { momentName, num, signed, type MessageKey, type Translator } from "@/i18n";
 import type { Move, Overview, Place } from "@/server/overview";
 import { Spark } from "./spark";
@@ -7,8 +9,68 @@ import { Spark } from "./spark";
 export type Base = "/namuna" | "/dokon";
 const ROWS = 8, NEWS = 6;
 
+/** Raqobatchi kuzatilmagan do'konda ham ma'lum bo'lgan sonlar: savdosi, o'xshashlariga nisbatan narxi va qoldig'i. */
+function OwnTiles({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
+  const count = (key: "above" | "ending", n: number) => (
+    <li key={key}>
+      <Link className="tile" href={`${base}/tovarlar?f=${key}`} transitionTypes={["yon"]}>
+        <span>{t(`kpi.${key}`)}</span>
+        <b className={n > 0 ? "attention" : ""}>{num(n)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
+        <i className="meter attention" aria-hidden="true"><i style={{ width: `${o.groups === 0 ? 0 : (n / o.groups) * 100}%` }} /></i>
+        <span className="muted">{t(`kpi.${key}.text`)}</span>
+      </Link>
+    </li>
+  );
+  return (
+    <ul className="tiles">
+      <li><Link className="tile" href="/tahlil?b=savdo" transitionTypes={["yon"]}><span>{t("kpi.sold")}</span>{o.sold30 === null ? <b>{t("kpi.none")}</b> : <b>{t("pcs", { n: num(o.sold30) })}</b>}<span className="muted">{o.income30 !== null && t("kpi.sold.text", { sum: t.som(Math.round(o.income30 / 1_000) * 1_000) })}</span></Link></li>
+      {count("above", o.above)}
+      {count("ending", o.ending)}
+      <Left t={t} o={o} />
+    </ul>
+  );
+}
+/** Tannarx yozilmagan bo'lsa, foyda o'rniga nechta tovarda yozilmagani turadi: shu son ustida ish qilsa bo'ladi. */
+const Left = ({ t, o }: { t: Translator; o: Overview }) => o.left30 === null && o.nocost > 0 ? (
+  <li>
+    <Link className="tile" href="/dokon/tannarx" transitionTypes={["yon"]}>
+      <span>{t("kpi.nocost")}</span>
+      <b>{num(o.nocost)}<small>{t("kpi.of", { n: num(o.groups) })}</small></b>
+      <i className="meter" aria-hidden="true"><i style={{ width: `${(o.nocost / o.groups) * 100}%` }} /></i>
+      <span className="muted">{t("kpi.nocost.text")}</span>
+    </Link>
+  </li>
+) : (
+  <li>
+    <Link className="tile" href="/tahlil" transitionTypes={["yon"]}>
+      <span>{t(o.left30 !== null && o.left30 < 0 ? "kpi.left.loss" : "kpi.left")}</span>
+      {o.left30 === null ? <b>{t("kpi.none")}</b> : <b className={o.left30 < 0 ? "loss" : ""}>{num(Math.round(Math.abs(o.left30) / 1_000) * 1_000)}<small>{t("som", { n: "" }).trim()}</small></b>}
+      <span className="muted">{t(o.left30 !== null ? "kpi.left.text" : "shop.left30.none")}</span>
+    </Link>
+  </li>
+);
+
+/** Sotilayotgan tovarlarning o'xshashlaridan orqada qolgan joyi, har biriga bittadan. */
+export function Weak({ t, list, base }: { t: Translator; list: { id: number; title: string; place: number | null; known: number; factor: Factor }[]; base: Base }) {
+  return (
+    <section className="sheet stack" aria-labelledby="xalaqit">
+      <div className="head"><h2 id="xalaqit">{t("fx.home")}</h2><Link className="textbtn" href="/tahlil/omil">{t("shop.all")}</Link></div>
+      <p className="muted">{t("fx.home.text")}</p>
+      <ul className="weak">
+        {list.map((x) => (
+          <li key={x.id}>
+            <Link href={`${base}/${x.id}#omillar`} transitionTypes={["ichkari"]}><b>{x.title}</b><span>{factorLine(t, x.factor)}</span></Link>
+            {x.place !== null && <small className="muted">{t("fx.place", { n: num(x.place), m: num(x.known + 1) })}</small>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** To'rt savolga to'rt son. Har biri bosilsa, o'sha tovarlarning o'zi ochiladi. */
 export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
+  if (o.rivals.all === 0) return <OwnTiles t={t} o={o} base={base} />;
   const tiles: { key: MessageKey; n: number; tone: string; f: "dear" | "raise" | "loss" }[] = [
     { key: "kpi.dear", n: o.dear, tone: "attention", f: "dear" },
     { key: "kpi.raise", n: o.raise, tone: "ok", f: "raise" },
@@ -26,13 +88,7 @@ export function Tiles({ t, o, base }: { t: Translator; o: Overview; base: Base }
           </Link>
         </li>
       ))}
-      <li>
-        <Link className="tile" href="/tahlil" transitionTypes={["yon"]}>
-          <span>{t(o.left30 !== null && o.left30 < 0 ? "kpi.left.loss" : "kpi.left")}</span>
-          {o.left30 === null ? <b>{t("kpi.none")}</b> : <b className={o.left30 < 0 ? "loss" : ""}>{num(Math.round(Math.abs(o.left30) / 1_000) * 1_000)}<small>{t("som", { n: "" }).trim()}</small></b>}
-          <span className="muted">{t(o.left30 === null ? "shop.left30.none" : "kpi.left.text")}</span>
-        </Link>
-      </li>
+      <Left t={t} o={o} />
     </ul>
   );
 }

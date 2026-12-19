@@ -32,8 +32,10 @@ export function ResultTable({ result: r, look, extra, base, real }: { result: Pi
   const pairing = l.pick.length > 0;
   const file = (kind: "xlsx" | "csv") => `/api/tahlil?${new URLSearchParams([["m", r.id], ["fayl", kind], ...extra, ...lookTo(l)])}`;
   const name = (x: Row) => x.product !== null ? <Link href={`${base}/${x.product}`} transitionTypes={["ichkari"]}>{x.title}</Link> : x.url ? <a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}</a> : <b>{x.title}</b>;
-  const cell = (x: Row, c: MetricId) => show(t, c, x.cells[c]) ?? <span className="none">{t(OFFER.has(c) && x.cells.promo === null ? "an.nooffer" : "kpi.none")}</span>;
-  const heads = [{ key: "title" as const, n: false }, ...r.columns.map((key) => ({ key, n: isNumber(key) }))];
+  const cell = (x: Row, c: MetricId) => show(t, c, x.cells[c]) ?? <span className="none">{t(OFFER.has(c) && x.cells.promo === null ? "an.nooffer" : "g.unknown")}</span>;
+  // Hech bir qatorda qiymati yo'q ustun joy egallamaydi. Excel faylida hammasi qoladi.
+  const columns = r.columns.filter((c) => r.rows.some((x) => (x.cells[c] ?? null) !== null) || OFFER.has(c));
+  const heads = [{ key: "title" as const, n: false }, ...columns.map((key) => ({ key, n: isNumber(key) }))];
   return (
     <section className="stack resbox">
       <div className="tools noprint">
@@ -65,7 +67,7 @@ export function ResultTable({ result: r, look, extra, base, real }: { result: Pi
           <table className="table" role="table">
             <caption className="vh">{t("an.pair", { n: list.length })}</caption>
             <thead role="rowgroup"><tr role="row"><td role="cell" />{list.map((x) => <th role="columnheader" scope="col" key={x.id}>{name(x)}{x.note && <small>{x.note}</small>}</th>)}</tr></thead>
-            <tbody role="rowgroup">{r.columns.map((c) => <tr role="row" key={c}><th role="rowheader" scope="row">{t(`me.${c}`)}</th>{list.map((x) => <td role="cell" key={x.id}>{cell(x, c)}</td>)}</tr>)}</tbody>
+            <tbody role="rowgroup">{columns.map((c) => <tr role="row" key={c}><th role="rowheader" scope="row">{t(`me.${c}`)}</th>{list.map((x) => <td role="cell" key={x.id}>{cell(x, c)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       ) : (
@@ -90,7 +92,7 @@ export function ResultTable({ result: r, look, extra, base, real }: { result: Pi
                       <span>{name(x)}{x.note && <small>{x.note}</small>}{x.tone && <small className={x.tone}>{toneText(t, r.id, x.tone)}</small>}</span>
                     </div>
                   </th>
-                  {r.columns.map((c) => <td role="cell" key={c} className={isNumber(c) ? "n" : ""} data-l={t(`me.${c}`)}>{cell(x, c)}</td>)}
+                  {columns.map((c) => <td role="cell" key={c} className={isNumber(c) ? "n" : ""} data-l={t(`me.${c}`)}>{cell(x, c)}</td>)}
                 </tr>
               ))}
             </tbody>

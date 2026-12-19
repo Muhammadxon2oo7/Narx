@@ -33,15 +33,16 @@ export function ResultScreen({ t, result: r, params, real }: { t: Translator; re
           <button className="btn" type="submit">{t("an.im.go")}</button>
         </Form>
       )}
-      {r.empty ? <section className="sheet wait"><h2>{r.headline}</h2><p>{r.empty}</p></section>
+      {r.empty ? <section className="sheet wait"><h2>{r.headline}</h2><p>{r.empty}</p>{real && r.ask === "cost" && <Link className="btn small" href="/dokon/tannarx">{t("g.do.cost")}</Link>}</section>
         : <ResultTable key={extra.join()} result={{ id: r.id, columns: r.columns, rows: r.rows }} look={lookFrom(params)} extra={extra} base={real ? "/dokon" : "/namuna"} real={real} />}
       <section className="basis">
         <h2>{t("an.basis")}</h2>
         <dl>
           <div><dt>{t("an.x.how")}</dt><dd>{t(`an.how.${r.id}`)}</dd></div>
           <div><dt>{t("an.x.sources")}</dt><dd>{r.sources.map((s) => sourceLabel(t, s)).join(", ")}. <Link href="/manbalar">{t("an.x.more")}</Link></dd></div>
-          <div><dt>{t("an.x.asof")}</dt><dd>{r.asOf === null ? t("kpi.none") : r.asOf.length > 10 ? momentName(t.lang, r.asOf) : dayName(t.lang, r.asOf, true)}</dd></div>
-          <div><dt>{t("an.c.sure")}</dt><dd><span className={`sure ${r.confidence}`}>{t(`an.sure.${r.confidence}`)}</span>. {t(`an.sure.${r.confidence}.why`)}</dd></div>
+          {/* Javob bo'lmasa, uning vaqti va ishonchi ham yo'q. */}
+          {!r.empty && r.asOf !== null && <div><dt>{t("an.x.asof")}</dt><dd>{r.asOf.length > 10 ? momentName(t.lang, r.asOf) : dayName(t.lang, r.asOf, true)}</dd></div>}
+          {!r.empty && <div><dt>{t("an.c.sure")}</dt><dd><span className={`sure ${r.confidence}`}>{t(`an.sure.${r.confidence}`)}</span>. {t(`an.sure.${r.confidence}.why`)}</dd></div>}
           {r.assumptions.length > 0 && <div><dt>{t("an.x.assume")}</dt><dd><ul>{r.assumptions.map((a) => <li key={a}>{a}</li>)}</ul></dd></div>}
         </dl>
       </section>

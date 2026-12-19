@@ -60,12 +60,14 @@ function Ask({ a, onDone }: { a: CostAsk; onDone: () => void }) {
       <label htmlFor={id}>
         <b>{a.title}</b>
         <small>{[`${t("item.now")} ${t.som(a.price)}`, a.note, a.variants > 1 && t("shop.variants", { n: a.variants })].filter(Boolean).join(", ")}</small>
+        {a.cabinet !== null && <small className="attention">{t("costs.cabinet", { price: t.som(a.cabinet) })}</small>}
       </label>
       <MoneyInput id={id} value={cost} onChange={(v) => { setCost(v); setError(undefined); }} invalid={error !== undefined} describedBy={`${id}s`} />
       <button className="btn soft small" disabled={!cost || cost === saved || pending}>{t("save")}</button>
       <span className="saving muted" id={`${id}s`} role="status">
         {error ? <span className="err">{t(error)}</span> : saved !== null && saved === cost ? t("saved")
           : cost !== null && cost < 1_000 ? <button type="button" className="textbtn" onClick={() => setCost(cost * 1_000)}>{t("thousand.fix", { price: t.som(cost * 1_000) })}</button>
+          : cost === null && a.cabinet !== null ? <button type="button" className="textbtn" onClick={() => setCost(a.cabinet)}>{t("costs.cabinet.yes")}</button>
           : cost !== null && cost >= a.price ? <span className="attention">{t("costs.high")}</span> : null}
       </span>
     </form>

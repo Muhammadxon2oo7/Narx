@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { KinBoards } from "./kin-shops";
+import type { KinBoard } from "@/server/kin";
 import { FILTERS, type Filter } from "@/core/portfolio";
 import { momentName, num, type Translator } from "@/i18n";
 import type { MarketTypes } from "@/server/market-view";
@@ -8,7 +10,7 @@ import { sizeFees } from "@/server/todo";
 import { Fold } from "./fold";
 import { Goods } from "./goods";
 import { MarketTypesView } from "./market";
-import { Moves, Places, Tiles, Tops, type Base } from "./panel";
+import { Moves, Places, Tiles, Tops, Weak, type Base } from "./panel";
 import { RivalTable } from "./rival-table";
 import { Todo } from "./todo";
 import { Trend } from "./trend";
@@ -29,7 +31,8 @@ export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /**
       <Tiles t={t} o={o} base={base} />
       <div className="board">
         <div>
-          {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : <NoRivals t={t} base={base} found={found} />}
+          {v.weak.length > 0 && <Weak t={t} list={v.weak} base={base} />}
+          {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : v.weak.length === 0 && <NoRivals t={t} base={base} found={found} />}
           {v.tops.length > 1 && <Tops t={t} tops={v.tops} base={base} bySold={v.bare} />}
         </div>
         <div>
@@ -52,11 +55,13 @@ export function GoodsScreen({ t, v, base, f, children }: { t: Translator; v: Sho
   );
 }
 
-export function MarketScreen({ t, rows, market, base, q, children }: { /** Boshqa sahifadan tanlab kelingan do'kon nomi. */ q?: string | string[] | undefined; t: Translator; rows: RivalRow[]; market: MarketTypes | null; base: Base; children?: ReactNode }) {
+export function MarketScreen({ t, rows, market, base, q, kin = null, children }: { /** O'xshash tovarlar va ularni sotayotganlar. */ kin?: KinBoard | null; /** Boshqa sahifadan tanlab kelingan do'kon nomi. */ q?: string | string[] | undefined; t: Translator; rows: RivalRow[]; market: MarketTypes | null; base: Base; children?: ReactNode }) {
   return (
     <>
       <header className="pagehead"><h1>{t("m.title")}</h1></header>
-      {rows.length > 0 ? <RivalTable key={String(q)} rows={rows} base={base} find={typeof q === "string" ? q.slice(0, 120) : ""} /> : <NoRivals t={t} base={base} />}
+      {rows.length > 0 ? <RivalTable key={String(q)} rows={rows} base={base} find={typeof q === "string" ? q.slice(0, 120) : ""} /> : !kin?.goods.length && <NoRivals t={t} base={base} />}
+      {kin && kin.goods.length > 0 && <KinBoards board={kin} />}
+      {kin && kin.goods.length > 0 && rows.length === 0 && <NoRivals t={t} base={base} />}
       {children}
       {market && <section className="sheet folds"><Fold title={t("m.stat")} value={t("m.stat.value")}><MarketTypesView market={market} /></Fold></section>}
     </>

@@ -41,7 +41,7 @@ export function Offers({ productId, offers, demo }: { productId: number; offers:
   );
 }
 
-function Row({ productId, o, demo }: { productId: number; o: OfferView; demo: boolean }) {
+export function Row({ productId, o, demo }: { productId: number; o: OfferView; demo: boolean }) {
   const t = useT();
   const [pending, start] = useTransition();
   const [error, setError] = useState<Outcome["error"]>();

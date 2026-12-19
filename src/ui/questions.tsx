@@ -9,6 +9,11 @@ import { Views } from "./views";
 /** Tahlil bo'limining boshi: har qator bitta savol, yonida javobi. Batafsili savolning o'z sahifasida. */
 export function Questions({ t, briefs, views }: { t: Translator; briefs: Brief[]; views: SavedView[] }) {
   const of = new Map(briefs.map((b) => [b.id, b]));
+  // Hisoblab ko'riladigan savol javobsiz emas: u sotuvchi sonini kutadi.
+  const ready = (id: Brief["id"]) => (of.get(id)?.count ?? 0) > 0 || id === "import";
+  const names = Object.keys(GROUPS) as (keyof typeof GROUPS)[];
+  // Ma'lumoti yetmagan savollar oxirida: sahifa bo'sh javoblar bilan boshlanmaydi.
+  const groups = [...names.map((g) => ({ g, ids: (GROUPS[g] as readonly Brief["id"][]).filter(ready) })), { g: "wait" as const, ids: names.flatMap((g) => (GROUPS[g] as readonly Brief["id"][]).filter((id) => !ready(id))) }];
   return (
     <>
       {views.length > 0 && <Views views={views} />}
@@ -16,10 +21,10 @@ export function Questions({ t, briefs, views }: { t: Translator; briefs: Brief[]
         <table className="table asks" role="table">
           <caption className="vh">{t("stats.v.savollar")}</caption>
           <thead role="rowgroup"><tr role="row">{(["an.c.ask", "an.c.impact", "an.c.sure", "an.c.asof"] as const).map((k) => <th key={k} role="columnheader" scope="col">{t(k)}</th>)}</tr></thead>
-          {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
+          {groups.map(({ g, ids }) => ids.length > 0 && (
             <tbody role="rowgroup" key={g}>
               <tr role="row" className="group"><th role="rowheader" scope="rowgroup" colSpan={4}>{t(`an.g.${g}`)}</th></tr>
-              {GROUPS[g].map((id) => {
+              {ids.map((id) => {
                 const b = of.get(id);
                 return b && (
                   <tr role="row" key={id}>

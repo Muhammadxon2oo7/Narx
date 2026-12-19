@@ -5,6 +5,7 @@ import type { Market } from "@/core/market";
 import { effort } from "@/core/effort";
 import { FILTERS, gapOf, inFilter, type Filter } from "@/core/portfolio";
 import { num, signed } from "@/i18n/format";
+import { factorLine } from "@/i18n/factor";
 import type { GroupView, RowView } from "@/server/board";
 import { useT } from "./i18n";
 import { Art, StateIcon } from "./icons";
@@ -23,15 +24,16 @@ const COLUMNS: Column<Key>[] = [
   { key: "profit", label: "g.profit", n: true, first: "up" },
   { key: "sold", label: "g.sold", n: true },
 ];
-const gap = (i: RowView) => (i.low === null ? null : gapOf(i.price, i.low));
+/** Raqobatchi kuzatilmasa, o'xshash tovarlardan ko'p sotilganlarining narxi bilan solishtiriladi va shunday deb yoziladi. */
+const gap = (i: RowView, g: GroupView) => (i.low !== null ? gapOf(i.price, i.low) : g.kin ? gapOf(i.price, g.kin.price) : null);
 const most = (list: (number | null)[], pick: (...n: number[]) => number) => { const known = list.filter((x) => x !== null); return known.length > 0 ? pick(...known) : null; };
 const value = (g: GroupView, key: Key): string | number | null => {
   const all = <T,>(f: (i: RowView) => T) => g.items.map(f);
   switch (key) {
     case "title": return g.title;
     case "price": return most(all((i) => i.price), Math.min);
-    case "market": return most(all((i) => i.low), Math.min);
-    case "gap": return most(all(gap), Math.max);
+    case "market": return most(all((i) => i.low), Math.min) ?? g.kin?.price ?? null;
+    case "gap": return most(all((i) => gap(i, g)), Math.max);
     case "advice": return most(all((i) => (i.to === null ? null : i.to - i.price)), Math.max);
     case "profit": return most(all((i) => i.profit), Math.min);
     case "sold": return all((i) => i.sold30).every((x) => x === null) ? null : g.items.reduce((s, i) => s + (i.sold30 ?? 0), 0);
@@ -45,6 +47,9 @@ export function Goods({ groups, base, initial = null }: { groups: GroupView[]; b
   const [text, setText] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<readonly string[]>([]);
+  // Tannarx birorta tovarda ham yozilmagan bo'lsa, foyda ustuni butunlay bo'sh bo'lardi: chizilmaydi.
+  const earns = groups.some((g) => g.items.some((i) => i.profit !== null));
+  const columns = earns ? COLUMNS : COLUMNS.filter((c) => c.key !== "profit");
   const { order, pick, setOrder } = useOrder(COLUMNS);
   const needle = useDeferredValue(text.trim().toLowerCase());
   const markets = [...new Set(groups.map((g) => g.market))];
@@ -62,7 +67,7 @@ export function Goods({ groups, base, initial = null }: { groups: GroupView[]; b
             {[null, ...markets].map((m) => <button type="button" key={m ?? "all"} aria-pressed={market === m} onClick={() => { setMarket(m); setShown(PAGE); }}>{m ? t(`market.short.${m}`) : t("shop.all")}</button>)}
           </div>
         )}
-        <SortSelect columns={COLUMNS} order={order} setOrder={setOrder} />
+        <SortSelect columns={columns} order={order} setOrder={setOrder} />
       </div>
       <div className="filters" role="group" aria-label={t("shop.filter")}>
         <button type="button" className="chip" aria-pressed={filter === null} onClick={() => choose(null)}>{t("shop.all")} {num(groups.length)}</button>
@@ -76,16 +81,16 @@ export function Goods({ groups, base, initial = null }: { groups: GroupView[]; b
         <div className="tablebox">
           <table className="table goods" role="table">
             <caption className="vh">{t("nav.goods")}</caption>
-            <Head columns={COLUMNS} order={order} pick={pick} />
+            <Head columns={columns} order={order} pick={pick} />
             <tbody role="rowgroup">
               {list.slice(0, shown).map((g) => {
                 const one = g.items.length === 1 ? g.items[0]! : null;
                 const wide = open.includes(g.key);
                 return (
                   <Fragment key={g.key}>
-                    {one ? <One g={g} i={one} base={base} place={markets.length > 1 && g.market !== "uzum"} />
-                      : <Many g={g} open={wide} onOpen={() => setOpen(wide ? open.filter((k) => k !== g.key) : [...open, g.key])} />}
-                    {wide && g.items.map((i) => <One key={i.id} g={g} i={i} base={base} kind />)}
+                    {one ? <One g={g} i={one} base={base} earns={earns} place={markets.length > 1 && g.market !== "uzum"} />
+                      : <Many g={g} base={base} earns={earns} open={wide} onOpen={() => setOpen(wide ? open.filter((k) => k !== g.key) : [...open, g.key])} />}
+                    {wide && g.items.map((i) => <One key={i.id} g={g} i={i} base={base} earns={earns} kind />)}
                   </Fragment>
                 );
               })}
@@ -116,7 +121,7 @@ const Mark = ({ state }: { state: RowView["state"] }) => {
   return <span className={`mark-of ${state}`}><StateIcon state={state} /><span className="vh">{t(`state.${state}`)}</span></span>;
 };
 
-function One({ g, i, base, place = false, kind = false }: { g: GroupView; i: RowView; base: string; place?: boolean; kind?: boolean }) {
+function One({ g, i, base, earns, place = false, kind = false }: { g: GroupView; i: RowView; base: string; earns: boolean; place?: boolean; kind?: boolean }) {
   const t = useT();
   const notes = [
     i.promo && (i.promo.profit === null ? t("shop.promo").replace(/^./, (c) => c.toLowerCase()) : t(i.promo.profit < 0 ? "shop.promo.loss" : "shop.promo.left", { sum: t.som(Math.abs(i.promo.profit)) })),
@@ -135,19 +140,20 @@ function One({ g, i, base, place = false, kind = false }: { g: GroupView; i: Row
       </th>
       <td role="cell" className="n" data-l={t("g.price")}><b>{num(i.price)}</b></td>
       <td role="cell" className="n" data-l={t("g.market")}>
-        {i.low === null ? <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t("g.one", { n: i.live })}{i.live > 1 && <span className="far">, {t("g.upto", { high: num(i.high!) })}</span>}</small></>}
+        {i.low === null ? g.kin ? <>{num(g.kin.price)}<small>{t("g.kin")}</small></> : <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t("g.one", { n: i.live })}{i.live > 1 && <span className="far">, {t("g.upto", { high: num(i.high!) })}</span>}</small></>}
       </td>
-      <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={gap(i)} /></td>
-      <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} base={base} /></td>
-      <td role="cell" className="n" data-l={t("g.profit")}>{i.profit === null ? <span className="none">{t("g.unknown")}</span> : <span className={i.profit < 0 ? "loss" : ""}>{num(i.profit)}</span>}</td>
+      <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={gap(i, g)} /></td>
+      <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} g={g} base={base} /></td>
+      {earns && <td role="cell" className="n" data-l={t("g.profit")}>{i.profit === null ? <span className="none">{t("g.nocost")}</span> : <span className={i.profit < 0 ? "loss" : ""}>{num(i.profit)}</span>}</td>}
       <td role="cell" className="n" data-l={t("g.sold")}>{i.sold30 === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(i.sold30) })}<All n={i.soldAll} than={i.sold30} />{!kind && g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );
 }
 
 /** Tavsiya ustuni: son bo'lsa nusxalanadi, bo'lmasa nima qilish kerakligi bitta so'z bilan. */
-function Act({ i, base }: { i: RowView; base: string }) {
+function Act({ i, g, base }: { i: RowView; g: GroupView; base: string }) {
   const t = useT();
+  if (i.low === null && g.kin?.factor) return <Link className="textbtn" href={`${base}/${i.id}#omillar`} title={factorLine(t, g.kin.factor)}>{t(`fx.do.${g.kin.factor.id}`)}</Link>;
   if (i.noSize) return <Link className="textbtn" href={`${base}/${i.id}`}>{t("g.do.size")}</Link>;
   if (i.need !== null) return <Link className="textbtn" href={`${base}/${i.id}`}>{t(i.need === "cost" ? "g.do.cost" : "g.do.category")}</Link>;
   if (i.advice === "move" && i.to !== null) {
@@ -159,7 +165,7 @@ function Act({ i, base }: { i: RowView; base: string }) {
   return <span className={i.advice === "stay" ? "" : "attention"}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "far" ? "g.far" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>;
 }
 
-function Many({ g, open, onOpen }: { g: GroupView; open: boolean; onOpen: () => void }) {
+function Many({ g, open, onOpen, base, earns }: { earns: boolean; base: string; g: GroupView; open: boolean; onOpen: () => void }) {
   const t = useT();
   const span = (list: (number | null)[]) => {
     const [a, b] = [most(list, Math.min), most(list, Math.max)];
@@ -177,10 +183,10 @@ function Many({ g, open, onOpen }: { g: GroupView; open: boolean; onOpen: () => 
         </div>
       </th>
       <td role="cell" className="n" data-l={t("g.price")}><b>{span(g.items.map((i) => i.price))}</b></td>
-      <td role="cell" className="n" data-l={t("g.market")}>{span(g.items.map((i) => i.low)) ?? <span className="none">{t("g.bare")}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={most(g.items.map(gap), Math.max)} /></td>
-      <td role="cell" className="n act" data-l={t("g.advice")}>{tips > 0 ? <button type="button" className="textbtn" onClick={onOpen}>{t("g.tips", { n: tips })}</button> : <span className="none">{t("g.unknown")}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.profit")}>{span(profit) === null ? <span className="none">{t("g.unknown")}</span> : <span className={profit.some((p) => p !== null && p < 0) ? "loss" : ""}>{span(profit)}</span>}</td>
+      <td role="cell" className="n" data-l={t("g.market")}>{span(g.items.map((i) => i.low)) ?? (g.kin && <>{num(g.kin.price)}<small>{t("g.kin")}</small></>) ?? <span className="none">{t("g.bare")}</span>}</td>
+      <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={most(g.items.map((i) => gap(i, g)), Math.max)} /></td>
+      <td role="cell" className="n act" data-l={t("g.advice")}>{tips > 0 ? <button type="button" className="textbtn" onClick={onOpen}>{t("g.tips", { n: tips })}</button> : g.kin?.factor ? <Link className="textbtn" href={`${base}/${g.items[0]!.id}#omillar`} title={factorLine(t, g.kin.factor)}>{t(`fx.do.${g.kin.factor.id}`)}</Link> : g.items.some((i) => i.need === "cost") ? <Link className="textbtn" href={`${base}/${g.items[0]!.id}`}>{t("g.do.cost")}</Link> : <span className="none">{t("g.unknown")}</span>}</td>
+      {earns && <td role="cell" className="n" data-l={t("g.profit")}>{span(profit) === null ? <span className="none">{t("g.nocost")}</span> : <span className={profit.some((p) => p !== null && p < 0) ? "loss" : ""}>{span(profit)}</span>}</td>}
       <td role="cell" className="n" data-l={t("g.sold")}>{sold === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(Number(sold)) })}<All n={most(g.items.map((i) => i.soldAll), (...l) => l.reduce((a, b) => a + b, 0))} than={sold === null ? null : Number(sold)} />{g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );

@@ -15,7 +15,7 @@ export default async function MyMarket({ searchParams }: { searchParams: Promise
   const t = translator(await currentLang());
   return (
     <div className="wrap stack page">
-      <MarketScreen t={t} rows={data.rows} market={data.market} base="/dokon" q={(await searchParams).q}>
+      <MarketScreen t={t} rows={data.rows} market={data.market} kin={data.kin} base="/dokon" q={(await searchParams).q}>
         {data.rows.length > 0 && <div className="row"><Link className="btn soft small" href="/dokon/raqobatchilar">{t("rcsv.title")}</Link><Link className="btn soft small" href="/kengaytma">{t("extp.title")}</Link></div>}
       </MarketScreen>
     </div>
