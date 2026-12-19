@@ -109,6 +109,17 @@ test("o'lcham rejim almashganda yo'qolmaydi", async ({ page }) => {
   await expect(size()).toBeChecked();
 });
 
+test("kod yuklanmasdan bosilgan tugma yo'qolmaydi", async ({ page }) => {
+  let open = () => {};
+  const held = new Promise<void>((done) => { open = done; });
+  await page.route("**/_next/static/**/*.js", async (route) => { await held; await route.continue(); });
+  await page.goto("/namuna", { waitUntil: "commit" });
+  await page.getByRole("button", { name: /Zarar/ }).click();
+  await expect(page.locator(".item")).toHaveCount(9);
+  open();
+  await expect(page.locator(".item")).toHaveCount(1);
+});
+
 test("raqamlar bir xil kenglikda: narx o'zgarganda qator sakramaydi", async ({ page }) => {
   await page.goto("/");
   const widths = await page.evaluate(async () => {

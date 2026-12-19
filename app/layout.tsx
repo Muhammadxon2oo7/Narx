@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { DARK, hex, LIGHT } from "@/brand/tokens";
@@ -32,6 +32,15 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Sekin internetda tugma kodi yuklanmasdan bosilishi mumkin, o'shanda bosish yo'qoladi.
+ * Tugma tirilguncha (React unga xossalarini yozguncha) 10 soniya kutib, bosishni bir marta takrorlaydi.
+ * Forma tugmalariga tegmaydi: ularni React o'zi ushlab turadi.
+ */
+const EARLY_TAP = `(function(){var tap=null;function live(b){for(var k in b)if(k.indexOf("__reactProps$")===0)return true;return false}
+addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||live(b)||(b.form&&b.type==="submit"))return;var first=!tap;tap=b;if(!first)return;
+var n=0;setTimeout(function wait(){if(!n&&live(tap)){tap=null;return}if(++n>200||!tap.isConnected){tap=null;return}if(live(tap)){var t=tap;tap=null;t.click();return}setTimeout(wait,50)},0)},true)})()`;
+
 export default async function Layout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const t = translator(lang);
@@ -41,6 +50,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang={LANGS.find((l) => l.code === lang)!.html} data-theme={theme === "dark" || theme === "light" ? theme : undefined}>
       <body>
+        <script nonce={(await headers()).get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EARLY_TAP }} />
         <I18n lang={lang} dict={messages(lang)}>
           <a className="skip" href="#asosiy">{t("nav.skip")}</a>
           <header className="top">

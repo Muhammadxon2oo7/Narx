@@ -4,18 +4,19 @@ import { renderSVG } from "uqr";
 import { breakdown } from "@/core/calc";
 import { FORM_DEFAULTS, formInputs } from "@/core/form";
 import { decodeShare } from "@/core/share";
-import { num, translator } from "@/i18n";
+import { isLang, num, translator } from "@/i18n";
 import { popularCategories } from "@/server/popular";
 import { openShare, pick } from "@/server/quote";
 import { currentLang, owner } from "@/server/web";
 import { categories, feePack } from "@/tariffs";
 import { Calculator } from "@/ui/calculator";
 
-type Props = { searchParams: Promise<{ h?: string | string[] }> };
+type Props = { searchParams: Promise<{ h?: string | string[]; l?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const lang = await currentLang();
-  const code = (await searchParams).h;
+  const { h: code, l } = await searchParams;
+  // Telegram oldindan ko'rish uchun sahifani cookie'siz ochadi, shuning uchun jo'natuvchining tili havolada keladi.
+  const lang = isLang(l) ? l : await currentLang();
   const shared = decodeShare(code);
   const open = shared && openShare(shared, lang);
   if (!open) return {};

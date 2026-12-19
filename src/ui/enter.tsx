@@ -52,7 +52,7 @@ export function TelegramEnter() {
     const answer = await post("/api/tg", { initData, dark: isDark(hash.get("tgWebAppThemeParams")), agree });
     setBusy(false);
     const to = new URLSearchParams(location.search).get("to") ?? "";
-    if (answer.ok) location.replace(/^\/dokon\/\d{1,12}$/.test(to) ? to : "/dokon");
+    if (answer.ok) location.replace(/^\/dokon\/(\d{1,12}|ulash)$/.test(to) ? to : "/dokon");
     else setStep(answer.other ? { at: "choose", ...answer.other } : { at: "failed" });
   };
   useEffect(() => {
