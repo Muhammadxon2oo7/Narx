@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isMarket, MARKETS } from "@/core/market";
+import { isMarket, OFFERED } from "@/core/market";
 import { DEFAULT_MARGIN } from "@/core/scenarios";
 import { translator } from "@/i18n";
 import { popularCategories } from "@/server/popular";
@@ -46,7 +46,7 @@ export default async function Add({ searchParams }: Props) {
             {!old && (
               <nav className="stack tight" aria-label={t("connect.market")}>
                 <p className="legend" aria-hidden="true">{t("connect.market")}</p>
-                <div className="chips">{MARKETS.map((x) => <Link className="chip" key={x} href={`/dokon/ulash?y=jadval&m=${x}`} replace scroll={false} aria-current={x === market ? "page" : undefined}>{t(`market.${x}`)}</Link>)}</div>
+                <div className="chips">{OFFERED.map((x) => <Link className="chip" key={x} href={`/dokon/ulash?y=jadval&m=${x}`} replace scroll={false} aria-current={x === market ? "page" : undefined}>{t(`market.${x}`)}</Link>)}</div>
               </nav>
             )}
             <TableForm key={old?.id ?? market} market={market} shop={old && { id: old.id, name: old.name, commission: old.commission, delivery: old.delivery }} />

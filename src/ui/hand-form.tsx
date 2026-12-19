@@ -4,7 +4,7 @@ import { addGood, type Outcome } from "../../app/actions";
 import { advise } from "@/core/advice";
 import { breakdown, floorPrice, type CostInputs } from "@/core/calc";
 import { FORM_DEFAULTS, formInputs, type CalcForm } from "@/core/form";
-import { MARKETS, type Market } from "@/core/market";
+import { OFFERED, type Market } from "@/core/market";
 import { gapOf } from "@/core/portfolio";
 import { suggest, verdictOf } from "@/core/scenarios";
 import { pct, pctNum } from "@/i18n/format";
@@ -57,7 +57,7 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
   return (
     <div className="decide">
       <form className="sheet stack" style={{ gap: 22 }} onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={MARKETS.map((value) => ({ value, label: t(`market.${value}`) }))} />
+        <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={OFFERED.map((value) => ({ value, label: t(`market.${value}`) }))} />
         <div className="field">
           <label htmlFor="nomi">{t("hand.title")}</label>
           <input id="nomi" className="input" maxLength={200} autoComplete="off" placeholder={t("hand.title.hint")} value={title} onChange={(e) => setTitle(e.currentTarget.value)} />
