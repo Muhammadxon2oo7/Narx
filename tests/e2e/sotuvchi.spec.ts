@@ -22,8 +22,27 @@ test.beforeEach(({ page }) => {
   page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text())) throw new Error(m.text()); });
 });
 
-test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page }) => {
+test("bosh sahifa: bu nima, kim uchun, misoldagi sonlar hisobga mos, reja tayyor emasligi yozilgan", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator(".hero")).toContainText("marketlarda sotadigan tadbirkorlar uchun");
+  const n = (s: string) => Number(s.replace(/\D/g, ""));
+  const rows = await page.locator(".intro .parts li > span:last-child").allInnerTexts();
+  const loss = n(rows.at(-1)!);
+  await expect(page.locator(".truth")).toContainText(rows.at(-1)!.replace(/^\D+/, ""));
+  expect(rows.slice(0, -1).map(n).reduce((a, b) => a + b, 0) - loss).toBe(79_000);
+  await expect(page.locator("#reja")).toContainText("hali ishlamaydi");
+  await page.locator(".hero").getByRole("link", { name: "Namuna do\u02BBkonni ko\u02BBrish" }).click();
+  await expect(page).toHaveURL(/namuna$/);
+  await page.goto("/");
+  await page.locator(".hero").getByRole("link", { name: "Bitta tovarni hisoblash" }).click();
+  await expect(page.getByLabel("Qanday tovar?")).toBeVisible();
+  // Eski ulashilgan havolalar ham ochiladi.
+  await page.goto("/?h=h-buzilgan&l=uz");
+  await expect(page).toHaveURL(/kalkulyator\?h=h-buzilgan&l=uz$/);
+});
+
+test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page }) => {
+  await page.goto("/kalkulyator");
   await page.getByLabel("Qanday tovar?").fill("termos");
   await page.getByRole("button", { name: /Термосы/ }).click();
   await page.getByLabel("Bittasini qanchaga oldingiz?").pressSequentially("58000");
@@ -41,7 +60,7 @@ test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page 
 });
 
 test("narx chizig'i klaviatura bilan: chapga surilsa zarar ko'rinadi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Bolalar shapkasi" }).click();
   await page.getByLabel("Bittasini qanchaga oldingiz?").fill("17500");
   const line = page.getByLabel("Narxni surib ko\u02BBring");
@@ -55,7 +74,7 @@ test("narx chizig'i klaviatura bilan: chapga surilsa zarar ko'rinadi", async ({ 
 });
 
 test("narx chizig'i sichqoncha va barmoq bilan suriladi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Bolalar shapkasi" }).click();
   await page.getByLabel("Bittasini qanchaga oldingiz?").fill("17500");
   const line = page.getByLabel("Narxni surib ko\u02BBring");
@@ -83,7 +102,7 @@ test("narx chizig'i sichqoncha va barmoq bilan suriladi", async ({ page }) => {
 
 test("telefonda klaviatura ochiq turganda ham eng past narx ko'rinadi, Enter natijaga olib boradi", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByLabel("Qanday tovar?").fill("termos");
   await page.getByRole("button", { name: /Термосы/ }).waitFor();
   await page.getByLabel("Qanday tovar?").press("Enter");
@@ -98,7 +117,7 @@ test("telefonda klaviatura ochiq turganda ham eng past narx ko'rinadi, Enter nat
 });
 
 test("o'lcham rejim almashganda yo'qolmaydi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Krossovka" }).click();
   await page.locator("#summa").fill("90000");
   await page.getByText("Aniqroq hisoblash").click();
@@ -123,7 +142,7 @@ test("kod yuklanmasdan bosilgan tugma yo'qolmaydi", async ({ page }) => {
 });
 
 test("raqamlar bir xil kenglikda: narx o'zgarganda qator sakramaydi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   const widths = await page.evaluate(async () => {
     await document.fonts.ready;
     return [..."0123456789"].map((c) => {
@@ -141,7 +160,7 @@ test("raqamlar bir xil kenglikda: narx o'zgarganda qator sakramaydi", async ({ p
 
 test("ulashilgan havola aynan o'sha hisobni ochadi, rasmi ham bor", async ({ page }) => {
   const code = encodeShare({ cat: 11931, price: 109_000, margin: 2_000, form: { cost: 58_000, litres: null, tax: "yatt", ads: 1_000, returns: 500, payout: "biweekly", other: 0, delivery: null } })!;
-  await page.goto(`/?h=${code}`);
+  await page.goto(`/kalkulyator?h=${code}`);
   await expect(page.locator("#summa")).toHaveValue("58\u00A0000");
   await expect(page.locator(".line output")).toContainText("109\u00A0000");
   await expect(page.locator(".parts li").filter({ hasText: "Reklamaga" })).toContainText("10\u00A0900");
@@ -154,7 +173,7 @@ test("ulashilgan havola aynan o'sha hisobni ochadi, rasmi ham bor", async ({ pag
 });
 
 test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Qanchaga olay?" }).click();
   await page.getByRole("button", { name: "Ayollar ko\u02BBylagi" }).click();
   await expect(page.getByRole("link", { name: "Uzumda narxini ko\u02BBrish" })).toHaveAttribute("href", /^https:\/\/uzum\.uz\/uz\/search\?query=Ayollar/);
@@ -167,7 +186,7 @@ test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
 });
 
 test("eng katta va eng kichik summada sahifa yiqilmaydi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Krossovka" }).click();
   const cost = page.getByLabel("Bittasini qanchaga oldingiz?");
   await cost.fill("99999999999");
@@ -181,7 +200,7 @@ test("eng katta va eng kichik summada sahifa yiqilmaydi", async ({ page }) => {
 });
 
 test("til almashsa sahifa va html belgisi ham almashadi", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByRole("button", { name: "Ўзбекча" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("фойда қоладими".slice(0, 5));
   await expect(page.locator("html")).toHaveAttribute("lang", "uz-Cyrl");
@@ -308,7 +327,7 @@ test("raqobatchilar jadvali: to'ldirib qaytarilsa, tovar sahifasida chiqadi", as
 });
 
 test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovarda bozor o'zgarishi bor", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.locator(".foot").getByRole("link", { name: "Narxlar qayerdan olinadi" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Narxlar qayerdan olinadi");
   await expect(page.getByRole("link", { name: "siat.stat.uz" })).toHaveAttribute("href", "https://siat.stat.uz");
@@ -330,7 +349,7 @@ test("o'lchami yozilmagan tovarda narxni ko'tarish emas, o'lchamni yozish tavsiy
 });
 
 test("boshqa market: komissiya va yetkazish egasidan, bo'laklar narxga teng", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/kalkulyator");
   await page.getByText("Boshqa market", { exact: true }).click();
   await page.getByLabel("Komissiya, foiz").fill("19,5");
   await page.locator("#summa").fill("58000");
@@ -461,10 +480,10 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/tahlil", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/tahlil", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
-    if (path === "/") {
+    if (path === "/kalkulyator") {
       await page.getByRole("button", { name: "Atir" }).or(page.getByRole("button", { name: "Krossovka" })).first().click();
       await page.getByLabel("Bittasini qanchaga oldingiz?").fill("90000");
     }

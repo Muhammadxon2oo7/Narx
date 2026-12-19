@@ -45,7 +45,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const t = translator(lang);
   // Server javob bermasa ham sahifaning o'zi ochiladi.
-  const unseen = (await me().catch(() => null))?.unseen ?? 0;
+  const known = await me().catch(() => undefined);
+  const unseen = known?.unseen ?? 0;
+  // Server javob bermasa, odam kirgan-kirmagani noma'lum: menyusi almashib ketmasin.
+  const guest = known === null;
   const jar = await cookies();
   const theme = jar.get(THEME)?.value;
   return (
@@ -57,7 +60,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <header className="top">
             <div className="wrap">
               <Link className="brand" href="/"><Mark live={!jar.has("tanish")} />Narxla</Link>
-              <Nav kind="nav" unseen={unseen} />
+              <Nav kind="nav" unseen={unseen} guest={guest} />
               <span className="push" />
               <LangSwitch />
             </div>
@@ -66,10 +69,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <footer className="foot">
             <div className="wrap">
               <span>{t("shop.readonly")}</span>
-              <span className="row"><Link href="/manbalar">{t("market.more")}</Link><Link href="/hisob">{t("nav.how")}</Link></span>
+              <span className="row"><Link href="/manbalar">{t("market.more")}</Link><Link href="/hisob">{t("nav.how")}</Link>{guest && <Link href="/sozlamalar">{t("nav.settings")}</Link>}</span>
             </div>
           </footer>
-          <Nav kind="tabs" unseen={unseen} />
+          <Nav kind="tabs" unseen={unseen} guest={guest} />
           <Met />
         </I18n>
       </body>

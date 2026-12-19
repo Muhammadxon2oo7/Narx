@@ -11,7 +11,7 @@ export function ShareButton({ code, text }: { code: string; text: string }) {
       className="btn small"
       title={t("share.note")}
       onClick={() => {
-        const path = `/share/url?url=${encodeURIComponent(`${location.origin}/?h=${code}`)}&text=${encodeURIComponent(text)}`;
+        const path = `/share/url?url=${encodeURIComponent(`${location.origin}/kalkulyator?h=${code}`)}&text=${encodeURIComponent(text)}`;
         if (inTelegram()) tell("web_app_open_tg_link", { path_full: path });
         else window.open(`https://t.me${path}`, "_blank", "noopener,noreferrer");
       }}

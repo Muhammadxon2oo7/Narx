@@ -90,7 +90,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .lang { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sunk); }
 .lang button { min-width: 44px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font-size: 0.8125rem; font-weight: 560; }
 .lang button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
-.tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(18px) saturate(160%); }
+.tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(18px) saturate(160%); }
 .tabs a { position: relative; display: grid; justify-items: center; gap: 2px; min-height: 50px; align-content: center; border-radius: 14px; font-size: min(0.75rem, 3.3vw); }
 .tabs svg { width: 22px; height: 22px; }
 .tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; }
@@ -358,12 +358,39 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .hero h1 { font-size: clamp(2rem, 1.3rem + 3.4vw, 3.5rem); line-height: 1.04; letter-spacing: -0.038em; max-width: 17ch; }
 .hero .lead { max-width: 52ch; }
 .section { display: grid; gap: 20px; }
-.section > h2, .bot h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); letter-spacing: -0.026em; line-height: 1.12; font-weight: 620; }
-.promise { display: grid; gap: 0; border-top: 2px solid var(--ink); }
-.promise > div { display: grid; gap: 4px 28px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.promise dt { font-weight: 600; font-size: 1.0625rem; }
-.promise dd { color: var(--ink-2); max-width: 60ch; }
-@media (min-width: 760px) { .promise > div { grid-template-columns: 5fr 7fr; } }
+.section h2, .bot h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); letter-spacing: -0.026em; line-height: 1.12; font-weight: 620; }
+.intro { display: grid; gap: 32px; }
+.hero .row { margin-top: 14px; }
+@media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: center; } }
+.truth { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); letter-spacing: -0.022em; line-height: 1.18; }
+.truth .loss { white-space: nowrap; }
+.answerline { font-weight: 560; text-wrap: pretty; }
+/* Har ish yonida uning natijasi: so'z emas, dasturning o'zidan chiqqan son. */
+.jobs { border-top: 2px solid var(--ink); }
+.jobs > li { display: grid; gap: 16px 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.jobs h3 { font-size: 1.25rem; letter-spacing: -0.016em; line-height: 1.25; margin-bottom: 6px; }
+.jobs p { color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
+@media (min-width: 820px) { .jobs > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.proof { padding: 6px 18px; border-radius: var(--r-m); background: var(--sheet); box-shadow: var(--lift); }
+.proof > * { padding: 12px 0; }
+.proof > * + * { border-top: 1px solid var(--line); }
+.proof > li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.proof small { display: block; color: var(--ink-3); font-size: 0.875rem; }
+.proof b { font-weight: 600; }
+.proof b.ok { color: var(--ok); }
+.proof.pairs > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.proof.pairs > div:first-child { font-weight: 600; }
+.proof s { color: var(--ink-3); margin-right: 6px; }
+@media (max-width: 479px) { .proof > li > b:last-child { grid-column: 2; } }
+.steps.across li { align-content: start; grid-template-rows: auto 1fr; gap: 2px 14px; }
+.steps.across span { color: var(--ink-2); }
+@media (min-width: 820px) { .steps.across { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.plan { width: 100%; border-collapse: collapse; text-align: left; }
+.plan :is(th, td) { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.plan thead th { padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); color: var(--ink-3); font-size: 0.875rem; font-weight: 540; }
+.plan tbody th { width: 34%; font-weight: 600; }
+.plan td:last-child { color: var(--ink-3); }
+@media (max-width: 559px) { .plan { font-size: 0.875rem; line-height: 1.4; } .plan :is(th, td) { padding-right: 10px; } }
 .bot { display: grid; gap: 24px; align-items: center; padding: clamp(24px, 5vw, 48px); border-radius: var(--r-l); background: var(--ink); color: var(--on-ink); }
 .bot .lead { color: inherit; opacity: 0.82; }
 .bot .btn { background: var(--on-ink); color: var(--ink); justify-self: start; }
