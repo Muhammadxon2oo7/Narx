@@ -211,6 +211,8 @@ a.chip { text-decoration: none; }
 .mark.floor { left: var(--floor); }
 .mark.rec { left: var(--rec); width: 8px; height: 8px; top: 12px; border-radius: 50%; background: var(--ink-2); transform: translateX(-4px); }
 .mark.rec span { top: 31px; }
+/* Tor ekranda ikki yozuv ustma-ust tushmasin: biri chapga, biri o'ngga yoziladi. */
+@media (max-width: 559px) { .rail:has(.mark.rec) .mark.floor span { left: auto; right: 0; transform: none; } .mark.rec span { left: 0; transform: none; } }
 .slide { position: absolute; inset: 0; transform: translateX(var(--at)); pointer-events: none; }
 .knob { position: absolute; left: -20px; top: -6px; width: 40px; height: 44px; border-radius: 11px; background: var(--rest); box-shadow: 0 0 0 4px var(--sheet), 0 6px 16px rgb(0 0 0 / 0.2); transition: transform var(--press) ease-out, background-color var(--press); }
 .knob::before { content: ""; position: absolute; inset: 14px 14px; border-inline: 2px solid var(--sheet); opacity: 0.9; }

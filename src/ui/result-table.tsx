@@ -11,6 +11,8 @@ import { SaveView } from "./views";
 const PAGE = 50, PAIR = 4;
 const TONES: Tone[] = ["loss", "attention", "ok"];
 
+/** Aksiya ustunlari: bo'sh bo'lsa, qiymat noma'lum emas, taklifning o'zi yo'q. */
+const OFFER: ReadonlySet<MetricId> = new Set<MetricId>(["promo", "promoProfit", "times"]);
 /** Istalgan tahlil natijasi uchun bitta jadval: qidirish, saralash, tanlab solishtirish, yuklab olish. */
 export function ResultTable({ result: r, look, extra, base, real }: { result: Pick<Result, "id" | "columns" | "rows">; look: Look; /** Modulning o'z qiymatlari: manzilda qoladi. */ extra: [string, string][]; base: "/dokon" | "/namuna"; real: boolean }) {
   const t = useT();
@@ -30,7 +32,7 @@ export function ResultTable({ result: r, look, extra, base, real }: { result: Pi
   const pairing = l.pick.length > 0;
   const file = (kind: "xlsx" | "csv") => `/api/tahlil?${new URLSearchParams([["m", r.id], ["fayl", kind], ...extra, ...lookTo(l)])}`;
   const name = (x: Row) => x.product !== null ? <Link href={`${base}/${x.product}`} transitionTypes={["ichkari"]}>{x.title}</Link> : x.url ? <a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}</a> : <b>{x.title}</b>;
-  const cell = (x: Row, c: MetricId) => show(t, c, x.cells[c]) ?? <span className="none">{t("kpi.none")}</span>;
+  const cell = (x: Row, c: MetricId) => show(t, c, x.cells[c]) ?? <span className="none">{t(OFFER.has(c) && x.cells.promo === null ? "an.nooffer" : "kpi.none")}</span>;
   const heads = [{ key: "title" as const, n: false }, ...r.columns.map((key) => ({ key, n: isNumber(key) }))];
   return (
     <section className="stack resbox">
