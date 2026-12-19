@@ -1,8 +1,10 @@
 # Narxla
 
-Marketda sotadigan odam uchun bitta savolga javob: **shu tovarni qanchaga sotsam, foyda qoladi?**
+Marketda sotadigan odam uchun bitta savolga javob: **bozorga qarab, shu tovarga qancha narx qo'yay?**
 
-Sotuvchi tovar nomini va uni qanchaga olganini yozadi. Narxla eng past narxni, tavsiya narxni va pul qayerga ketishini ko'rsatadi. Chegirma yoki aksiyadan oldin foyda qoladimi, shuni aytadi. Do'kon ulansa, zarardagi tovarlarni topadi va Telegramda ogohlantiradi.
+Sotuvchi raqobatchilarini ko'rsatadi. Narxla ularning narxini yozib boradi, solishtiradi va aniq bitta narxni tavsiya qiladi. Raqobatchi arzonlashtirsa, Telegramda xabar beradi.
+
+Foyda hisobi yordamchi qism: komissiya, yetkazish, soliq va boshqa xarajatlarni ayirib, tavsiya narx zararga tushmasligini tekshiradi.
 
 Uzum do'koni kalit bilan ulanadi. Yandex Market, Wildberries, Ozon yoki boshqa joydagi tovarlar Excel yoki CSV jadvaldan qo'shiladi. Hammasi bitta ro'yxatda va bitta tahlilda turadi.
 
