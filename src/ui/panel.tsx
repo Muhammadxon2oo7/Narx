@@ -4,6 +4,7 @@ import { gapOf } from "@/core/portfolio";
 import { factorLine } from "@/i18n/factor";
 import { momentName, num, signed, type MessageKey, type Translator } from "@/i18n";
 import type { Move, Overview, Place } from "@/server/overview";
+import { Pic } from "./pic";
 import { Spark } from "./spark";
 
 export type Base = "/namuna" | "/dokon";
@@ -51,7 +52,7 @@ const Left = ({ t, o }: { t: Translator; o: Overview }) => o.left30 === null && 
 );
 
 /** Sotilayotgan tovarlarning o'xshashlaridan orqada qolgan joyi, har biriga bittadan. */
-export function Weak({ t, list, base }: { t: Translator; list: { id: number; title: string; place: number | null; known: number; factor: Factor }[]; base: Base }) {
+export function Weak({ t, list, base }: { t: Translator; list: { id: number; title: string; image: string | null; place: number | null; known: number; factor: Factor }[]; base: Base }) {
   return (
     <section className="sheet stack" aria-labelledby="xalaqit">
       <div className="head"><h2 id="xalaqit">{t("fx.home")}</h2><Link className="textbtn" href="/tahlil/omil">{t("shop.all")}</Link></div>
@@ -59,7 +60,7 @@ export function Weak({ t, list, base }: { t: Translator; list: { id: number; tit
       <ul className="weak">
         {list.map((x) => (
           <li key={x.id}>
-            <Link href={`${base}/${x.id}#omillar`} transitionTypes={["ichkari"]}><b>{x.title}</b><span>{factorLine(t, x.factor)}</span></Link>
+            <Link href={`${base}/${x.id}#omillar`} transitionTypes={["ichkari"]}><Pic src={x.image} /><span className="txt"><b>{x.title}</b><span>{factorLine(t, x.factor)}</span></span></Link>
             {x.place !== null && <small className="muted">{t("fx.place", { n: num(x.place), m: num(x.known + 1) })}</small>}
           </li>
         ))}

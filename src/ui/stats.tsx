@@ -3,16 +3,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { COST_KEYS, type CostKey } from "@/core/calc";
 import { dayName, num, pctNum, signed, times10 } from "@/i18n/format";
-import type { FoesView } from "@/server/foes";
-import type { MarketTypes } from "@/server/market-view";
 import type { ItemStat, Seller, Stats } from "@/server/stats";
-import type { KinShop, KinStanding } from "@/server/kin";
 import { Daily } from "./daily";
-import { FoeTable, Pressure } from "./foe-table";
 import { useT } from "./i18n";
-import { Shops } from "./kin-shops";
 import { Levels } from "./levels";
-import { MarketTypesView } from "./market";
 import { CopyButton, Parts, Som } from "./parts";
 import { Trend } from "./trend";
 
@@ -21,55 +15,24 @@ const round = (n: number) => Math.round(n / 100) * 100;
 const rough = (n: number) => Math.round(n / 1_000) * 1_000;
 const FIRST = 5;
 
-const VIEWS = ["raqobat", "savdo", "sinov"] as const;
-type StatsView = (typeof VIEWS)[number];
-interface Props { /** O'xshash tovarlar bo'yicha umumiy o'rni. Namunada yo'q. */ kin?: { standing: KinStanding; shops: KinShop[] } | null; stats: Stats; foes: FoesView; market: MarketTypes | null; base: "/dokon" | "/namuna"; view: StatsView }
+interface Props { stats: Stats; base: "/dokon" | "/namuna" }
 
-/** Uch savol, uch ekran: raqobatchilar nima qilyapti, savdodan nima qolyapti, narxni o'zgartirish nima berdi. */
+/** Savdo: nima sotildi, undan nima qoldi va narxni o'zgartirish nima berdi. */
 export function StatsScreen(p: Props) {
-  return p.view === "raqobat" ? <Foes {...p} /> : p.view === "savdo" ? <Sales {...p} /> : <Trials {...p} />;
+  // Narx hali o'zgarmagan do'konda sinov natijasi ham yo'q: bo'sh bo'lim chizilmaydi.
+  return <><Sales {...p} />{(p.stats.changes.length > 0 || p.stats.best.length > 0) && <Trials {...p} />}</>;
 }
-const TABS = ["savollar", ...VIEWS] as const;
+const TABS = ["savollar", "savdo"] as const;
 export function StatsNav({ view }: { view: (typeof TABS)[number] }) {
   const t = useT();
   return (
     <nav className="seg views" aria-label={t("stats.views")}>
-      {TABS.map((v) => <Link key={v} href={v === TABS[0] ? "/tahlil" : `/tahlil?b=${v}`} replace scroll={false} aria-current={v === view ? "page" : undefined}>{t(`stats.v.${v}`)}</Link>)}
+      {TABS.map((v) => <Link key={v} href={v === "savollar" ? "/tahlil" : `/tahlil?b=${v}`} replace scroll={false} aria-current={v === view ? "page" : undefined}>{t(`stats.v.${v}`)}</Link>)}
     </nav>
   );
 }
 
-const Tile = ({ label, value, tone = "", note }: { label: string; value: string; tone?: string; note: string }) => <li><div className="tile"><span>{label}</span><b className={tone}>{value}</b><span className="muted">{note}</span></div></li>;
-
-function Foes({ foes: f, kin, market, base }: Props) {
-  const t = useT();
-  if (f.watched === 0 && kin) return <Standing kin={kin} />;
-  if (f.watched === 0) {
-    return (
-      <div className="board">
-        <div><section className="sheet stack"><h2>{t("none.title")}</h2><p>{t("none.text")}</p><div><Link className="btn small" href={`${base}/tovarlar?f=bare`}>{t("none.go")}</Link></div></section></div>
-        {market && <div><MarketTypesView market={market} /></div>}
-      </div>
-    );
-  }
-  return (
-    <>
-      <ul className="tiles">
-        <Tile label={t("foe.k.gap")} value={f.gap === null ? t("kpi.none") : f.gap === 0 ? t("gap.same") : signed(f.gap)} tone={f.gap !== null && f.gap > 0 ? "attention" : ""} note={t(f.gap === null || f.gap === 0 ? "foe.k.gap.same" : f.gap > 0 ? "foe.k.gap.dear" : "foe.k.gap.cheap")} />
-        <Tile label={t("foe.k.down")} value={t("foe.times", { n: f.down })} note={t(f.since > 1 ? "foe.k.days" : "foe.k.days.new", { n: f.since })} />
-        <Tile label={t("foe.k.up")} value={t("foe.times", { n: f.up })} note={t(f.since > 1 ? "foe.k.days" : "foe.k.days.new", { n: f.since })} />
-        <Tile label={t("foe.k.watch")} value={num(f.foes.length)} note={t("foe.k.watch.text", { n: f.watched })} />
-      </ul>
-      <div className="board">
-        <div><FoeTable foes={f.foes} base={base} /></div>
-        <div>
-          <Pressure days={f.days} />
-          {market && <MarketTypesView market={market} />}
-        </div>
-      </div>
-    </>
-  );
-}
+export const Tile = ({ label, value, tone = "", note }: { label: string; value: string; tone?: string; note: string }) => <li><div className="tile"><span>{label}</span><b className={tone}>{value}</b><span className="muted">{note}</span></div></li>;
 
 function Sales({ stats, base }: Props) {
   const t = useT();
@@ -181,37 +144,6 @@ function Turnover({ stats, all, base }: { stats: Stats; all: { revenue: number; 
         {!open && all.sellers.length > 12 && <div><button type="button" className="btn soft small" onClick={() => setOpen(true)}>{t("shop.more", { n: num(all.sellers.length - 12) })}</button></div>}
         <p className="muted">{t(known ? "tv.note" : "tv.note.short")} {base === "/dokon" && <Link className="textbtn" href="/dokon/tannarx">{t("trend.missed.go")}</Link>}</p>
       </section>
-    </>
-  );
-}
-
-/** Hamma tovar bo'yicha o'rni: har omilda nechtasi orqada, teng va oldinda. */
-function Standing({ kin: { standing: s, shops } }: { kin: NonNullable<Props["kin"]> }) {
-  const t = useT();
-  return (
-    <>
-      <ul className="tiles">
-        <Tile label={t("st.leads")} value={t("st.of", { n: num(s.leads), m: num(s.goods) })} note={t("st.leads.text")} />
-        <Tile label={t("st.peers")} value={num(s.peers)} note={t("st.peers.text")} />
-        {s.week > 0 && <Tile label={t("st.week")} value={num(s.week)} note={t("st.week.text")} />}
-      </ul>
-      <section className="sheet stack" aria-labelledby="omilma">
-        <div className="head"><h2 id="omilma">{t("st.title")}</h2><Link className="textbtn" href="/tahlil/omil">{t("st.go")}</Link></div>
-        <p className="muted">{t("st.text", { n: num(s.goods) })}</p>
-        <ul className="keys" aria-hidden="true">{(["behind", "even", "ahead"] as const).map((k) => <li key={k}><i className={`bit ${k}`} />{t(`fx.state.${k}`)}</li>)}</ul>
-        <ul className="stand">
-          {s.factors.map((f) => (
-            <li key={f.id}>
-              <b>{t(`fx.${f.id}`)}</b>
-              <span className="shares" aria-hidden="true">{(["behind", "even", "ahead"] as const).map((k) => f[k] > 0 && <i key={k} className={`bit ${k}`} style={{ flexGrow: f[k] }}>{num(f[k])}</i>)}</span>
-              <span className="vh">{(["behind", "even", "ahead"] as const).map((k) => `${t(`fx.state.${k}`)}: ${num(f[k])}`).join(", ")}</span>
-              {f.groups > 0 && f.id !== "reviews" && f.id !== "stock" && <small className="muted">{t("st.proven", { what: t(`fx.better.${f.id}`), n: num(f.proven), m: num(f.groups) })}</small>}
-            </li>
-          ))}
-        </ul>
-        <p className="muted">{t("st.note")}</p>
-      </section>
-      <Shops list={shops} />
     </>
   );
 }

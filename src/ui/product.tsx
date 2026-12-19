@@ -19,7 +19,7 @@ import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
 import { DiscountCheck, PromoCheck, Times } from "./checks";
 import { useT } from "./i18n";
-import { Factors } from "./factors";
+import { NoKin } from "./factors";
 import { Fold } from "./fold";
 import { Danger } from "./forms";
 import { StateIcon } from "./icons";
@@ -31,6 +31,7 @@ import { PriceLine } from "./price-line";
 import { Race } from "./race";
 import { AdviceCard, Rivals } from "./rivals";
 import { Sources } from "./sources";
+import { Versus } from "./versus";
 
 const round = (n: number) => Math.round(n / 100) * 100;
 type Patch = Parameters<typeof saveItem>[1];
@@ -152,10 +153,11 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         <h1>{view.title}</h1>
         {view.siblings.length === 0 ? view.variant && <p className="muted">{view.variant}</p> : (
           <nav className="filters" aria-label={t("item.variants")}>
-            {view.siblings.map((s) => <Link className="chip" key={s.id} href={`${base}/${s.id}`} replace transitionTypes={["yon"]} aria-current={s.id === view.id ? "page" : undefined}><StateIcon state={s.state} />{s.variant ?? s.id}</Link>)}
+            {view.siblings.map((s) => <Link className="chip" key={s.id} href={`${base}/${s.id}`} replace transitionTypes={["yon"]} aria-current={s.id === view.id ? "page" : undefined}>{s.state !== "unknown" && <StateIcon state={s.state} />}{s.variant ?? s.id}</Link>)}
           </nav>
         )}
       </header>
+      {kin && kin.list.length > 0 && <Versus kin={kin} price={view.price} title={view.title} productId={view.id} demo={demo} />}
       <div className="decide">
         <div>
         <section className="sheet stack" style={{ gap: 20 }} aria-label={t("place.to")}>
@@ -192,9 +194,8 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           )}
         </div>
         <div>
-          {kin && kin.list.length > 0 && <Factors kin={kin} productId={view.id} demo={demo} />}
           <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />
-          {kin && kin.list.length === 0 && <Factors kin={kin} productId={view.id} demo={demo} />}
+          {kin && kin.list.length === 0 && <NoKin kin={kin} />}
           {/* Brendsiz tovar nomi bo'yicha topilmaydi: o'xshashlari ko'rsatilgan bo'lsa, bo'sh bo'lim chalg'itadi. */}
           {offers && (offers.list.length > 0 || !kin?.list.length) && <Offers productId={view.id} offers={offers} demo={demo} />}
           <section className="sheet folds">

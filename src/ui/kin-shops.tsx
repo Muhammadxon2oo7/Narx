@@ -4,6 +4,7 @@ import { useState } from "react";
 import { atLeast, num, signed } from "@/i18n/format";
 import type { KinBoard, KinGood, KinShop } from "@/server/kin";
 import { useT } from "./i18n";
+import { Pic } from "./pic";
 import { Head, SortSelect, sorted, useOrder, type Column } from "./table";
 
 type GoodKey = "title" | "orders" | "week" | "price" | "yours" | "gap";
@@ -18,12 +19,8 @@ const SHOPS: Column<ShopKey>[] = [
 ];
 const PAGE = 10, SHOPS_PAGE = 6;
 
-/** Raqobatchi qo'shilmagan do'konda ham ko'rinadi: o'xshash tovarni kim sotyapti va qancha buyurtma olgan. */
-export function KinBoards({ board }: { board: KinBoard }) {
-  return <><Goods list={board.goods} /><Shops list={board.shops} /></>;
-}
-
-function Goods({ list }: { list: KinGood[] }) {
+/** O'xshash tovarlar, yonida sizniki: rasmi, narxi va buyurtma soni. Raqobatchi qo'shilmagan do'konda ham ko'rinadi. */
+export function KinGoods({ list, base }: { list: KinBoard["goods"]; base: "/dokon" | "/namuna" }) {
   const t = useT();
   const [all, setAll] = useState(false);
   const { order, pick, setOrder } = useOrder(GOODS);
@@ -31,7 +28,6 @@ function Goods({ list }: { list: KinGood[] }) {
   return (
     <section className="stack tight" aria-labelledby="kb-tovar">
       <div className="head"><h2 id="kb-tovar">{t("kb.goods")}</h2><SortSelect columns={GOODS} order={order} setOrder={setOrder} /></div>
-      <p className="muted">{t("kb.goods.text")}</p>
       <div className="tablebox">
         <table className="table kb" role="table">
           <caption className="vh">{t("kb.goods")}</caption>
@@ -39,11 +35,11 @@ function Goods({ list }: { list: KinGood[] }) {
           <tbody role="rowgroup">
             {(all ? rows : rows.slice(0, PAGE)).map((x) => (
               <tr role="row" key={x.key}>
-                <th role="rowheader" scope="row"><a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}<small>{x.shop}</small></a></th>
+                <th role="rowheader" scope="row"><div className="duo"><Pic src={x.image} /><a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}<small>{x.shop}</small></a></div></th>
                 <td role="cell" className="n" data-l={t("kb.orders")}><b>{atLeast(x.orders)}</b></td>
                 <td role="cell" className="n" data-l={t("kb.week")}>{x.week === null ? <span className="none" aria-hidden="true" /> : num(x.week)}</td>
                 <td role="cell" className="n" data-l={t("kb.price")}>{num(x.price)}</td>
-                <td role="cell" className="wide" data-l={t("kb.yours")}><Link href={`/dokon/${x.yours.id}#omillar`} transitionTypes={["ichkari"]}>{x.yours.title}</Link><small>{num(x.yours.price)}{x.yours.orders !== null && `, ${t("offer.orders", { n: atLeast(x.yours.orders) })}`}</small></td>
+                <td role="cell" className="wide" data-l={t("kb.yours")}><div className="duo"><Pic src={x.yours.image} /><span><Link href={`${base}/${x.yours.id}#omillar`} transitionTypes={["ichkari"]}>{x.yours.title}</Link><small>{num(x.yours.price)}{x.yours.orders !== null && `, ${t("offer.orders", { n: atLeast(x.yours.orders) })}`}</small></span></div></td>
                 <td role="cell" className="n" data-l={t("g.gap")}>{x.gap === 0 ? t("gap.same") : <span className={x.gap > 0 ? "attention" : ""}>{signed(x.gap)}</span>}</td>
               </tr>
             ))}

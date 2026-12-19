@@ -1,52 +1,39 @@
 "use client";
-import { num, times10, atLeast, momentName, type Translator } from "@/i18n/format";
-import { factorLine } from "@/i18n/factor";
-import { ENOUGH_PEERS, type Factor } from "@/core/factors";
+import { num, times10, atLeast, type Translator } from "@/i18n/format";
+import type { Factor } from "@/core/factors";
 import type { KinView } from "@/server/kin";
 import { useT } from "./i18n";
 import { StateIcon } from "./icons";
-import { Row } from "./offers";
 
 const TONE = { behind: "attention", even: "unknown", ahead: "ok" } as const;
 
-/** Sotuvga nima ta'sir qilyapti: tovar shu bo'limdagi o'xshashlari bilan yonma-yon. */
-export function Factors({ kin, productId, demo }: { kin: KinView; productId: number; demo: boolean }) {
+/** O'xshashi topilmagan tovar: nega solishtirilmagani va nima kutish kerakligi. */
+export function NoKin({ kin }: { kin: KinView }) {
   const t = useT();
-  const { own, found: f, list } = kin;
-  const first = f.factors.find((x) => x.id === f.first);
-  const seen = list.map((o) => o.seen_at).sort().at(-1);
-  const head = (text: string) => <section className="sheet stack" aria-labelledby="omillar"><div className="stack tight"><h2 id="omillar">{t("fx.title")}</h2><p className="muted">{text}</p></div></section>;
-  if (list.length === 0) return head(t(!kin.looked ? "fx.wait" : own ? "fx.none" : "fx.nopage"));
+  return <section className="sheet stack tight" aria-labelledby="omillar"><h2 id="omillar">{t("vs.title")}</h2><p className="muted">{t(!kin.looked ? "fx.wait" : kin.own ? "fx.none" : "fx.nopage")}</p></section>;
+}
+
+/** Sotuvga nima ta'sir qilyapti: tovar ko'p sotilganlarining va qolganlarining o'rtachasi bilan. */
+export function FactorTable({ kin }: { kin: KinView }) {
+  const t = useT();
+  const { own, found: f } = kin;
   return (
-    <section className="sheet stack" aria-labelledby="omillar">
-      <div className="stack tight">
-        <h2 id="omillar">{t("fx.title")}</h2>
-        <p className="muted">{t("fx.lead", { n: num(list.length) })} {f.place !== null && f.leaders > 0 && t("fx.lead.place", { n: num(f.place), m: num(f.known + 1) })}</p>
-      </div>
-      {f.leaders === 0 ? <p className="muted">{f.known >= ENOUGH_PEERS ? t("fx.zero", { n: num(f.known) }) : t("fx.few", { n: num(f.known) })}</p> : (
-        <>
-          <p className="finding">{first ? <><b>{t(`fx.first.${first.id}`)}</b> {factorLine(t, first)}.{first.id !== "stock" && ` ${t(first.proven ? "fx.proven" : "fx.unproven")}`}</> : t(f.leads ? "fx.leads" : "fx.fine")}</p>
-          <Strip kin={kin} t={t} />
-          <table className="fx">
-            <caption className="vh">{t("fx.title")}</caption>
-            <thead><tr><th scope="col">{t("fx.col")}</th><th scope="col">{t("fx.own")}</th><th scope="col">{t("fx.top")}</th><th scope="col">{t("fx.rest")}</th></tr></thead>
-            <tbody>
-              <tr>
-                <th scope="row"><span>{t("fx.orders")}</span></th>
-                <td>{own?.orders == null ? t("g.unknown") : atLeast(own.orders)}{own?.week ? <small>{t("fx.week", { n: num(own.week) })}</small> : null}</td>
-                <td>{atLeast(f.topOrders!)}</td><td />
-              </tr>
-              {f.factors.filter((x) => x.top !== null).map((x) => <Line key={x.id} x={x} t={t} />)}
-            </tbody>
-          </table>
-        </>
-      )}
-      <p className="muted">{t("fx.note")}{seen && ` ${t("offer.when", { when: momentName(t.lang, seen) }).replace(/^./, (c) => c.toUpperCase())}.`}</p>
-      <details>
-        <summary>{t("fx.list")} {num(list.length)}</summary>
-        <div className="body stack"><p className="muted">{t("fx.list.text")}</p><ul className="rivals">{list.map((o) => <li key={o.id}><Row productId={productId} o={o} demo={demo} /></li>)}</ul></div>
-      </details>
-    </section>
+    <>
+      <Strip kin={kin} t={t} />
+      <table className="fx">
+        <caption className="vh">{t("fx.title")}</caption>
+        <thead><tr><th scope="col">{t("fx.col")}</th><th scope="col">{t("fx.own")}</th><th scope="col">{t("fx.top")}</th><th scope="col">{t("fx.rest")}</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span>{t("fx.orders")}</span></th>
+            <td>{own?.orders == null ? "" : atLeast(own.orders)}</td>
+            <td>{atLeast(f.topOrders!)}</td><td />
+          </tr>
+          {f.factors.filter((x) => x.top !== null).map((x) => <Line key={x.id} x={x} t={t} />)}
+        </tbody>
+      </table>
+      <p className="muted">{t("fx.note")}</p>
+    </>
   );
 }
 

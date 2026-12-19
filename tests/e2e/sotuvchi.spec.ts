@@ -18,7 +18,10 @@ async function enter(page: Page, n: number) {
 /** Cheksiz harakat (kutish belgisi) hisobga kirmaydi. Holat qayta so'raladi: harakat qaytadan boshlansa, eski `finished` va'dasi hech qachon bajarilmaydi. */
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.effect?.getTiming().iterations === Infinity || a.playState !== "running"));
 
-test.beforeEach(({ page }) => {
+/** Bitta nuqtali rasm: sinov marketning rasm serveriga so'rov yubormaydi. */
+const DOT = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+test.beforeEach(async ({ page }) => {
+  await page.route("https://images.uzum.uz/**", (r) => r.fulfill({ contentType: "image/png", body: DOT }));
   page.on("pageerror", (e) => { throw e; });
   page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text())) throw new Error(m.text()); });
 });
@@ -439,7 +442,9 @@ test("tahlil: namunada haftalik natija, narx natijasi va kun tanlash ishlaydi; y
   await day.focus();
   await day.press("ArrowLeft");
   expect(await day.getAttribute("aria-valuetext")).not.toBe(before);
+  // Eski havola ham ishlaydi: narx sinovi endi savdo sahifasida.
   await page.goto("/tahlil?b=sinov");
+  await expect(page).toHaveURL(/b=savdo/);
   await expect(page.getByRole("heading", { name: "Narx o\u02BBzgarishlari" })).toBeVisible();
   await enter(page, 10);
   await page.goto("/tahlil?b=raqobat");
@@ -541,7 +546,8 @@ test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovar
   await page.goto("/namuna/1");
   await page.getByText("Bozorda narxlar").click();
   await expect(page.locator("details[open]").filter({ hasText: "Bozorda narxlar" })).toContainText("Statistika qo\u02BBmitasining ochiq ma\u02BClumoti");
-  await page.goto("/tahlil?b=raqobat");
+  await page.goto("/namuna/bozor");
+  await page.getByText("Davlat statistikasi").click();
   await expect(page.getByRole("heading", { name: "Sizdagi tovar turlari bozorda" })).toBeVisible();
 });
 
@@ -726,7 +732,7 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/namuna/tovarlar", "/namuna/bozor", "/tahlil", "/tahlil?b=raqobat", "/tahlil?b=savdo", "/tahlil?b=sinov", "/tahlil/orin", "/tahlil/foyda?t=1,2", "/tahlil/import?narx=45&soni=200", "/tahlil/eski-narx", "/tahlil/lugat", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/dokon/ulash?y=kalit", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/namuna/tovarlar", "/namuna/bozor", "/namuna/bozor?k=oxshash", "/namuna/bozor?k=dokonlar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/foyda?t=1,2", "/tahlil/import?narx=45&soni=200", "/tahlil/eski-narx", "/tahlil/lugat", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/dokon/ulash?y=kalit", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path === "/kalkulyator") {
@@ -734,6 +740,8 @@ for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/
       await page.getByLabel("Bittasini qanchaga oldingiz?").fill("90000");
     }
     for (const s of await page.locator("summary").all()) await s.click();
+    // Oxirgi bosishdan keyin sahifa siljigan bo'ladi: yopishib turgan sarlavha ostidagi havola kichik deb o'lchanmasin.
+    await page.evaluate(() => scrollTo(0, 0));
     await settled(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -746,6 +754,8 @@ test("qulaylik va eniga siljish: egasining ekranlari", async ({ page }) => {
   for (const path of ["/dokon", "/dokon/tovarlar", "/dokon/bozor", "/dokon/tannarx", "/dokon/raqobatchilar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/xarid", "/sozlamalar", "/dokon/ulash?m=other"]) {
     await page.goto(path);
     for (const s of await page.locator("summary").all()) await s.click();
+    // Oxirgi bosishdan keyin sahifa siljigan bo'ladi: yopishib turgan sarlavha ostidagi havola kichik deb o'lchanmasin.
+    await page.evaluate(() => scrollTo(0, 0));
     await settled(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
     const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
