@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { momentName, translator } from "@/i18n";
+import { currentLang, owner } from "@/server/web";
+import { feePack } from "@/tariffs";
+import { Account, PrefsForm, Unplug } from "@/ui/forms";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: translator(await currentLang())("settings.title") };
+}
+export default async function SettingsPage() {
+  const t = translator(await currentLang());
+  const o = await owner();
+  const shops = o?.repo.shops() ?? [];
+  return (
+    <div className="wrap stack" style={{ gap: 24 }}>
+      <h1>{t("settings.title")}</h1>
+      {!o ? (
+        <section className="sheet stack">
+          <h2>{t("connect.login")}</h2><p>{t("connect.login.text")}</p>
+          <div className="row"><Link className="btn" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div>
+        </section>
+      ) : (
+        <div className="duo">
+          <section className="sheet stack" style={{ gap: 20 }}><h2>{t("settings.prefs")}</h2><PrefsForm user={o.user} fees={feePack()} /></section>
+          <div className="stack">
+            <section className="sheet stack">
+              <h2>{t("settings.shops")}</h2>
+              {shops.map((s) => (
+                <div className="stack tight" key={s.id}>
+                  <b>{s.name}</b>
+                  {s.synced_at && <span className="muted">{t("shop.updated", { when: momentName(t.lang, s.synced_at) })}</span>}
+                  <div><Unplug id={s.id} name={s.name} /></div>
+                </div>
+              ))}
+              <div><Link className="btn soft small" href="/dokon/ulash">{t("connect.submit")}</Link></div>
+            </section>
+            <section className="sheet"><Account /></section>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
