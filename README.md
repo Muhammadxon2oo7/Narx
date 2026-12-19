@@ -26,8 +26,11 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Narx chizig'i | Narxni surasiz, foyda yoki zarar shu zahoti o'zgaradi |
 | Chegirma va aksiya | Foyda qoladimi, avvalgi foydani olish uchun necha barobar ko'p sotish kerak |
 | Do'konim | Zarar, foyda kam, joyida: tovarlar holat bo'yicha, 30 kunlik taxminiy foyda |
+| Raqobatchilar va tavsiya | Raqobatchi narxini yozib boradi, uch qoida bo'yicha tavsiya beradi, hech qachon eng past narxdan tushmaydi |
+| Tahlil | Kunlik foyda, eng ko'p pul qoldirgan va zarar keltirgan tovarlar, narx o'zgarishining natijasi |
+| Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi |
 | Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
-| Telegram bot | Xuddi shu hisob suhbatda, xavf bo'lsa xabar |
+| Telegram bot | Xuddi shu hisob suhbatda, raqobatchi havolasini qabul qiladi, tavsiya va xavf haqida yozadi |
 
 Uch xil yozuvda: o'zbekcha lotin, o'zbekcha kirill, rus tili.
 
