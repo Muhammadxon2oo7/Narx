@@ -34,7 +34,7 @@ interface Props {
 export function MarketScreen({ t, base, rows, foes, kin, standing, market, k, q }: Props) {
   const find = typeof q === "string" ? q.slice(0, 120) : "";
   const has = { oxshash: kin.goods.length > 0, kuzatuv: true, dokonlar: kin.shops.length > 0 || foes.watched > 0 };
-  const view: MarketTab = VIEWS.find((v) => v === k && has[v]) ?? (find || rows.length > 0 || !has.oxshash ? "kuzatuv" : "oxshash");
+  const view: MarketTab = VIEWS.find((v) => v === k && has[v]) ?? (find || !has.oxshash ? "kuzatuv" : "oxshash");
   const tabs = VIEWS.filter((v) => has[v]);
   return (
     <>

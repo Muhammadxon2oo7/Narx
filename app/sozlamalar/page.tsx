@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   const o = await me();
   const shops = o?.shops ?? [];
   return (
-    <div className="wrap stack" style={{ gap: 24 }}>
+    <div className="wrap stack page">
       <h1>{t("settings.title")}</h1>
       {!o ? (
         <section className="sheet stack">

@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text())) throw new Error(m.text()); });
 });
 
-test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos, reja tayyor emasligi yozilgan", async ({ page }) => {
+test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero")).toContainText("marketlarda sotadigan tadbirkorlar uchun");
   const n = (s: string) => Number(s.replace(/\D/g, ""));
@@ -46,7 +46,6 @@ test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos, reja tayyor em
   // Bosh sahifadagi panel namuna do'konning o'zi: sonlari ham bir xil.
   const tiles = await page.locator(".window .tile b").allInnerTexts();
   await expect(page.locator(".proof .loss")).toContainText("zarar");
-  await expect(page.locator("#reja")).toContainText("hali ishlamaydi");
   await page.locator(".hero").getByRole("link", { name: "Namuna do\u02BBkonni ko\u02BBrish" }).click();
   await expect(page).toHaveURL(/namuna$/);
   await expect(page.locator(".tile b")).toHaveText(tiles.map((x) => new RegExp(x.replace(/\s+/g, "\\s*"))));
@@ -60,6 +59,9 @@ test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos, reja tayyor em
 
 test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page }) => {
   await page.goto("/kalkulyator");
+  // Boshqa sahifaning uslubi shaklga tegib, maydonni siqib qo'ymasin: maydon qog'ozning deyarli butun enini oladi.
+  const [field, sheet] = [await page.getByLabel("Qanday tovar?").boundingBox(), await page.locator(".calc > .ask").boundingBox()];
+  expect(field!.width).toBeGreaterThan(sheet!.width * 0.8);
   await page.getByLabel("Qanday tovar?").fill("termos");
   await page.getByRole("button", { name: /^Termos/ }).click();
   await page.getByLabel("Bittasini qanchaga oldingiz?").pressSequentially("58000");

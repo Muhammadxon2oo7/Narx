@@ -22,7 +22,7 @@ export default async function Alerts() {
   await freshDemo();
   const list = own ?? demoAlerts(lang);
   return (
-    <div className="wrap stack" style={{ gap: 24 }}>
+    <div className="wrap stack page">
       {!real && <DemoBanner t={t} />}
       <h1>{t("alerts.title")}</h1>
       {list.length === 0 ? (

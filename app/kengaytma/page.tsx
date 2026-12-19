@@ -13,8 +13,8 @@ export default async function ExtensionPage() {
   const known = await api.devices();
   const list = known ?? [];
   return (
-    <div className="wrap stack" style={{ gap: 24 }}>
-      <header className="stack tight"><h1>{t("extp.title")}</h1><p className="lead">{t("extp.lead")}</p></header>
+    <div className="wrap stack page">
+      <header className="pagehead"><h1>{t("extp.title")}</h1><p className="muted">{t("extp.lead")}</p></header>
       <div className="duo">
         <section className="sheet stack" style={{ gap: 24 }}>
           <ol className="steps">

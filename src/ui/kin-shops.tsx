@@ -35,11 +35,11 @@ export function KinGoods({ list, base }: { list: KinBoard["goods"]; base: "/doko
           <tbody role="rowgroup">
             {(all ? rows : rows.slice(0, PAGE)).map((x) => (
               <tr role="row" key={x.key}>
-                <th role="rowheader" scope="row"><div className="duo"><Pic src={x.image} /><a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}<small>{x.shop}</small></a></div></th>
+                <th role="rowheader" scope="row"><div className="twin"><Pic src={x.image} /><a href={x.url} target="_blank" rel="noreferrer noopener">{x.title}<small>{x.shop}</small></a></div></th>
                 <td role="cell" className="n" data-l={t("kb.orders")}><b>{atLeast(x.orders)}</b></td>
                 <td role="cell" className="n" data-l={t("kb.week")}>{x.week === null ? <span className="none" aria-hidden="true" /> : num(x.week)}</td>
                 <td role="cell" className="n" data-l={t("kb.price")}>{num(x.price)}</td>
-                <td role="cell" className="wide" data-l={t("kb.yours")}><div className="duo"><Pic src={x.yours.image} /><span><Link href={`${base}/${x.yours.id}#omillar`} transitionTypes={["ichkari"]}>{x.yours.title}</Link><small>{num(x.yours.price)}{x.yours.orders !== null && `, ${t("offer.orders", { n: atLeast(x.yours.orders) })}`}</small></span></div></td>
+                <td role="cell" className="wide" data-l={t("kb.yours")}><div className="twin"><Pic src={x.yours.image} /><span><Link href={`${base}/${x.yours.id}#omillar`} transitionTypes={["ichkari"]}>{x.yours.title}</Link><small>{num(x.yours.price)}{x.yours.orders !== null && `, ${t("offer.orders", { n: atLeast(x.yours.orders) })}`}</small></span></div></td>
                 <td role="cell" className="n" data-l={t("g.gap")}>{x.gap === 0 ? t("gap.same") : <span className={x.gap > 0 ? "attention" : ""}>{signed(x.gap)}</span>}</td>
               </tr>
             ))}

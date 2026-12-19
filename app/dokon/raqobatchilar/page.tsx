@@ -14,9 +14,9 @@ export default async function RivalTable() {
   if (!known || known.shops.length === 0) redirect("/dokon/ulash");
   const t = translator(await currentLang());
   return (
-    <div className="wrap stack" style={{ gap: 20 }}>
+    <div className="wrap stack page">
       <Link className="textbtn" transitionTypes={["orqaga"]} href="/dokon">{t("back")}</Link>
-      <header className="stack tight"><h1>{t("rcsv.title")}</h1><p className="lead">{t("rcsv.lead")}</p></header>
+      <header className="pagehead"><h1>{t("rcsv.title")}</h1><p className="muted">{t("rcsv.lead")}</p></header>
       <section className="sheet stack" style={{ gap: 24 }}>
         <ol className="steps">
           {([1, 2, 3] as const).map((n) => <li key={n}><b>{t(`rcsv.s${n}`)}</b><span className="muted">{t(`rcsv.s${n}.text`)}</span></li>)}

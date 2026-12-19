@@ -139,7 +139,7 @@ export function AskEnter() {
 
   if (now.at === "other") return <section className="sheet wait" aria-live="polite"><Choose from={now.from} to={now.to} busy={busy} go={() => { setBusy(true); void asking({ agree: true }).then((r) => { setBusy(false); take(r ?? { at: "down" }); }); }} /></section>;
   if (now.at === "wait" || now.at === "busy") return (
-    <section className="sheet ask" aria-busy={now.at === "busy"}>
+    <section className="sheet login" aria-busy={now.at === "busy"}>
       <div className="stack">
         <h1>{t("ask.title")}</h1>
         <p>{t("ask.text")}</p>

@@ -13,13 +13,19 @@ import { currentLang, me } from "@/server/web";
 import { shopName } from "@/sources/registry";
 import { Places, Tiles } from "@/ui/panel";
 import { PriceMap } from "@/ui/price-map";
+import { Versus } from "@/ui/versus";
 
 type Props = { searchParams: Promise<{ h?: string | string[]; l?: string | string[] }> };
 /** Namuna do'kondagi tovar raqamlari: zararda sotilayotgani, raqobatchisi juda arzoni va chizmadagi misol. */
 const LOSING = 1, CHEAP = 3, KETTLE = 2;
 /** Misoldagi tovarga bozorga qaramasdan qo'yilgan ikki narx. Oqibatini hisob aytadi. */
 const HIGH = 530_000, LOW = 370_000;
-const PLAN = ["uzum", "table", "olx"] as const;
+
+/** Yonma-yon misol: o'xshashlari ko'p va rasmi bor tovar. Bunday tovar bo'lmasa, bo'lim chiqmaydi. */
+function facing(shop: ReturnType<typeof demoShop>) {
+  const all = shop.products.flatMap((p) => { const kin = shop.kin(p); return kin?.own?.image && kin.list.length >= 4 && kin.list[0]!.image && kin.list[0]!.orders ? [{ p, kin }] : []; });
+  return all.sort((x, y) => Number(y.kin.found.first !== null) - Number(x.kin.found.first !== null) || y.kin.list.length - x.kin.list.length)[0] ?? null;
+}
 
 /** Bosh sahifa: narxni taxminan qo'yish nimaga olib keladi va bozorga qarab qanday qo'yiladi. Misoldagi hamma son namuna do'konning o'z hisobidan chiqadi. */
 export default async function Home({ searchParams }: Props) {
@@ -41,6 +47,7 @@ export default async function Home({ searchParams }: Props) {
   const prices = [...new Set(shops.map((r) => r.price))];
   const view = demoPage(lang);
   const day = dayName(lang, demoDay());
+  const pair = facing(shop);
   const sources = [...Map.groupBy(shop.rivals, (r) => shopName(sourceOf(r.url)!))].map(([name, list]) => [name, list.length] as const).sort((x, y) => y[1] - x[1]);
   return (
     <div className="wrap home">
@@ -61,6 +68,14 @@ export default async function Home({ searchParams }: Props) {
           )}
         </section>
       </div>
+
+      {pair && (
+        <section className="section" aria-labelledby="yonma-yon">
+          <div className="stack tight"><h2 id="yonma-yon">{t("home.vs")}</h2><p className="lead">{t("home.vs.text")}</p></div>
+          <Versus kin={pair.kin} title={pair.p.title} price={pair.p.price} productId={pair.p.id} demo />
+          <div className="row between"><p className="muted">{t("home.vs.note")}</p><Link className="textbtn" href="/namuna/bozor" transitionTypes={["yon"]}>{t("home.vs.more")}</Link></div>
+        </section>
+      )}
 
       <section className="section" aria-labelledby="panel">
         <div className="stack tight"><h2 id="panel">{t("home.panel")}</h2><p className="lead">{t("home.panel.text")}</p></div>
@@ -129,18 +144,6 @@ export default async function Home({ searchParams }: Props) {
           </section>
         )}
       </div>
-
-      <section className="section" id="reja">
-        <div className="stack tight">
-          <h2>{t("home.plan")}</h2>
-          <p className="lead">{t("home.plan.text")}</p>
-        </div>
-        <table className="plan">
-          <thead><tr><th scope="col">{t("home.plan.market")}</th><th scope="col">{t("home.plan.now")}</th><th scope="col">{t("home.plan.next")}</th></tr></thead>
-          <tbody>{PLAN.map((k) => <tr key={k}><th scope="row">{t(`home.plan.${k}`)}</th><td>{t(`home.plan.${k}.now`)}</td><td>{t(`home.plan.${k}.next`)}</td></tr>)}</tbody>
-        </table>
-        <p className="muted">{t("home.plan.note")}</p>
-      </section>
 
       <section className="section">
         <h2>{t("home.faq")}</h2>

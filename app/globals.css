@@ -544,12 +544,6 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .steps.across li { align-content: start; grid-template-rows: auto 1fr; gap: 2px 14px; }
 .steps.across span { color: var(--ink-2); }
 @media (min-width: 820px) { .steps.across { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
-.plan { width: 100%; border-collapse: collapse; text-align: left; }
-.plan :is(th, td) { padding: 14px 16px 14px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
-.plan thead th { padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); color: var(--ink-3); font-size: 0.875rem; font-weight: 540; }
-.plan tbody th { width: 34%; font-weight: 600; }
-.plan td:last-child { color: var(--ink-3); }
-@media (max-width: 559px) { .plan { font-size: 0.875rem; line-height: 1.4; } .plan :is(th, td) { padding-right: 10px; } }
 .bot { display: grid; gap: 24px; align-items: center; padding: clamp(24px, 5vw, 48px); border-radius: var(--r-l); background: var(--ink); color: var(--on-ink); }
 .bot .lead { color: inherit; opacity: 0.82; }
 .bot .btn { background: var(--on-ink); color: var(--ink); justify-self: start; }
@@ -632,7 +626,7 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .sellers .what > a { display: inline-block; padding-block: 3px; margin-block: -3px; }
 .pic { position: relative; display: grid; place-items: center; flex: none; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 10px; background: var(--sunk); color: var(--ink-3); } .pic.s { width: 42px; } .pic.m { width: 100%; } .pic.l { width: 100%; border-radius: var(--r-m); }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fade var(--quick) ease both; } .pic svg { width: 22px; height: 22px; opacity: 0.6; } .pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
-.duo { display: flex; gap: 12px; align-items: flex-start; text-align: left; } .duo > :not(.pic) { min-width: 0; }
+.twin { display: flex; gap: 12px; align-items: flex-start; text-align: left; } .twin > :not(.pic) { min-width: 0; }
 .what.pictured { grid-template-columns: 42px minmax(0, 1fr); gap: 0 12px; align-items: start; } .face { position: relative; grid-row: 1 / span 3; } .face .mark-of { position: absolute; right: -5px; bottom: -5px; padding: 2px; border-radius: 50%; background: var(--sheet); display: grid; }
 .weak li > a:has(.pic) { display: flex; gap: 12px; align-items: center; } .weak .txt { min-width: 0; display: block; } .weak .txt > span { color: var(--warn); font-size: 0.9375rem; } .weak a > .txt { color: inherit; font-size: inherit; } .weak a > .pic { color: var(--ink-3); } .weak .txt small { display: block; color: var(--ink-2); font-size: 0.9375rem; }
 
@@ -819,11 +813,11 @@ dl.promise { display: grid; gap: 14px; max-width: 68ch; } dl.promise dt { font-w
 .ranks .spark.wide + small { grid-column: 1 / -1; text-align: left; }
 
 /* Telegram orqali kirish */
-.ask { display: grid; gap: 28px; align-items: center; max-width: 760px; margin: clamp(16px, 6vh, 72px) auto; }
-.ask .btn { justify-self: start; }
+.login { display: grid; gap: 28px; align-items: center; max-width: 760px; margin: clamp(16px, 6vh, 72px) auto; }
+.login .btn { justify-self: start; }
 .asknum { display: grid; gap: 4px; } .asknum b { font-size: 3.5rem; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .askqr { display: none; gap: 10px; margin: 0; max-width: 220px; } .askqr svg { width: 100%; aspect-ratio: 1; border-radius: var(--r-m); background: #fff; } .askqr path { fill: #000; }
-@media (min-width: 760px) { .ask { grid-template-columns: minmax(0, 1fr) 220px; } .askqr { display: grid; } }
+@media (min-width: 760px) { .login { grid-template-columns: minmax(0, 1fr) 220px; } .askqr { display: grid; } }
 /* Tor telefonda qidiruv va kirish yonma-yon tursa, nomning yozuvi yashirinadi: belgi qoladi, til tugmasi chetga chiqmaydi. */
 @media (max-width: 429px) { .top .wrap:has(.signin):has(.find) .brand { font-size: 0; gap: 0; } }
 .signin { white-space: nowrap; }
