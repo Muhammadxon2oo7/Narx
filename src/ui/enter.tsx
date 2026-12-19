@@ -33,7 +33,8 @@ export function TelegramEnter() {
     const hash = new URLSearchParams(location.hash.slice(1));
     const initData = hash.get("tgWebAppData");
     const enter = initData ? post("/api/tg", { initData, dark: isDark(hash.get("tgWebAppThemeParams")) }) : Promise.resolve(false);
-    void enter.then((ok) => (ok ? location.replace("/dokon") : setFailed(true)));
+    const to = new URLSearchParams(location.search).get("to") ?? "";
+    void enter.then((ok) => (ok ? location.replace(/^\/dokon\/\d{1,12}$/.test(to) ? to : "/dokon") : setFailed(true)));
   }, []);
   return (
     <section className="sheet wait" aria-live="polite">

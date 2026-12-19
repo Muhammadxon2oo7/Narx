@@ -58,6 +58,20 @@ test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
   await expect(page.locator(".answer .big")).toContainText(/50\u00A00|49\u00A09/);
 });
 
+test("eng katta va eng kichik summada sahifa yiqilmaydi", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Krossovka" }).click();
+  const cost = page.getByLabel("Bittasini qanchaga oldingiz?");
+  await cost.fill("99999999999");
+  await expect(page.getByText("Narx juda katta chiqdi")).toBeVisible();
+  await cost.fill("600000000");
+  await expect(page.locator(".answer .big")).toBeVisible();
+  await page.getByLabel("Narxni surib ko\u02BBring").press("End");
+  await cost.fill("1");
+  await expect(page.locator(".answer .big")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("til almashsa sahifa va html belgisi ham almashadi", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Ўзбекча" }).click();

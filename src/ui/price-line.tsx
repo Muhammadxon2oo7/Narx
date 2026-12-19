@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { breakdown, type CostInputs } from "@/core/calc";
+import { MAX_SOM } from "@/core/money";
 import { verdictOf } from "@/core/scenarios";
 import { pct } from "@/i18n/format";
 import { useT } from "./i18n";
@@ -75,5 +76,5 @@ export function PriceLine({ inputs, floor, suggested, value, onChange }: { input
 function range(floor: number, top: number, value: number) {
   const step = (n: number) => Math.round(n / 100) * 100;
   const min = step(Math.max(0, Math.min(floor * 0.7, value * 0.92)));
-  return { min, max: Math.max(min + 1_000, step(Math.max(top * 1.18, value * 1.08))) };
+  return { min, max: Math.min(MAX_SOM, Math.max(min + 1_000, step(Math.max(top * 1.18, value * 1.08)))) };
 }

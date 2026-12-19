@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { MAX_SOM } from "@/core/money";
 import { db } from "@/db";
 import type { Lang } from "@/db/repo";
 import { isLang, type MessageKey } from "@/i18n";
@@ -92,10 +93,10 @@ export async function saveSettings(values: z.infer<typeof Settings>): Promise<Ou
 
 const day = z.iso.date();
 const ItemPatch = z.object({
-  cost: z.int().min(1).max(999_999_999),
+  cost: z.int().min(1).max(MAX_SOM),
   litres: z.int().min(1).max(10_000).nullable(),
   category_id: z.int().nullable(),
-  old_price: z.int().min(1).max(999_999_999).nullable(),
+  old_price: z.int().min(1).max(MAX_SOM).nullable(),
   discount_start: day.nullable(),
 }).partial().strict();
 

@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, type ReactNode } from "react";
 import { COST_KEYS, type Breakdown, type CostKey } from "@/core/calc";
+import { MAX_SOM } from "@/core/money";
 import type { ItemState } from "@/core/portfolio";
 import { num, pct } from "@/i18n/format";
 import { useT } from "./i18n";
@@ -28,7 +29,7 @@ export function StateTag({ state }: { state: ItemState }) {
   );
 }
 
-const digits = (s: string) => s.replace(/[^\d]/g, "").slice(0, 9);
+const digits = (s: string) => s.replace(/\D/g, "").slice(0, 9);
 
 /** Pul maydoni: yozilayotganda mingliklar ajratiladi, kursor joyida qoladi. */
 export function MoneyInput({ id, value, onChange, invalid, describedBy, name }: { id?: string; name?: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean; describedBy?: string }) {
@@ -48,7 +49,7 @@ export function MoneyInput({ id, value, onChange, invalid, describedBy, name }: 
           const el = e.currentTarget;
           const right = el.value.slice(el.selectionStart ?? 0).replace(/\D/g, "").length;
           const d = digits(el.value);
-          onChange(d === "" ? null : Number(d));
+          onChange(d === "" ? null : Math.min(Number(d), MAX_SOM));
           requestAnimationFrame(() => {
             let pos = el.value.length;
             for (let seen = 0; pos > 0 && seen < right; pos--) if (/\d/.test(el.value[pos - 1]!)) seen++;
