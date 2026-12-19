@@ -287,10 +287,13 @@ li + li > .item, li + li > .many { border-top: 1px solid var(--line); }
 .todo > li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px 14px; padding: 14px 0; }
 .todo > li + li { border-top: 1px solid var(--line); }
 .todo > li:first-child { padding-top: 0; } .todo > li:last-child { padding-bottom: 0; }
-.todo p > * { display: block; }
-.todo p > a { width: fit-content; max-width: 100%; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; }
-.todo p > b { font-weight: 600; }
-.todo p > span { color: var(--ink-3); font-size: 0.9375rem; }
+.todo p > *, .todo div > a, .todo div > b, .todo div > span { display: block; }
+.todo dl { display: grid; max-width: 330px; margin-top: 4px; font-size: 0.9375rem; }
+.todo dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.todo dt { color: var(--ink-3); } .todo dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.todo :is(p, div) > a { width: fit-content; max-width: 100%; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; }
+.todo :is(p, div) > b { font-weight: 600; }
+.todo :is(p, div) > span { color: var(--ink-3); font-size: 0.9375rem; }
 .todo .btn { grid-column: 2; justify-self: start; }
 @media (min-width: 640px) { .todo > li { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; } .todo .mark-of { align-self: start; } .todo .btn { grid-column: 3; } }
 
@@ -300,7 +303,7 @@ li + li > .item, li + li > .many { border-top: 1px solid var(--line); }
 .folds summary { gap: 12px; }
 .folds summary h2 { font-size: 1.0625rem; flex: none; max-width: 60%; }
 .folds .value { margin-left: auto; color: var(--ink-3); font-weight: 480; font-size: 0.9375rem; text-align: right; min-width: 0; overflow-wrap: anywhere; }
-.folds .value.loss { color: var(--bad); }
+.folds .value.loss { color: var(--bad); } .folds .value.attention { color: var(--warn); }
 .inner { border-top: 0; }
 .inner > summary { justify-content: flex-start; gap: 12px; min-height: 44px; font-weight: 520; color: var(--ink-2); }
 .why { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid var(--line); }

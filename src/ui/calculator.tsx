@@ -141,6 +141,7 @@ function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes
               <h2 className="legend">{t("res.suggest")}</h2>
               <Som n={best.price} className="mid" live />
               <p className="muted">{t("res.suggest.note", { profit: t.som(breakdown(inputs, best.price).profit) })}</p>
+              <div><CopyButton value={best.price} /></div>
             </div>
           )}
         </div>
@@ -152,7 +153,7 @@ function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes
           <details><summary>{t("cut.title")}</summary><div className="body"><DiscountCheck inputs={inputs} price={shown} /></div></details>
           <details><summary>{t("promo.title")}</summary><div className="body"><PromoCheck inputs={inputs} price={shown} floor={floor.price} /></div></details>
         </div>
-        <div className="row between"><p className="muted">{t("res.advice")}</p><div className="row"><CopyButton value={shown} />{code && <ShareButton code={code} text={t("card.price", { price: t.som(shown) })} />}</div></div>
+        <div className="row between"><p className="muted">{t("res.advice")}</p><div className="row">{shown !== best?.price && <CopyButton value={shown} />}{code && <ShareButton code={code} text={t("card.price", { price: t.som(shown) })} />}</div></div>
       </section>
     </>
   );

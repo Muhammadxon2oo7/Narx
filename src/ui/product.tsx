@@ -73,7 +73,11 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   /** Arzonlashtirish tavsiya qilinsa, buning narxi ham aytiladi: shuncha foyda uchun qancha ko'p sotish kerak. */
   const dearer = (to: number) => {
     const times = inputs && to < view.price ? comparePrices(inputs, view.price, to).salesTimes10 : null;
-    return times !== null && times > 10 ? <Times n={times} /> : null;
+    if (times === null || times <= 10) return null;
+    // Sotuvi ma'lum bo'lsa, barobar emas, dona aytiladi: uni tekshirib ko'rish oson.
+    const sold = view.sold30 ?? 0;
+    const need = Math.ceil((sold * breakdown(inputs!, view.price).profit) / breakdown(inputs!, to).profit);
+    return sold > 0 && times <= 100 ? <span>{t("cut.count", { a: num(sold), b: num(need) })}</span> : <Times n={times} />;
   };
   const needCost = !cost;
   // Tannarxi yo'q tovarda forma birinchi turadi va yozish paytida joyidan qimirlamaydi.
@@ -145,7 +149,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
             </Fold>
             {!formFirst && <Fold title={t("item.data")} value={view.cost === null ? t("item.cost.none") : t("item.cost.value", { price: t.som(view.cost) })}>{data}</Fold>}
             {view.history.length > 0 && <Fold title={t("item.history")} value={low === high ? t("item.history.same", { price: t.som(low) }) : t("item.history.span", { low: num(low), high: num(high) })}><History days={view.history} floor={floor?.ok ? floor.price : null} /></Fold>}
-            <Fold title={t("old.title")} open={risky} tone={risky ? "loss" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
+            <Fold title={t("old.title")} open={risky} tone={risky ? "attention" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
           </section>
           <p className="muted">{t("res.advice")}</p>
         </div>
@@ -212,7 +216,7 @@ function OldPrice({ view, demo, save }: { view: ProductView; demo: boolean; save
   const [old, setOld] = useState(view.shownOldPrice);
   const [start, setStart] = useState(view.discountStart ?? guess ?? "");
   const check = checkOldPrice(days, view.price, old, start || null);
-  const tone = { too_high: "loss", fits: "ok", fits_so_far: "attention", start_unknown: "", no_history: "", not_shown: "" }[check.status];
+  const tone = { too_high: "attention", fits: "ok", fits_so_far: "attention", start_unknown: "", no_history: "", not_shown: "" }[check.status];
   const vars = { lowest: check.lowest === null ? "" : t.som(check.lowest), n: check.daysSeen, day: "lowestDay" in check ? dayName(t.lang, check.lowestDay) : "" };
   return (
     <div className="stack">
@@ -228,7 +232,7 @@ function OldPrice({ view, demo, save }: { view: ProductView; demo: boolean; save
         {!demo && <div><button className="btn small soft">{t("save")}</button></div>}
       </form>
       <div className={`verdict ${tone}`} role="status">
-        <b>{tone && <StateIcon state={tone as "loss" | "ok" | "attention"} />}{t(`old.${check.status}`)}</b>
+        <b>{tone && <StateIcon state={tone as "ok" | "attention"} />}{t(`old.${check.status}`)}</b>
         <span>{t(`old.${check.status}.text`, vars)}</span>
       </div>
       {old !== null && <p className="muted">{t("old.law")}</p>}

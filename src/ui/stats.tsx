@@ -91,7 +91,7 @@ export function StatsScreen({ stats, base }: { stats: Stats; base: "/dokon" | "/
 
 function MonthView({ month, base }: { month: Month; base: string }) {
   const t = useT();
-  const { revenue, left, sold, missed, parts, items, markets, main } = month;
+  const { revenue, left, sold, missed, parts, items, markets, main, mainShare } = month;
   const losing = items.filter((i) => i.kept < 0).length;
   const name = (k: CostKey) => t(`part.${k}`).replace(/^./, (x) => x.toLowerCase());
   // Tovarning o'zi doim eng katta bo'lak: u yangilik emas, undan keyingisi aytiladi.
@@ -114,7 +114,7 @@ function MonthView({ month, base }: { month: Month; base: string }) {
         </section>
         <section className="sheet stack">
           <h2>{t("stats.items")}</h2>
-          <p>{[main > 0 && items.length > 3 && t("stats.items.main", { n: main }), losing > 0 && t("stats.items.loss", { n: losing })].filter(Boolean).join(" ")}</p>
+          <p>{[main > 0 && items.length > 3 && t("stats.items.main", { n: main, p: pctNum(mainShare * 100) }), losing > 0 && t("stats.items.loss", { n: losing })].filter(Boolean).join(" ")}</p>
           <Items items={items} base={base} />
         </section>
       </div>
@@ -140,19 +140,19 @@ function MonthView({ month, base }: { month: Month; base: string }) {
 /** Uzunligi pulga teng ustunlar: kim ko'p keltirishi o'qimasdan ko'rinadi. Zarar qilganlari doim ro'yxatda. */
 function Items({ items, base }: { items: ItemStat[]; base: string }) {
   const t = useT();
-  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<readonly number[]>([]);
   // Foyda va zarar alohida turadi: bir tomonga o'sgan ikki xil ustun solishtirib bo'lmaydi.
   const good = items.filter((i) => i.kept >= 0);
   const bad = items.filter((i) => i.kept < 0).reverse();
-  const shown = [...(all ? good : good.slice(0, FIRST)), ...(all ? bad : bad.slice(0, 3))];
+  const groups = [{ list: good, first: FIRST }, { list: bad, first: 3 }];
   const most = Math.max(...items.map((i) => Math.abs(i.kept)), 1);
   return (
     <>
-      {[shown.filter((i) => i.kept >= 0), shown.filter((i) => i.kept < 0)].map((part, k) => part.length > 0 && (
+      {groups.map(({ list, first }, k) => list.length > 0 && (
         <div className="stack tight" key={k}>
           {k === 1 && <h3>{t("stats.items.bad")}</h3>}
           <ul className="ranks">
-            {part.map((i) => (
+            {(open.includes(k) ? list : list.slice(0, first)).map((i) => (
               <li key={i.id}>
                 <Link className="who" href={`${base}/${i.id}`} transitionTypes={["ichkari"]}>{i.title}</Link>
                 <Som n={rough(i.kept)} className={`sum ${i.kept < 0 ? "loss" : ""}`} />
@@ -161,9 +161,9 @@ function Items({ items, base }: { items: ItemStat[]; base: string }) {
               </li>
             ))}
           </ul>
+          {!open.includes(k) && list.length > first && <div><button type="button" className="btn soft small" onClick={() => setOpen([...open, k])}>{t("shop.more", { n: num(list.length - first) })}</button></div>}
         </div>
       ))}
-      {!all && shown.length < items.length && <div><button type="button" className="btn soft small" onClick={() => setAll(true)}>{t("shop.more", { n: num(items.length - shown.length) })}</button></div>}
     </>
   );
 }
