@@ -86,16 +86,17 @@ export function Places({ t, places, base }: { t: Translator; places: Place[]; ba
 }
 
 /** Eng ko'p foyda keltirayotgan tovarlar: ulushi ustunda, yo'nalishi chiziqda. */
-export function Tops({ t, tops, base }: { t: Translator; tops: { id: number; title: string; kept: number; sold: number; share: number; trend: number[] }[]; base: Base }) {
-  const most = Math.max(...tops.map((x) => x.kept), 1);
+export function Tops({ t, tops, base, bySold = false }: { /** Tannarx yozilmagan: foyda emas, sotuv soni bo'yicha. */ bySold?: boolean; t: Translator; tops: { id: number; title: string; kept: number; sold: number; share: number; trend: number[] }[]; base: Base }) {
+  const size = (x: (typeof tops)[number]) => (bySold ? x.sold : x.kept);
+  const most = Math.max(...tops.map(size), 1);
   return (
     <section className="sheet stack" aria-labelledby="tops">
-      <div className="head"><h2 id="tops">{t("tops.title")}</h2><Link className="textbtn" href="/tahlil/foyda">{t("shop.all")}</Link></div>
+      <div className="head"><h2 id="tops">{t(bySold ? "tops.sold" : "tops.title")}</h2><Link className="textbtn" href={bySold ? `${base}/tovarlar` : "/tahlil/foyda"}>{t("shop.all")}</Link></div>
       <ul className="tops">
         {tops.map((x) => (
           <li key={x.id}>
-            <Link href={`${base}/${x.id}`} transitionTypes={["ichkari"]}><span>{x.title}</span><Spark values={x.trend} tone="yours" /><b>{num(Math.round(x.kept / 1_000) * 1_000)}</b></Link>
-            <i aria-hidden="true"><i style={{ width: `${(x.kept / most) * 100}%` }} /></i>
+            <Link href={`${base}/${x.id}`} transitionTypes={["ichkari"]}><span>{x.title}</span><Spark values={x.trend} tone="yours" /><b>{bySold ? t("pcs", { n: num(x.sold) }) : num(Math.round(x.kept / 1_000) * 1_000)}</b></Link>
+            <i aria-hidden="true"><i style={{ width: `${(size(x) / most) * 100}%` }} /></i>
           </li>
         ))}
       </ul>

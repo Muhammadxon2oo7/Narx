@@ -25,7 +25,7 @@ export default async function ExtensionPage() {
         <div className="stack">
           <section className="sheet stack">
             <h2>{t("extp.code")}</h2>
-            {known ? <DeviceCode /> : <><p>{t("connect.login.text")}</p><div><Link className="btn small" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div></>}
+            {known ? <DeviceCode /> : <><p>{t("connect.login.text")}</p><div><Link className="btn small" href="/kirish">{t("ask.go")}</Link></div></>}
             {list.length > 0 && (
               <ul className="rivals">
                 {list.map((d) => (

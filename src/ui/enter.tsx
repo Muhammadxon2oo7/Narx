@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "./i18n";
 import { Art, Loader } from "./icons";
 import { inTelegram, isDark, tell } from "./telegram";
@@ -71,6 +71,94 @@ export function TelegramEnter() {
           {step.at === "failed" && <Link className="btn soft" href="/">{t("notfound.home")}</Link>}
         </>
       )}
+    </section>
+  );
+}
+
+const still = () => () => {};
+/** Botdan kelgan havolada belgi bor. Belgisiz ochilsa, kirish shu yerning o'zidan boshlanadi. */
+export function Enter() {
+  const token = useSyncExternalStore(still, () => location.hash.length > 1, () => null);
+  return token === null ? <section className="sheet wait" /> : token ? <LinkEnter /> : <AskEnter />;
+}
+
+interface Waiting { code: number; link: string; qr: { path: string; size: number } }
+type Asking = { at: "busy" } | { at: "down" } | { at: "expired" } | { at: "full" } | { at: "other"; from: string; to: string } | ({ at: "wait" } & Waiting);
+async function asking(body: { start?: boolean; agree?: boolean }): Promise<Asking | "in" | null> {
+  try {
+    const r = await fetch("/api/kirish/telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.status === 202) return { at: "wait", ...((await r.json()) as Waiting) };
+    if (r.status === 409) { const b = (await r.json()) as { full?: true; from: string; to: string }; return b.full ? { at: "full" } : { at: "other", from: b.from, to: b.to }; }
+    return r.ok ? "in" : r.status === 401 ? { at: "expired" } : null;
+  } catch {
+    return null;
+  }
+}
+const home = () => (new URLSearchParams(location.search).get("to") === "ulash" ? "/dokon/ulash?y=kalit" : "/dokon");
+
+/** Telegram orqali kirish: odam botda shu yerdagi raqamni tanlaydi, sahifa esa o'zi ochiladi. */
+export function AskEnter() {
+  const t = useT();
+  const [now, setNow] = useState<Asking>({ at: "busy" });
+  const [busy, setBusy] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const take = (r: Asking | "in" | null, start = false) => {
+    if (r === "in") location.replace(home());
+    // Bir marta aloqa uzilsa, kutish davom etadi: odam Telegramda turgan bo'lishi mumkin.
+    else if (r) setNow(r);
+    else if (start) setNow({ at: "down" });
+  };
+  const begin = async () => {
+    setBusy(true);
+    take(await asking({ start: true }), true);
+    setBusy(false);
+  };
+  useEffect(() => {
+    let live = true;
+    void asking({ start: true }).then((r) => { if (live) take(r, true); });
+    return () => { live = false; };
+  }, []);
+  const waiting = now.at === "wait";
+  useEffect(() => {
+    if (!waiting) return;
+    let live = true, asked = false;
+    const look = async () => {
+      if (asked || document.hidden) return;
+      asked = true;
+      const r = await asking({});
+      asked = false;
+      if (live) take(r);
+    };
+    const id = setInterval(look, 2_000);
+    // Telegramdan qaytgan zahoti, navbatni kutmasdan.
+    document.addEventListener("visibilitychange", look);
+    return () => { live = false; clearInterval(id); document.removeEventListener("visibilitychange", look); };
+  }, [waiting]);
+  const ended = now.at === "expired" || now.at === "down" || now.at === "full";
+  useEffect(() => { if (ended) title.current?.focus(); }, [ended]);
+
+  if (now.at === "other") return <section className="sheet wait" aria-live="polite"><Choose from={now.from} to={now.to} busy={busy} go={() => { setBusy(true); void asking({ agree: true }).then((r) => { setBusy(false); take(r ?? { at: "down" }); }); }} /></section>;
+  if (now.at === "wait" || now.at === "busy") return (
+    <section className="sheet ask" aria-busy={now.at === "busy"}>
+      <div className="stack">
+        <h1>{t("ask.title")}</h1>
+        <p>{t("ask.text")}</p>
+        <p className="asknum"><span>{t("ask.code")}</span><b>{now.at === "wait" ? now.code : "\u00A0"}</b></p>
+        {now.at === "wait" ? <a className="btn" href={now.link} target="_blank" rel="noreferrer">{t("ask.go")}</a> : <span className="btn" aria-hidden="true">{t("ask.go")}</span>}
+        <p className="muted" role="status">{now.at === "wait" ? t("ask.wait") : ""}</p>
+      </div>
+      <figure className="askqr">
+        {now.at === "wait" ? <svg viewBox={`-2 -2 ${now.qr.size + 4} ${now.qr.size + 4}`} role="img" aria-label={t("ask.qr")} shapeRendering="crispEdges"><path d={now.qr.path} /></svg> : <svg viewBox="0 0 1 1" aria-hidden="true" />}
+        <figcaption className="muted">{t("ask.qr")}</figcaption>
+      </figure>
+    </section>
+  );
+  return (
+    <section className="sheet wait" aria-live="polite">
+      <Art kind="broken" />
+      <h1 tabIndex={-1} ref={title}>{t(`ask.${now.at}`)}</h1>
+      <p>{t(`ask.${now.at}.text`)}</p>
+      {now.at === "full" ? <Link className="btn" href="/sozlamalar">{t("nav.settings")}</Link> : <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => void begin()}>{t("ask.again")}</button>}
     </section>
   );
 }

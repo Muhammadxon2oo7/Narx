@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { dayName, num, signed } from "@/i18n/format";
 import type { SeriesDay } from "@/server/stats";
@@ -31,10 +32,11 @@ export function short(t: ReturnType<typeof useT>, n: number): string {
  * Asosiy grafik: foyda, savdo yoki sotilgan son, kunma-kun. Ustun shu kunning o'zi, chiziq 7 kunlik o'rtacha, belgi narx o'zgargan kun.
  * Kun sichqoncha, barmoq yoki klaviatura bilan tanlanadi.
  */
-export function Trend({ days: all, marks }: { days: SeriesDay[]; marks: Mark[] }) {
+export function Trend({ days: all, marks, costs }: { days: SeriesDay[]; marks: Mark[]; /** Tannarx yoziladigan sahifa. */ costs?: string }) {
   const t = useT();
   const id = useId();
-  const [metric, setMetric] = useState<Metric>("sum");
+  // Sotuvning yarmidan ko'pida tannarx yo'q bo'lsa, foyda chizig'i yolg'on gapirardi: savdodan boshlanadi.
+  const [metric, setMetric] = useState<Metric>(() => (all.reduce((s, d) => s + d.missed * 2 - d.sold, 0) > 0 ? "revenue" : "sum"));
   const [span, setSpan] = useState<number>(Math.min(30, all.length));
   const [picked, setPicked] = useState<number | null>(null);
   const days = all.slice(-span);
@@ -42,6 +44,7 @@ export function Trend({ days: all, marks }: { days: SeriesDay[]; marks: Mark[] }
   const line = days.map((_, i) => { const part = all.slice(Math.max(0, from + i - SMOOTH + 1), from + i + 1); return part.reduce((s, d) => s + d[metric], 0) / part.length; });
   const sum = (list: SeriesDay[]) => list.reduce((s, d) => s + d[metric], 0);
   const total = sum(days);
+  const missed = days.reduce((s, d) => s + d.missed, 0);
   // O'sish kunlik o'rtachadan: oldingi davr biroz qisqa bo'lsa ham solishtiriladi, yarmidan kami ko'rilgan bo'lsa aytilmaydi.
   const prior = all.slice(Math.max(0, from - days.length), from);
   const [now, was] = [total / days.length, prior.length * 10 >= days.length * 8 ? sum(prior) / prior.length : 0];
@@ -78,6 +81,7 @@ export function Trend({ days: all, marks }: { days: SeriesDay[]; marks: Mark[] }
           </span>
         )}
       </div>
+      {metric === "sum" && missed > 0 && <p className="muted">{t("trend.missed", { n: num(missed), m: num(days.reduce((s, d) => s + d.sold, 0)) })} {costs && <Link className="textbtn" href={costs}>{t("trend.missed.go")}</Link>}</p>}
       <div className="chart">
         <div className="grid" aria-hidden="true">{lines(low, high).map((v) => <i key={v} className={v === 0 ? "zero" : ""} style={{ top: `${y(v)}%` }}><small>{short(t, v)}</small></i>)}</div>
         <div className="cols" aria-hidden="true">{days.map((d, k) => <i key={d.day} className={`${d[metric] < 0 ? "minus" : ""} ${k === i ? "on" : ""}`} style={{ left: `${(k / days.length) * 100}%`, width: `${100 / days.length}%`, top: `${y(Math.max(d[metric], 0))}%`, height: `${(Math.abs(d[metric]) / size) * 100}%` }} />)}</div>

@@ -104,6 +104,12 @@ const Gap = ({ bp }: { bp: number | null }) => {
   return bp === 0 ? <>{t("gap.same")}</> : <span className={bp > 0 ? "attention" : ""}>{signed(bp)}<span className="vh"> {t(bp > 0 ? "gap.dearer" : "gap.cheaper")}</span></span>;
 };
 
+/** Uzumda yozilgan jami sotuv. 30 kunlikdan farq qilmasa, takrorlanmaydi. */
+const All = ({ n, than }: { n: number | null; than: number | null }) => {
+  const t = useT();
+  return n !== null && n > (than ?? 0) ? <small>{t("g.all", { n: num(n) })}</small> : null;
+};
+
 /** Holat belgisi foydani bildiradi. Bozordagi o'rni alohida ustunda, ikkalasi aralashmaydi. */
 const Mark = ({ state }: { state: RowView["state"] }) => {
   const t = useT();
@@ -134,7 +140,7 @@ function One({ g, i, base, place = false, kind = false }: { g: GroupView; i: Row
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={gap(i)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} base={base} /></td>
       <td role="cell" className="n" data-l={t("g.profit")}>{i.profit === null ? <span className="none">{t("g.unknown")}</span> : <span className={i.profit < 0 ? "loss" : ""}>{num(i.profit)}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.sold")}>{i.sold30 === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(i.sold30) })}{!kind && g.trend && <Spark values={g.trend} />}</td>
+      <td role="cell" className="n" data-l={t("g.sold")}>{i.sold30 === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(i.sold30) })}<All n={i.soldAll} than={i.sold30} />{!kind && g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );
 }
@@ -175,7 +181,7 @@ function Many({ g, open, onOpen }: { g: GroupView; open: boolean; onOpen: () => 
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={most(g.items.map(gap), Math.max)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}>{tips > 0 ? <button type="button" className="textbtn" onClick={onOpen}>{t("g.tips", { n: tips })}</button> : <span className="none">{t("g.unknown")}</span>}</td>
       <td role="cell" className="n" data-l={t("g.profit")}>{span(profit) === null ? <span className="none">{t("g.unknown")}</span> : <span className={profit.some((p) => p !== null && p < 0) ? "loss" : ""}>{span(profit)}</span>}</td>
-      <td role="cell" className="n" data-l={t("g.sold")}>{sold === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(Number(sold)) })}{g.trend && <Spark values={g.trend} />}</td>
+      <td role="cell" className="n" data-l={t("g.sold")}>{sold === null ? <span className="none">{t("g.unknown")}</span> : t("pcs", { n: num(Number(sold)) })}<All n={most(g.items.map((i) => i.soldAll), (...l) => l.reduce((a, b) => a + b, 0))} than={sold === null ? null : Number(sold)} />{g.trend && <Spark values={g.trend} />}</td>
     </tr>
   );
 }

@@ -9,7 +9,7 @@ import { currentLang, me, THEME } from "@/server/web";
 import { I18n } from "@/ui/i18n";
 import { Met } from "@/ui/met";
 import { Mark } from "@/ui/icons";
-import { LangSwitch, Search, Side, Start, Tabs, TopNav } from "@/ui/nav";
+import { LangSwitch, Search, Side, SignIn, Start, Tabs, TopNav } from "@/ui/nav";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,6 +49,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const unseen = known?.unseen ?? 0;
   // Server javob bermasa, odam kirgan-kirmagani noma'lum: menyusi almashib ketmasin. Do'koni yo'q odamga namuna ko'rinadi.
   const guest = known === null || known?.shops.length === 0;
+  const member = known === undefined || (known !== null && !known.user.guest);
   const shop = known?.shops.length === 1 ? known.shops[0]!.name : t("nav.shop");
   const jar = await cookies();
   const theme = jar.get(THEME)?.value;
@@ -65,6 +66,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
               <span className="push" />
               <Search guest={guest} />
               <Start guest={guest} />
+              {!member && <SignIn />}
               <LangSwitch />
             </div>
           </header>

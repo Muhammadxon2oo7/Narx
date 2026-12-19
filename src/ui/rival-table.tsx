@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { gapOf } from "@/core/portfolio";
-import { momentName, num, signed } from "@/i18n/format";
+import { atLeast, momentName, num, signed, times10 } from "@/i18n/format";
 import type { RivalRow } from "@/server/overview";
 import { useT } from "./i18n";
 import { Art } from "./icons";
 import { Head, SortSelect, sorted, useOrder, type Column } from "./table";
 
 const PAGE = 20;
-type Key = "seller" | "title" | "price" | "change" | "yours" | "gap" | "seen";
+type Key = "seller" | "title" | "price" | "change" | "yours" | "gap" | "orders" | "seen";
 const COLUMNS: Column<Key>[] = [
   { key: "seller", label: "m.seller", first: "up" },
   { key: "title", label: "g.title", first: "up" },
@@ -17,6 +17,7 @@ const COLUMNS: Column<Key>[] = [
   { key: "change", label: "m.change", n: true, first: "up" },
   { key: "yours", label: "g.price", n: true },
   { key: "gap", label: "m.gap", n: true },
+  { key: "orders", label: "m.orders", n: true },
   { key: "seen", label: "m.seen", n: true },
 ];
 const FILTERS = { cheaper: (r) => r.price < r.yours, down: (r) => r.was !== null && r.price < r.was, up: (r) => r.was !== null && r.price > r.was, stale: (r) => !r.fresh, out: (r) => !r.inStock } as const satisfies Record<string, (r: RivalRow) => boolean>;
@@ -33,7 +34,8 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
   const [shown, setShown] = useState(PAGE);
   const { order, pick, setOrder } = useOrder(COLUMNS);
   const shifted = rows.some((r) => r.was !== null);
-  const columns = shifted ? COLUMNS : COLUMNS.filter((c) => c.key !== "change");
+  const counted = rows.some((r) => r.orders !== null);
+  const columns = COLUMNS.filter((c) => (c.key !== "change" || shifted) && (c.key !== "orders" || counted));
   const needle = useDeferredValue(text.trim().toLowerCase());
   const recent = [...rows].sort((a, b) => ((a.was === null ? "" : a.changedAt!) < (b.was === null ? "" : b.changedAt!) ? 1 : -1));
   const list = sorted(recent.filter((r) => (!filter || FILTERS[filter](r)) && (!needle || `${r.seller} ${r.title} ${r.variant ?? ""}`.toLowerCase().includes(needle))), order, value);
@@ -65,6 +67,7 @@ export function RivalTable({ rows, base, find = "" }: { find?: string; rows: Riv
                     {shifted && <td role="cell" className="n" data-l={t("m.change")}>{moved === null ? <span className="none">{t("m.same")}</span> : <>{signed(moved)}<small>{t("m.was", { price: num(r.was!) })}</small></>}</td>}
                     <td role="cell" className="n" data-l={t("g.price")}>{num(r.yours)}</td>
                     <td role="cell" className="n" data-l={t("m.gap")}>{gap === 0 ? t("gap.same") : <span className={gap > 0 ? "attention" : ""}>{signed(gap)}</span>}</td>
+                    {counted && <td role="cell" className="n" data-l={t("m.orders")}>{r.orders === null ? <span className="none">{t("g.unknown")}</span> : atLeast(r.orders)}{(r.week ?? r.rating) !== null && <small>{r.week !== null ? t("m.week", { n: num(r.week) }) : t("offer.rating", { n: times10(r.rating!) })}</small>}</td>}
                     <td role="cell" className="n" data-l={t("m.seen")}>{momentName(t.lang, r.seenAt)}<small>{t(`m.by.${r.source}`)}</small></td>
                   </tr>
                 );

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { watchOffer, type Outcome } from "../../app/actions";
-import { momentName, num } from "@/i18n/format";
+import { atLeast, momentName, num, times10 } from "@/i18n/format";
 import type { OffersView, OfferView } from "@/server/offers";
 import { useT } from "./i18n";
 import { Som } from "./parts";
@@ -20,11 +20,15 @@ export function Offers({ productId, offers, demo }: { productId: number; offers:
     return () => clearInterval(id);
   }, [waiting, router]);
   const same = offers.list.filter((o) => o.same), alike = offers.list.filter((o) => !o.same);
+  // Bitta sotuvchi bo'lsa, uni eng ko'p deb aytib bo'lmaydi.
+  const counted = same.filter((o) => o.orders && o.inStock && !o.odd).sort((a, b) => b.orders! - a.orders! || a.price - b.price);
+  const top = counted.length > 1 ? counted[0]! : null;
   return (
     <section className="sheet stack" aria-labelledby="dokonlarda">
       <div className="stack tight">
         <h2 id="dokonlarda">{t("offer.title")}</h2>
         <p className="muted">{offers.alias && <>{t("offer.alias", { name: offers.alias })} </>}{offers.list.length > 0 ? t("offer.lead", { n: num(new Set(offers.list.map((o) => o.shop)).size) }) : offers.looked < offers.shops ? t("offer.wait") : t("offer.none", { n: num(offers.shops) })}</p>
+        {top && <p className="finding">{t("offer.top", { shop: top.shop, n: atLeast(top.orders!), price: t.som(top.price) })}</p>}
       </div>
       {same.length > 0 && <ul className="rivals">{same.map((o) => <li key={o.id}><Row productId={productId} o={o} demo={demo} /></li>)}</ul>}
       {alike.length > 0 && (
@@ -41,7 +45,7 @@ function Row({ productId, o, demo }: { productId: number; o: OfferView; demo: bo
   const t = useT();
   const [pending, start] = useTransition();
   const [error, setError] = useState<Outcome["error"]>();
-  const signs = [t("offer.when", { when: momentName(t.lang, o.seen_at) }), !o.inStock && t("offer.out"), o.reviews ? t("offer.reviews", { n: num(o.reviews) }) : false, o.odd && t("offer.odd")].filter(Boolean).join(", ");
+  const signs = [t("offer.when", { when: momentName(t.lang, o.seen_at) }), !o.inStock && t("offer.out"), o.orders ? t("offer.orders", { n: atLeast(o.orders) }) : false, o.week ? t("offer.week", { n: num(o.week) }) : false, o.rating ? t("offer.rating", { n: times10(o.rating) }) : false, o.reviews ? t("offer.reviews", { n: num(o.reviews) }) : false, o.odd && t("offer.odd")].filter(Boolean).join(", ");
   return (
     <div className="row between offer" aria-busy={pending}>
       <a className="who" href={o.url} target="_blank" rel="noreferrer noopener">{o.shop}<small>{o.title}</small><small>{signs}</small></a>

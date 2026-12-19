@@ -133,6 +133,13 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const aim = ruled ? (advice.kind === "move" || (advice.kind === "below_floor" && state === "loss") ? advice.price : null) : (best?.price ?? null);
   const base = demo ? "/namuna" : "/dokon";
   const last = proof?.last ?? null;
+  // Uzumning o'zi yozgan sonlar. Yo'g'i aytilmaydi.
+  const facts = [
+    view.sold30 !== null && t("item.sold.month", { n: num(view.sold30) }),
+    view.soldAll !== null && view.soldAll > (view.sold30 ?? 0) && t("item.sold.all", { n: num(view.soldAll) }),
+    Boolean(view.returnedAll) && t("item.sold.back", { n: num(view.returnedAll!) }),
+    view.rating !== null && t("offer.rating", { n: times10(view.rating) }),
+  ].filter(Boolean) as string[];
   return (
     <>
       <header className="pagehead">
@@ -153,6 +160,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
             <div><dt>{t("item.low")}</dt><dd>{lowest === null ? <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
             <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <Som n={Math.abs(now.profit)} /> : <span className="unknown">{t("item.low.none")}</span>}</dd></div>
           </dl>
+          {facts.length > 0 && <p className="muted">{facts.join(", ").replace(/^./, (c) => c.toUpperCase())}.</p>}
           {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
           {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
           {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}

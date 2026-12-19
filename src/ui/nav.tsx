@@ -97,6 +97,13 @@ export function Start({ guest }: { guest: boolean }) {
   return guest && APP.test(path) && path !== "/dokon/ulash" ? <Link className="btn small start" href="/dokon/ulash" transitionTypes={["yon"]}>{t("shop.demo.connect")}</Link> : null;
 }
 
+/** Telegram akkaunti ochilmagan brauzerda hamma sahifada turadi: botda ulangan do'kon shu yo'l bilan saytda ham ochiladi. */
+export function SignIn() {
+  const t = useT();
+  const path = usePathname();
+  return path === "/kirish" || path === "/tg" ? null : <Link className="btn soft small signin" href="/kirish" transitionTypes={["yon"]}>{t("ask.nav")}</Link>;
+}
+
 /** Ish joyidan tashqarida yuqoridagi qisqa menyu. */
 export function TopNav({ guest }: { guest: boolean }) {
   const t = useT();

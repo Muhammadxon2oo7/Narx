@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { encodeShare } from "../../src/core/share";
+import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -651,6 +652,34 @@ const initData = (id: number, name: string) => {
   return new URLSearchParams(p).toString();
 };
 
+test("botda ulangan do'kon saytda ham ochiladi: Telegramda raqam tanlanadi, sahifa o'zi kiradi", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Kirish" }).click();
+  await expect(page).toHaveURL(/kirish$/);
+  const link = page.getByRole("link", { name: "Telegram orqali kirish" });
+  await expect(link).toHaveAttribute("href", /^https:\/\/t\.me\/sinov_bot\?start=a-/);
+  const code = Number(await page.locator(".asknum b").innerText());
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // Sahifa yangilansa, o'sha raqam turadi: odam Telegramdan qaytganda adashmaydi.
+  await page.reload();
+  await expect(page.locator(".asknum b")).toHaveText(String(code));
+  const ask = (await link.getAttribute("href"))!.split("start=a-")[1]!;
+  expect(execFileSync("node_modules/.bin/tsx", ["tests/e2e/tasdiq.ts", ask, String(code)], { encoding: "utf8" })).toBe("ok");
+  await page.waitForURL("**/dokon");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Kirish" })).toHaveCount(0);
+});
+
+test("kirmagan odamning telefonida tepadagi tugmalar ekrandan chiqib ketmaydi", async ({ page }) => {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/", "/namuna", "/kirish"]) {
+      await page.goto(path);
+      const box = (await page.getByRole("banner").getByRole("button", { name: /Рус/ }).boundingBox())!;
+      expect(box.x + box.width, `${width} ${path}`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("begona havola ochiq akkauntni jim almashtirmaydi", async ({ page }) => {
   await enter(page, 4);
   const session = async () => (await page.context().cookies()).find((c) => c.name === "narxla")!.value;
@@ -687,7 +716,7 @@ test("yig'ilgan dastur: ulash, o'qish va uzishda Uzumga faqat GET chiqadi, yozis
 });
 
 test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ request }) => {
-  for (const url of ["/api/kirish", "/api/tg"]) {
+  for (const url of ["/api/kirish", "/api/kirish/telegram", "/api/tg"]) {
     expect((await request.post(url, { headers: { Origin: "https://begona.example" }, data: { token: "x".repeat(43), initData: "" } })).status()).toBe(403);
   }
   expect((await request.get("/api/jadval")).status()).toBe(401);

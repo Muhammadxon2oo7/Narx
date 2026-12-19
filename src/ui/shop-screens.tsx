@@ -25,12 +25,12 @@ export function HomeScreen({ t, v, base, title, note, action, found = 0 }: { /**
         </header>
         {action}
       </div>
-      {v.series.length >= 7 && <Trend days={v.series} marks={v.marks} />}
+      {v.series.length >= 7 && <Trend days={v.series} marks={v.marks} {...(base === "/dokon" && { costs: "/dokon/tannarx" })} />}
       <Tiles t={t} o={o} base={base} />
       <div className="board">
         <div>
           {o.places.length > 0 ? <Places t={t} places={o.places} base={base} /> : <NoRivals t={t} base={base} found={found} />}
-          {v.tops.length > 1 && <Tops t={t} tops={v.tops} base={base} />}
+          {v.tops.length > 1 && <Tops t={t} tops={v.tops} base={base} bySold={v.bare} />}
         </div>
         <div>
           <Todo tasks={v.tasks} fees={sizeFees()} base={base} />

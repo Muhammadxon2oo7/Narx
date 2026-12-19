@@ -18,7 +18,7 @@ export default async function SettingsPage() {
       {!o ? (
         <section className="sheet stack">
           <h2>{t("connect.login")}</h2><p>{t("connect.login.text")}</p>
-          <div className="row"><Link className="btn" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div>
+          <div className="row"><Link className="btn" href="/kirish">{t("ask.go")}</Link><Link className="btn soft" href="/dokon/ulash">{t("shop.demo.connect")}</Link></div>
         </section>
       ) : (
         <div className="duo">

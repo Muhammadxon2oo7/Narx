@@ -69,7 +69,7 @@ export default async function Add({ searchParams }: Props) {
         <div className="decide">
           <section className="sheet stack" style={{ gap: 24 }}>
             <ol className="steps">
-              {!member && <li><b>{t("connect.login")}</b><span className="muted">{t("connect.login.why")}</span>{bot && <span><a className="btn small" style={{ marginTop: 8 }} href={`https://t.me/${bot}?start=dokon`} rel="noreferrer">{t("connect.bot")}</a></span>}</li>}
+              {!member && <li><b>{t("connect.login")}</b><span className="muted">{t("connect.login.why")}</span>{bot && <span><Link className="btn small" style={{ marginTop: 8 }} href="/kirish?to=ulash">{t("ask.go")}</Link></span>}</li>}
               {([1, 2, 3, 4] as const).map((n) => <li key={n}><b>{t(`connect.s${n}`)}</b><span className="muted">{t(`connect.s${n}.text`)}</span></li>)}
             </ol>
             {member && <><p className="muted">{t("account.now", { name: accountName(o.user) })}</p><ConnectForm /></>}
