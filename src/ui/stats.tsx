@@ -145,7 +145,8 @@ function Turnover({ stats, all, base }: { stats: Stats; all: { revenue: number; 
   const part = (a: number, b: number) => pctNum(Math.round((a * 100) / b) * 100);
   // Kalitsiz do'konda jami sotilgani yozilmaydi: bo'sh ustun chizilmaydi.
   const known = all.sellers.some((x) => x.soldAll !== null);
-  const back = (x: Seller) => (x.returned !== null && x.soldAll ? x.returned / x.soldAll : null);
+  // Uzumda qaytgani jami sotilganidan ko'p ham bo'ladi: u sotilganning ichida emas, yonida turadi.
+  const back = (x: Seller) => (x.returned !== null && x.soldAll ? x.returned / (x.soldAll + x.returned) : null);
   return (
     <>
       <ul className="tiles">
