@@ -40,6 +40,10 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 
 Uch xil yozuvda: o'zbekcha lotin, o'zbekcha kirill, rus tili.
 
+## Keyingi reja
+
+Tovarni bir marta yuklab, Uzum, OLX, Birbir va boshqa marketlarga joylash hamda har birida qanday sotilayotganini solishtirish. Bu qism hali yozilmagan. Hozirgi dastur do'konlarga hech narsa yozmaydi.
+
 ## Ochiq ma'lumot
 
 Bozor narxlari: O'zbekiston Statistika qo'mitasi, [siat.stat.uz](https://siat.stat.uz), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kerakli ko'rsatkichlar tanlab olingan va 12 oylik o'zgarish hisoblangan.
