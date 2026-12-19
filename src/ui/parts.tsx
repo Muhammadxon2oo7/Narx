@@ -127,17 +127,19 @@ export function Choice<T extends string | number>({ legend, value, options, onCh
 const ORDER: CostKey[] = ["goods", "commission", "logistics", "ads", "tax", "returns", "payout", "other", "capital"];
 
 /** Narx qayerga ketadi: bitta tasma narxning o'zi, bo'laklari xarajatlar. Yig'indi narxga so'migacha teng. */
-export function Parts({ b, title, notes = {} }: { b: Breakdown; title?: string; notes?: Partial<Record<CostKey, string>> }) {
+/** `buy`: teskari hisob. Sotuv narxidan xarajat va foyda ayriladi, tovarni olishga qolgani oxirida turadi. */
+export function Parts({ b, title, notes = {}, buy = false }: { b: Breakdown; title?: string; notes?: Partial<Record<CostKey, string>>; buy?: boolean }) {
   const t = useT();
-  const shown = ORDER.filter((k) => b.parts[k] !== 0);
+  const shown = ORDER.filter((k) => b.parts[k] !== 0 && !(buy && k === "goods"));
   const spent = shown.reduce((s, k) => s + Math.max(0, b.parts[k]), 0);
   const over = Math.max(0, -b.profit);
   return (
     <div>
       {title !== "" && <h3>{title ?? t("more.from", { price: t.som(b.price) })}</h3>}
-      <div className={over > 0 ? "tape over" : "tape"} aria-hidden="true" style={{ ["--count" as string]: shown.length }}>
+      <div className={`tape ${over > 0 ? "over" : ""} ${buy ? "buy" : ""}`} aria-hidden="true" style={{ ["--count" as string]: shown.length }}>
         {shown.map((k, i) => <i key={k} style={{ flexGrow: Math.max(0, b.parts[k]), ["--n" as string]: i }} />)}
         {b.profit > 0 && <i className="yours" style={{ flexGrow: b.profit }} />}
+        {buy && <i className="goods" style={{ flexGrow: b.parts.goods }} />}
         {over > 0 && <b style={{ width: `${(over / spent) * 100}%` }} />}
       </div>
       <ul className="parts">
@@ -148,11 +150,18 @@ export function Parts({ b, title, notes = {} }: { b: Breakdown; title?: string; 
             <span>{num(b.parts[k])}</span>
           </li>
         ))}
-        <li className={`total ${b.profit < 0 ? "loss" : ""}`} style={{ ["--n" as string]: shown.length }}>
-          <span className="key yours">{b.profit < 0 ? t("part.loss") : t("part.profit")}</span>
+        <li className={`${buy ? "" : "total"} ${b.profit < 0 ? "loss" : ""}`} style={{ ["--n" as string]: shown.length }}>
+          <span className="key yours">{b.profit < 0 ? t("part.loss") : t(buy ? "part.buy.profit" : "part.profit")}</span>
           <span className="dots" aria-hidden="true" />
           <span>{num(b.profit)}</span>
         </li>
+        {buy && (
+          <li className="total" style={{ ["--n" as string]: shown.length + 1 }}>
+            <span className="key goods">{t("part.buy.goods")}</span>
+            <span className="dots" aria-hidden="true" />
+            <span>{num(b.parts.goods)}</span>
+          </li>
+        )}
       </ul>
     </div>
   );

@@ -29,12 +29,11 @@ test("ikki javobdan narx chiqadi, batafsil va chegirma ishlaydi", async ({ page 
   await page.getByLabel("Bittasini qanchaga oldingiz?").pressSequentially("58000");
   await expect(page.getByLabel("Bittasini qanchaga oldingiz?")).toHaveValue("58\u00A0000");
   await expect(page.locator(".answer .big")).toContainText("93\u00A0300");
-  await page.getByText("Batafsil hisob").click();
   await expect(page.locator(".parts li").filter({ hasText: "Tovarning o\u02BBzi" })).toContainText("58\u00A0000");
   // Yig'indi narxning o'ziga teng
   const parts = await page.locator(".parts li > span:last-child").allInnerTexts();
   const sum = parts.map((s) => Number(s.replace(/\(.*\)/, "").replace(/\D/g, ""))).reduce((a, b) => a + b, 0);
-  const price = Number((await page.locator("details[open] h3").first().innerText()).match(/^[\d\s\u00A0]+/)![0].replace(/\D/g, ""));
+  const price = Number((await page.locator(".answer h3").filter({ hasText: "qayerga ketadi" }).innerText()).match(/^[\d\s\u00A0]+/)![0].replace(/\D/g, ""));
   expect(sum).toBe(price);
   await page.getByText("Chegirma qilsam nima bo\u02BBladi?").click();
   await page.locator("details[open]").getByText("30%", { exact: true }).click();
@@ -106,7 +105,7 @@ test("o'lcham rejim almashganda yo'qolmaydi", async ({ page }) => {
   await page.getByText(/^Katta/).click();
   const size = () => page.getByRole("radio", { name: /^Katta/ });
   await expect(size()).toBeChecked();
-  await page.getByRole("button", { name: "Endi olmoqchiman" }).click();
+  await page.getByRole("button", { name: "Qanchaga olay?" }).click();
   await page.locator("#summa").fill("300000");
   await page.getByText("Aniqroq hisoblash").click();
   await expect(size()).toBeChecked();
@@ -145,7 +144,6 @@ test("ulashilgan havola aynan o'sha hisobni ochadi, rasmi ham bor", async ({ pag
   await page.goto(`/?h=${code}`);
   await expect(page.locator("#summa")).toHaveValue("58\u00A0000");
   await expect(page.locator(".line output")).toContainText("109\u00A0000");
-  await page.getByText("Batafsil hisob").click();
   await expect(page.locator(".parts li").filter({ hasText: "Reklamaga" })).toContainText("10\u00A0900");
   const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
   expect(image).toContain(code);
@@ -157,10 +155,15 @@ test("ulashilgan havola aynan o'sha hisobni ochadi, rasmi ham bor", async ({ pag
 
 test("teskari hisob: qanchaga olsam bo'ladi", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Endi olmoqchiman" }).click();
+  await page.getByRole("button", { name: "Qanchaga olay?" }).click();
   await page.getByRole("button", { name: "Ayollar ko\u02BBylagi" }).click();
-  await page.getByLabel("U yerda qanchaga sotilyapti?").fill("116200");
+  await expect(page.getByRole("link", { name: "Uzumda narxini ko\u02BBrish" })).toHaveAttribute("href", /^https:\/\/uzum\.uz\/uz\/search\?query=Ayollar/);
+  await page.getByLabel("U yerda shunday tovar qanchaga sotilyapti?").fill("116200");
   await expect(page.locator(".answer .big")).toContainText(/50\u00A00|49\u00A09/);
+  // Javob qayerdan chiqqani ochiq turadi: xarajat, foyda va tovarga qolgani sotuv narxiga teng.
+  const parts = (await page.locator(".answer .parts li > span:last-child").allInnerTexts()).map((x) => Number(x.replace(/\D/g, "")));
+  expect(parts.reduce((x, y) => x + y, 0)).toBe(116_200);
+  expect(parts.at(-1)).toBe(50_000);
 });
 
 test("eng katta va eng kichik summada sahifa yiqilmaydi", async ({ page }) => {
@@ -290,6 +293,42 @@ test("egasi: jadval yuklab olinadi va qaytib o'qiladi", async ({ page }) => {
   await expect(page.getByText(`${rows.length - 1} ta tovarning tannarxi saqlandi.`)).toBeVisible();
 });
 
+test("raqobatchilar jadvali: to'ldirib qaytarilsa, tovar sahifasida chiqadi", async ({ page }) => {
+  await enter(page, 8);
+  await page.goto("/dokon/raqobatchilar");
+  const rows = (await (await page.request.get("/api/jadval/raqobatchilar")).text()).trim().split("\r\n");
+  const at = rows.findIndex((r) => r.includes("Termos"));
+  const id = rows[at]!.split(";")[0];
+  rows[at] = rows[at]!.replace(/;;;;$/, ";;https://dokon.example/termos/1;Chorsu savdo;101000");
+  await page.locator("input[type=file]").setInputFiles({ name: "r.csv", mimeType: "text/csv", buffer: Buffer.from(rows.join("\r\n")) });
+  await expect(page.getByText("1 ta raqobatchi narxi yozildi.")).toBeVisible();
+  await page.goto(`/dokon/${id}`);
+  await expect(page.locator("#raqobatchilar")).toContainText("Chorsu savdo");
+  await expect(page.locator("#raqobatchilar")).toContainText("101\u00A0000");
+});
+
+test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovarda bozor o'zgarishi bor", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".foot").getByRole("link", { name: "Narxlar qayerdan olinadi" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Narxlar qayerdan olinadi");
+  await expect(page.getByRole("link", { name: "siat.stat.uz" })).toHaveAttribute("href", "https://siat.stat.uz");
+  await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
+  await page.getByText("Do\u02BBkonlardagi o\u02BBrtacha narxlar").click();
+  await expect(page.locator("details[open] .parts li")).toHaveCount(41);
+  await page.goto("/namuna/1");
+  await page.getByText("Bozorda narxlar").click();
+  await expect(page.locator("details[open]").filter({ hasText: "Bozorda narxlar" })).toContainText("Statistika qo\u02BBmitasining ochiq ma\u02BClumoti");
+  await page.goto("/tahlil");
+  await expect(page.getByRole("heading", { name: "Sizdagi tovar turlari bozorda" })).toBeVisible();
+});
+
+test("o'lchami yozilmagan tovarda narxni ko'tarish emas, o'lchamni yozish tavsiya qilinadi", async ({ page }) => {
+  await page.goto("/namuna");
+  await page.locator(".items > li").filter({ hasText: "Erkaklar futbolkasi" }).getByRole("link").click();
+  await expect(page.getByText("Kabinetda qadoq o\u02BBlchamini yozing")).toBeVisible();
+  await expect(page.getByText(/Tavsiya narx \d/)).toHaveCount(0);
+});
+
 test("boshqa market: komissiya va yetkazish egasidan, bo'laklar narxga teng", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Boshqa market", { exact: true }).click();
@@ -299,10 +338,9 @@ test("boshqa market: komissiya va yetkazish egasidan, bo'laklar narxga teng", as
   await expect(warning).toBeVisible();
   await page.getByLabel("Bitta tovarni yetkazish haqi").fill("9000");
   await expect(warning).toHaveCount(0);
-  await page.getByText("Batafsil hisob").click();
   await expect(page.locator(".parts li").filter({ hasText: "Yetkazish" })).toContainText("9\u00A0000");
-  const sum = (await page.locator("details[open] .parts li > span:last-child").allInnerTexts()).map((s) => Number(s.replace(/\D/g, ""))).reduce((a, b) => a + b, 0);
-  const price = Number((await page.locator("details[open] h3").first().innerText()).match(/^[\d\s\u00A0]+/)![0].replace(/\D/g, ""));
+  const sum = (await page.locator(".answer .parts li > span:last-child").allInnerTexts()).map((s) => Number(s.replace(/\D/g, ""))).reduce((a, b) => a + b, 0);
+  const price = Number((await page.locator(".answer h3").filter({ hasText: "qayerga ketadi" }).innerText()).match(/^[\d\s\u00A0]+/)![0].replace(/\D/g, ""));
   expect(sum).toBe(price);
 });
 
@@ -387,7 +425,8 @@ test("begona havola ochiq akkauntni jim almashtirmaydi", async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await session()).toBe(mine);
   await page.getByRole("button", { name: /Begona/ }).click();
-  await page.waitForURL(/dokon|namuna/);
+  // Yangi akkauntda do'kon yo'q, shuning uchun oxirgi manzil namuna. Yo'l-yo'lakay ochilgani kutilsa, keyingi o'tish bekor bo'lib qolardi.
+  await page.waitForURL("**/namuna");
   await page.goto("/dokon/ulash");
   await expect(page.getByText("Akkaunt: Begona")).toBeVisible();
 });
@@ -422,7 +461,7 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/tahlil", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/sozlamalar", "/hisob", "/brend", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/tahlil", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path === "/") {

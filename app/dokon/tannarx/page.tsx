@@ -5,7 +5,7 @@ import { translator } from "@/i18n";
 import { api } from "@/server/api";
 import { currentLang } from "@/server/web";
 import { Costs } from "@/ui/costs";
-import { CostFile } from "@/ui/forms";
+import { FileBack } from "@/ui/forms";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: translator(await currentLang())("shop.costs") };
@@ -22,7 +22,7 @@ export default async function CostsPage() {
         <h2>{t("costs.file")}</h2>
         <p className="muted">{t("costs.file.text")}</p>
         <div className="row"><a className="btn soft small" href="/api/jadval" download>{t("shop.export")}</a></div>
-        <CostFile />
+        <FileBack kind="costs" />
       </section>
     </div>
   );

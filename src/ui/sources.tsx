@@ -3,11 +3,11 @@ import { dayName } from "@/i18n/format";
 import type { FeePack } from "@/tariffs/fees";
 import { useT } from "./i18n";
 
-export function Sources({ fees }: { fees: FeePack }) {
+export function Sources({ fees, bare = false }: { fees: FeePack; /** Sarlavhasi tashqarida turibdi. */ bare?: boolean }) {
   const t = useT();
   return (
     <div>
-      <h3>{t("src.title")}</h3>
+      {!bare && <h3>{t("src.title")}</h3>}
       <ul className="sources">
         {(["commission", "fees", "tax"] as const).map((k) => {
           const s = fees.sources[k];

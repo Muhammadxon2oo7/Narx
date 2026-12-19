@@ -40,6 +40,7 @@ export function Rivals({ productId, rivals, rule, onRule, now, demo }: { product
       {demo ? <p className="muted">{t("item.demo.nosave")}</p> : adding ? <AddForm productId={productId} onDone={() => setAdding(false)} /> : (
         <div className="stack tight">
           <div><button type="button" className={rivals.length > 0 ? "btn soft small" : "btn small"} onClick={() => setAdding(true)}>{t("rival.add")}</button></div>
+          <div><Link className="textbtn" href="/dokon/raqobatchilar">{t("rival.many")}</Link></div>
           {rivals.length > 0 && <p className="muted">{t("rival.auto")} <Link className="textbtn" href="/kengaytma">{t("rival.auto.link")}</Link></p>}
         </div>
       )}

@@ -36,7 +36,7 @@ export default async function ExtensionPage() {
           </section>
           <section className="sheet stack">
             <h2>{t("extp.how")}</h2>
-            <ul className="stack">{([1, 2, 3] as const).map((n) => <li key={n}>{t(`extp.p${n}`)}</li>)}</ul>
+            <ul className="stack">{([1, 4, 2, 3] as const).map((n) => <li key={n}>{t(`extp.p${n}`)}</li>)}</ul>
           </section>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { ASSUMED_LITRES, ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
 import { comparePrices, floorRange, suggest, verdictOf } from "@/core/scenarios";
 import { dayName, num, pct, pctNum } from "@/i18n/format";
+import type { MarketView } from "@/market/pack";
 import type { ProductView } from "@/server/board";
 import { logisticsFrom, type FeePack } from "@/tariffs/fees";
 import { CategoryPicker, type PickedCategory } from "./category-picker";
@@ -16,6 +17,7 @@ import { DiscountCheck, PromoCheck, Times } from "./checks";
 import { useT } from "./i18n";
 import { Fold } from "./fold";
 import { StateIcon } from "./icons";
+import { MarketFold } from "./market";
 import { CopyButton, MoneyField, Parts, Som } from "./parts";
 import { PriceLine } from "./price-line";
 import { AdviceCard, Rivals } from "./rivals";
@@ -24,7 +26,7 @@ import { History } from "./spark";
 
 type Patch = Parameters<typeof saveItem>[1];
 
-export function ProductScreen({ view, fees, margin, demo, popular, category }: { view: ProductView; fees: FeePack; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
+export function ProductScreen({ view, fees, market, margin, demo, popular, category }: { view: ProductView; fees: FeePack; market: MarketView; margin: number; demo: boolean; popular: PickedCategory[]; category: PickedCategory | null }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -56,10 +58,14 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
   const now = inputs ? breakdown(inputs, view.price) : null;
   const verdict = now && verdictOf(now);
   const state = verdict ?? "unknown";
-  const best = inputs && floor?.ok ? suggest(inputs, margin) : null;
+  // O'lchami yozilmagan tovarda eng yuqori yetkazish haqi turadi. Uni narx bilan qoplash emas, o'lchamni yozish kerak.
+  const sizedLogistics = logisticsFrom(fees.logistics, ASSUMED_LITRES);
+  const ifSized = view.noSize && inputs ? breakdown({ ...inputs, logistics: sizedLogistics, returnCost: sizedLogistics }, view.price).profit : null;
+  const sizeFirst = ifSized !== null && ifSized > 0;
+  const best = inputs && floor?.ok && !sizeFirst ? suggest(inputs, margin) : null;
   const advice = advise({ inputs, price: view.price, dayStart: view.dayStart, movesToday: view.movesToday, rule, margin, rivals: view.rivals, now: view.now });
   // Raqobatchi qo'shilgan bo'lsa, tavsiya bitta va u qoidaga bo'ysunadi: ikki xil raqam odamni adashtiradi.
-  const ruled = view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale) && !(rule === "keep" && advice.kind === "stay");
+  const ruled = !sizeFirst && view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale) && !(rule === "keep" && advice.kind === "stay");
   const act = (job: () => Promise<Outcome>) => start(async () => { await job().catch(() => undefined); router.refresh(); });
   const pickRule = (r: Rule) => { setRule(r); if (!demo) act(() => saveRule(view.id, r)); };
   const range = inputs ? floorRange(inputs, [ASSUMPTION_RANGES.ads, ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
@@ -118,7 +124,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
               <div className="stack tight"><h2 className="legend">{t("item.now")}</h2><Som n={view.price} className="big" /></div>
               {now && <div className="stack tight"><h2 className="legend">{t(now.profit < 0 ? "item.loss" : "item.left")}</h2><Som n={Math.abs(now.profit)} className={`mid ${state}`} /></div>}
             </div>
-            {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(logisticsFrom(fees.logistics, ASSUMED_LITRES)) })}</span></div>}
+            {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
             {!inputs && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
             {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
             {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} />}
@@ -148,6 +154,7 @@ export function ProductScreen({ view, fees, margin, demo, popular, category }: {
               <Rivals productId={view.id} rivals={view.rivals} rule={rule} onRule={pickRule} now={view.now} demo={demo} />
             </Fold>
             {!formFirst && <Fold title={t("item.data")} value={view.cost === null ? t("item.cost.none") : t("item.cost.value", { price: t.som(view.cost) })}>{data}</Fold>}
+            <MarketFold view={market} price={view.price} />
             {view.history.length > 0 && <Fold title={t("item.history")} value={low === high ? t("item.history.same", { price: t.som(low) }) : t("item.history.span", { low: num(low), high: num(high) })}><History days={view.history} floor={floor?.ok ? floor.price : null} /></Fold>}
             <Fold title={t("old.title")} open={risky} tone={risky ? "attention" : ""} value={t(`old.${view.oldPrice}`)}><OldPrice view={view} demo={demo} save={save} /></Fold>
           </section>

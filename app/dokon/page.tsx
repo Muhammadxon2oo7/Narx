@@ -48,6 +48,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ f
           {resting > 0 && <p className="muted">{t("shop.rest", { n: resting })}</p>}
           <div className="row">
             <Link className="btn soft small" href="/dokon/tannarx">{t("shop.costs")}</Link>
+            <Link className="btn soft small" href="/dokon/raqobatchilar">{t("rcsv.title")}</Link>
             {shops.filter((s) => s.marketplace !== "uzum").map((s) => <Link className="btn soft small" key={s.id} href={`/dokon/ulash?d=${s.id}`}>{t("table.update", { name: s.name })}</Link>)}
             <Link className="btn soft small" href="/dokon/ulash">{t("shop.add")}</Link>
           </div>

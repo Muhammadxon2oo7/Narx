@@ -99,7 +99,7 @@ button { cursor: pointer; touch-action: manipulation; }
 main { padding: 20px 0 112px; }
 .foot { padding: 0 0 112px; color: var(--ink-3); font-size: 0.875rem; }
 .foot .wrap { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
-.foot span { flex: 1 1 260px; }
+.foot .wrap > span:first-child { flex: 1 1 260px; }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (min-width: 820px) {
   .nav { display: flex; }
@@ -232,6 +232,7 @@ details > .body { display: grid; gap: 20px; padding: 4px 0 22px; animation: appe
 .parts .key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: color-mix(in srgb, var(--ink) calc(74% - var(--n, 0) * 8%), var(--sheet)); }
 .parts .key.yours::before { background: var(--rest); }
 .parts .loss .key.yours::before { background: var(--bad); }
+.tape.buy i.yours { margin-left: 0; border-radius: 3px; } .tape i.goods { border-radius: 4px 9px 9px 4px; background: var(--ink); } .tape i.goods::after { content: none; } .parts .key.goods::before { background: var(--ink); }
 .parts small { margin-left: 8px; color: var(--ink-3); font-size: 0.8125rem; }
 .parts .total { margin-top: 6px; padding-top: 13px; border-top: 2px solid var(--ink); font-weight: 620; font-size: 1.0625rem; }
 .peek { display: none; min-height: 48px; padding: 8px 16px; border: 0; border-left: 4px solid var(--ink); background: none; text-align: left; font-weight: 600; font-size: 1.125rem; }
@@ -317,7 +318,7 @@ li + li > .item, li + li > .many { border-top: 1px solid var(--line); }
 .ranks .sum { font-weight: 620; white-space: nowrap; text-align: right; }
 .ranks i { display: block; height: 8px; border-radius: 4px; background: var(--sunk); align-self: center; }
 .ranks b { display: block; height: 100%; border-radius: 4px; background: var(--rest); }
-.ranks b.loss { background: var(--bad); }
+.ranks b.loss { background: var(--bad); } .ranks b.flat { background: var(--ink-3); }
 .ranks small { color: var(--ink-3); font-size: 0.8125rem; text-align: right; }
 
 /* Tannarx yozish va jadval */

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { COST_KEYS, type CostKey } from "@/core/calc";
 import { dayName, num, pctNum, times10 } from "@/i18n/format";
+import type { MarketTypes } from "@/server/market-view";
 import type { ItemStat, Month, Stats } from "@/server/stats";
 import { Fold } from "./fold";
 import { useT } from "./i18n";
+import { MarketTypesView } from "./market";
 import { CopyButton, Parts, Som } from "./parts";
 
 const round = (n: number) => Math.round(n / 100) * 100;
@@ -14,7 +16,7 @@ const rough = (n: number) => Math.round(n / 1_000) * 1_000;
 const FIRST = 5;
 
 /** Yuqoridan pastga uch savol: qancha qoladi, pul qayerga ketadi, qaysi tovar keltiradi. Qolgani yig'ilgan turadi. */
-export function StatsScreen({ stats, base }: { stats: Stats; base: "/dokon" | "/namuna" }) {
+export function StatsScreen({ stats, market, base }: { stats: Stats; market: MarketTypes | null; base: "/dokon" | "/namuna" }) {
   const t = useT();
   const { month, week } = stats;
   const gap = week?.before == null ? null : round(week.sum - week.before);
@@ -26,6 +28,7 @@ export function StatsScreen({ stats, base }: { stats: Stats; base: "/dokon" | "/
       {month && month.sold > 0 ? <MonthView month={month} base={base} /> : (
         <section className="sheet wait"><h2>{t("stats.none")}</h2><p>{t(stats.live ? "shop.left30.none" : "stats.none.text")}</p></section>
       )}
+      {market && <MarketTypesView market={market} />}
       {(stats.live || stats.changes.length > 0) && (
         <section className="sheet folds">
           {stats.live && (

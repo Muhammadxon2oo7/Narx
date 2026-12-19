@@ -58,7 +58,7 @@ export default async function Home({ searchParams }: Props) {
           <section className="section">
             <h2>{t("home.promise")}</h2>
             <dl className="promise">
-              {([1, 2, 3] as const).map((n) => <div key={n}><dt>{t(`home.p${n}`)}</dt><dd>{t(`home.p${n}.text`)}</dd></div>)}
+              {([1, 2, 3, 4] as const).map((n) => <div key={n}><dt>{t(`home.p${n}`)}</dt><dd>{t(`home.p${n}.text`)}</dd></div>)}
             </dl>
             <div className="row"><Link className="btn" href="/namuna" transitionTypes={["yon"]}>{t("connect.login.demo")}</Link><Link className="btn soft" href="/dokon/ulash" transitionTypes={["yon"]}>{t("shop.demo.connect")}</Link></div>
           </section>
@@ -74,7 +74,7 @@ export default async function Home({ searchParams }: Props) {
           )}
           <section className="section">
             <h2>{t("home.faq")}</h2>
-            <div>{([1, 2, 6, 3, 4, 5] as const).map((n) => <details key={n}><summary>{t(`faq.${n}`)}</summary><div className="body"><p>{t(`faq.${n}.text`)}</p></div></details>)}</div>
+            <div>{([7, 1, 2, 6, 3, 4, 5] as const).map((n) => <details key={n}><summary>{t(`faq.${n}`)}</summary><div className="body"><p>{t(`faq.${n}.text`)}{n === 7 && <> <Link className="textbtn" href="/manbalar">{t("market.more")}</Link></>}</p></div></details>)}</div>
           </section>
         </>
       )}

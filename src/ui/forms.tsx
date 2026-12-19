@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useId, useRef, useState, useTransition } from "react";
-import { connectShop, deleteAccount, importCosts, leave, saveSettings, unplugShop, type Outcome } from "../../app/actions";
+import { connectShop, deleteAccount, importCosts, importRivals, leave, saveSettings, unplugShop, type Outcome } from "../../app/actions";
 import type { User } from "@/db/repo";
 import { num, pct } from "@/i18n/format";
 import type { PayoutKey, TaxRegime } from "@/tariffs";
@@ -26,19 +26,21 @@ export function ConnectForm() {
   );
 }
 
-export function CostFile() {
+const FILES = { costs: { send: importCosts, done: "shop.costs.done" }, rivals: { send: importRivals, done: "rcsv.done" } } as const;
+/** To'ldirilgan jadvalni qaytarish: tanlangan zahoti yuboriladi. */
+export function FileBack({ kind }: { kind: keyof typeof FILES }) {
   const t = useT();
   const id = useId();
-  const [result, action, pending] = useActionState(importCosts, null);
+  const [result, action, pending] = useActionState(FILES[kind].send, null);
   const form = useRef<HTMLFormElement>(null);
   return (
     <form ref={form} action={action} className="stack tight">
       <div className="pickfile">
-        <input id={id} type="file" name="file" accept=".csv,text/csv" disabled={pending} onChange={(e) => e.currentTarget.files?.length && form.current?.requestSubmit()} />
+        <input id={id} type="file" name="file" accept=".csv,.xlsx,text/csv" disabled={pending} onChange={(e) => e.currentTarget.files?.length && form.current?.requestSubmit()} />
         <label htmlFor={id} className="btn small" aria-busy={pending}>{t("shop.file")}</label>
       </div>
       <p role="status">
-        {result && (result.ok ? t("shop.costs.done", { n: num(result.count!) }) : <span className="err">{t(result.error!)}</span>)}
+        {result && (result.ok ? t(FILES[kind].done, { n: num(result.count!) }) : <span className="err">{t(result.error!)}</span>)}
         {result?.ok && result.skipped!.length > 0 && ` ${t("shop.costs.skipped", { n: result.skipped!.length, rows: result.skipped!.join(", ") })}`}
       </p>
     </form>

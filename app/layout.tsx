@@ -66,7 +66,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <footer className="foot">
             <div className="wrap">
               <span>{t("shop.readonly")}</span>
-              <Link href="/hisob">{t("nav.how")}</Link>
+              <span className="row"><Link href="/manbalar">{t("market.more")}</Link><Link href="/hisob">{t("nav.how")}</Link></span>
             </div>
           </footer>
           <Nav kind="tabs" unseen={unseen} />

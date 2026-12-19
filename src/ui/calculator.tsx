@@ -69,6 +69,7 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
         ) : (
           <MoneyField key="market" id="summa" onEnter={show} label={t("calc.market")} hint={t("calc.market.hint")} value={market} onChange={setMarket} />
         )}
+        {mode === "buy" && uzum && cat?.id && <p style={{ marginTop: -10 }}><a className="textbtn" href={`https://uzum.uz/${t.lang === "ru" ? "ru" : "uz"}/search?query=${encodeURIComponent(popular.find((p) => p.id === cat.id)?.name ?? cat.name)}`} target="_blank" rel="noreferrer noopener">{t("calc.market.see")}</a></p>}
         {!uzum && <MoneyField label={t("table.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
         {uzum && form.selfDelivery && <MoneyField label={t("calc.delivery")} hint={t("calc.delivery.hint")} value={extra.delivery} onChange={(v) => set("delivery", v)} />}
         {peek?.ok && <button type="button" className="peek" onClick={show}>{t("bot.atleast", { price: t.som(peek.price) })}</button>}
@@ -79,7 +80,7 @@ export function Calculator({ popular, fees, defaults = FORM_DEFAULTS, margin: wa
             {!example && <Art kind="empty" />}
             <h2>{t("calc.waiting")}</h2>
             <p>{t(uzum ? (mode === "sell" ? "calc.waiting.text" : "calc.waiting.buy") : mode === "sell" ? "calc.waiting.other" : "calc.waiting.otherbuy")}</p>
-            {example && <div className="example"><Parts b={example} title={t("home.example", { price: t.som(example.price) })} /></div>}
+            {example && <div className="example"><Parts key={mode} b={example} buy={mode === "buy"} title={t("home.example", { price: t.som(example.price) })} /></div>}
           </section>
         ) : mode === "sell" ? (
           <SellAnswer inputs={inputs} form={form} fees={fees} touched={touched} notes={notes} margin={margin} cat={uzum ? cat!.id : null} uzum={uzum} bare={form.selfDelivery && extra.delivery === null} start={opened?.price ?? null}>
@@ -147,11 +148,12 @@ function SellAnswer({ cat, uzum, bare, start, inputs, form, fees, touched, notes
         </div>
         {best?.reduced && <p className="muted">{t("res.suggest.reduced", { want: pct(margin), got: pct(best.margin) })}</p>}
         <div className="withshare"><Share margin={b.margin} state={verdictOf(b)} /><PriceLine inputs={inputs} floor={floor.price} suggested={best?.price ?? null} value={shown} onChange={setPrice} /></div>
+        <Parts b={b} notes={notes} />
         <div>
-          <details><summary>{t("more.title")}</summary><div className="body"><Parts b={b} notes={notes} />{uzum && <Sources fees={fees} />}</div></details>
           <details><summary>{t("set.title")}</summary><div className="body">{children}</div></details>
           <details><summary>{t("cut.title")}</summary><div className="body"><DiscountCheck inputs={inputs} price={shown} /></div></details>
           <details><summary>{t("promo.title")}</summary><div className="body"><PromoCheck inputs={inputs} price={shown} floor={floor.price} /></div></details>
+          {uzum && <details><summary>{t("src.title")}</summary><div className="body"><Sources fees={fees} bare /></div></details>}
         </div>
         <div className="row between"><p className="muted">{t("res.advice")}</p><div className="row">{shown !== best?.price && <CopyButton value={shown} />}{code && <ShareButton code={code} text={t("card.price", { price: t.som(shown) })} />}</div></div>
       </section>
@@ -171,11 +173,11 @@ function BuyAnswer({ inputs, price, notes, margin, children }: { margin: number;
       <div className="stack tight">
         <h2 className="legend">{t("res.buy")}</h2>
         <Som n={buy} className="big" live />
-        <p>{t("res.buy.note", { price: t.som(price), profit: t.som(b.profit) })}</p>
-        <p className="muted">{t("res.buy.even", { cost: t.som(even) })}</p>
+        <p>{target === null ? t("res.buy.zero", { price: t.som(price) }) : t("res.buy.note", { price: t.som(price), profit: t.som(b.profit) })}</p>
+        {target !== null && <p className="muted">{t("res.buy.even", { cost: t.som(even) })}</p>}
       </div>
+      <Parts b={b} notes={notes} buy />
       <div>
-        <details><summary>{t("more.title")}</summary><div className="body"><Parts b={b} notes={notes} /></div></details>
         <details><summary>{t("set.title")}</summary><div className="body">{children}</div></details>
       </div>
       <p className="muted">{t("res.advice")}</p>

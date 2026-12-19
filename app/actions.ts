@@ -62,6 +62,10 @@ export async function importCosts(_: Outcome | null, form: FormData): Promise<Ou
   const body = await sent(form);
   return body ? run(api.importCosts(body), fail("error.save"), "/") : fail("shop.costs.bad");
 }
+export async function importRivals(_: Outcome | null, form: FormData): Promise<Outcome> {
+  const body = await sent(form);
+  return body ? run(api.importRivals(body), fail("error.save"), "/") : fail("rcsv.bad");
+}
 export async function lookTable(form: FormData): Promise<TableLook> {
   const body = await sent(form);
   return body ? run<TableLook>(api.lookTable(body), { error: "error.busy" }, null) : { error: "table.bad" };
