@@ -22,14 +22,26 @@ test.beforeEach(({ page }) => {
   page.on("console", (m) => { if (m.type() === "error" && !/status of 4\d\d/.test(m.text())) throw new Error(m.text()); });
 });
 
-test("bosh sahifa: bu nima, kim uchun, misoldagi sonlar hisobga mos, reja tayyor emasligi yozilgan", async ({ page }) => {
+test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos, reja tayyor emasligi yozilgan", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero")).toContainText("marketlarda sotadigan tadbirkorlar uchun");
   const n = (s: string) => Number(s.replace(/\D/g, ""));
-  const rows = await page.locator(".intro .parts li > span:last-child").allInnerTexts();
-  const loss = n(rows.at(-1)!);
+  // Chizmada nuqtalar o'rni yozilgan narx va zarar chegarasiga mos: qimmat eng o'ngda, arzon zarar hududida, tavsiya hamma do'kondan arzon.
+  const prices = async (kind: string) => (await page.locator(`.pricemap .${kind} > b`).innerText()).split(",").map(n);
+  const [shops, [high], [low], [advice]] = await Promise.all([prices("shops"), prices("attention"), prices("loss"), prices("ok")]);
+  const floor = n(await page.locator(".legend").innerText());
+  expect(shops).toHaveLength(3);
+  expect(low!).toBeLessThan(floor);
+  expect(advice!).toBeGreaterThan(floor);
+  expect(advice!).toBeLessThan(Math.min(...shops!));
+  await expect(page.locator(".pricemap .attention small")).toContainText(`${shops!.filter((p) => p < high!).length} ta do\u02BBkon`);
+  const left = async (kind: string) => (await page.locator(`.pricemap .${kind} .axis .pin`).first().boundingBox())!.x;
+  expect(await left("loss")).toBeLessThan(await left("ok"));
+  expect(await left("ok")).toBeLessThan(await left("shops"));
+  expect(await left("shops")).toBeLessThan(await left("attention"));
+  const rows = await page.locator(".case .parts li > span:last-child").allInnerTexts();
   await expect(page.locator(".truth")).toContainText(rows.at(-1)!.replace(/^\D+/, ""));
-  expect(rows.slice(0, -1).map(n).reduce((a, b) => a + b, 0) - loss).toBe(79_000);
+  expect(rows.slice(0, -1).map(n).reduce((x, y) => x + y, 0) - n(rows.at(-1)!)).toBe(79_000);
   await expect(page.locator("#reja")).toContainText("hali ishlamaydi");
   await page.locator(".hero").getByRole("link", { name: "Namuna do\u02BBkonni ko\u02BBrish" }).click();
   await expect(page).toHaveURL(/namuna$/);

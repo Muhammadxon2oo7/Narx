@@ -362,9 +362,25 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .intro { display: grid; gap: 32px; }
 .hero .row { margin-top: 14px; }
 @media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: center; } }
-.truth { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); letter-spacing: -0.022em; line-height: 1.18; }
+.jobs .truth { color: var(--ink); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.016em; line-height: 1.25; }
 .truth .loss { white-space: nowrap; }
-.answerline { font-weight: 560; text-wrap: pretty; }
+/* Bitta tovarning narx o'qi. Chiziqchalar do'konlar narxi, yo'l-yo'l joy zarar hududi. */
+.pricemap { --dot: 14px; display: grid; gap: 18px; }
+.pricemap > li:not(.legend) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.pricemap .who { display: flex; gap: 8px; font-weight: 560; }
+.pricemap .who .pin { align-self: center; }
+.pricemap b { font-weight: 620; text-align: right; }
+.pricemap small { grid-column: 1 / -1; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
+.pin { flex: none; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--ink-3); }
+.axis { position: relative; grid-column: 1 / -1; height: 28px; margin: 4px 0; border-radius: 7px; overflow: hidden; background: var(--sunk); }
+.axis::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--floor); border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
+.axis > * { position: absolute; transform: translateX(-50%); }
+.axis .tick { top: 0; bottom: 0; width: 1.5px; background: var(--line-2); }
+.axis .pin { top: 7px; box-shadow: 0 0 0 2.5px var(--sheet); }
+.attention .axis .pin { background: var(--warn); } .loss .axis .pin { background: var(--bad); } .ok .axis .pin { background: var(--rest); }
+.pricemap > li { color: var(--ink); }
+.legend { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.legend i { flex: none; width: 22px; height: 12px; border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
 /* Har ish yonida uning natijasi: so'z emas, dasturning o'zidan chiqqan son. */
 .jobs { border-top: 2px solid var(--ink); }
 .jobs > li { display: grid; gap: 16px 40px; padding: 26px 0; border-bottom: 1px solid var(--line); }
@@ -377,11 +393,10 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .proof > li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
 .proof small { display: block; color: var(--ink-3); font-size: 0.875rem; }
 .proof b { font-weight: 600; }
-.proof b.ok { color: var(--ok); }
 .proof.pairs > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
 .proof.pairs > div:first-child { font-weight: 600; }
 .proof s { color: var(--ink-3); margin-right: 6px; }
-@media (max-width: 479px) { .proof > li > b:last-child { grid-column: 2; } }
+.proof.case > p { max-width: none; color: inherit; }
 .steps.across li { align-content: start; grid-template-rows: auto 1fr; gap: 2px 14px; }
 .steps.across span { color: var(--ink-2); }
 @media (min-width: 820px) { .steps.across { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
