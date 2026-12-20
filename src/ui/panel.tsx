@@ -24,7 +24,7 @@ function OwnTiles({ t, o, base }: { t: Translator; o: Overview; base: Base }) {
   );
   return (
     <ul className="tiles">
-      <li><Link className="tile" href="/tahlil?b=savdo" transitionTypes={["yon"]}><span>{t("kpi.sold")}</span>{o.sold30 === null ? <b>{t("kpi.none")}</b> : <b>{t("pcs", { n: num(o.sold30) })}</b>}<span className="muted">{o.income30 !== null && t("kpi.sold.text", { sum: t.som(Math.round(o.income30 / 1_000) * 1_000) })}</span></Link></li>
+      <li><Link className="tile" href="/tahlil?b=savdo" transitionTypes={["yon"]}><span>{t("kpi.sold")}</span>{o.sold30 === null ? <b>{t("kpi.none")}</b> : <b>{t("pcs", { n: num(o.sold30) })}</b>}<span className="muted">{o.income30 !== null ? t("kpi.sold.text", { sum: t.som(Math.round(o.income30 / 1_000) * 1_000) }) : o.sold30 !== null && o.sold30 >= 30 && t("kpi.sold.day", { n: num(Math.round(o.sold30 / 30)) })}</span></Link></li>
       {count("above", o.above)}
       {count("ending", o.ending)}
       <Left t={t} o={o} />

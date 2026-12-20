@@ -237,6 +237,27 @@ test("til almashsa sahifa va html belgisi ham almashadi", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("прибыль");
 });
 
+test("siz va raqobatchi: rasmi bilan yonma-yon turadi, boshqasi tanlansa sonlari almashadi", async ({ page }) => {
+  await page.goto("/");
+  const duel = page.locator(".versus");
+  await expect(duel.locator(".side-of img")).toHaveCount(2);
+  const rival = () => duel.locator(".side-of").last().innerText();
+  const first = await rival();
+  const others = duel.locator(".peers button");
+  await expect(others.first()).toHaveAttribute("aria-pressed", "true");
+  await others.nth(1).click();
+  await expect(others.nth(1)).toHaveAttribute("aria-pressed", "true");
+  expect(await rival()).not.toBe(first);
+  await expect(duel.getByRole("link", { name: "Uzumda ochish" })).toHaveAttribute("href", /^https:\/\/uzum\.uz\//);
+  // Namuna do'konda ham birinchi ochiladigani o'xshash tovarlar.
+  await page.getByRole("link", { name: "Hamma raqobatchilar" }).click();
+  await expect(page).toHaveURL(/namuna\/bozor$/);
+  await expect(page.getByRole("heading", { name: "Eng ko\u02BBp buyurtma olgan o\u02BBxshash tovarlar" })).toBeVisible();
+  // Tovar sahifasida ham shu solishtirish turadi.
+  await page.locator("a[href^='/namuna/10#']").first().click();
+  await expect(page.locator(".versus .side-of img")).toHaveCount(2);
+});
+
 test("namuna do'kon: paneldagi son bosilsa o'sha tovarlar ochiladi, chizmada kun tanlanadi", async ({ page }) => {
   await page.goto("/dokon");
   await expect(page).toHaveURL(/namuna/);
@@ -548,7 +569,7 @@ test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovar
   await page.goto("/namuna/1");
   await page.getByText("Bozorda narxlar").click();
   await expect(page.locator("details[open]").filter({ hasText: "Bozorda narxlar" })).toContainText("Statistika qo\u02BBmitasining ochiq ma\u02BClumoti");
-  await page.goto("/namuna/bozor");
+  await page.goto("/namuna/bozor?k=kuzatuv");
   await page.getByText("Davlat statistikasi").click();
   await expect(page.getByRole("heading", { name: "Sizdagi tovar turlari bozorda" })).toBeVisible();
 });

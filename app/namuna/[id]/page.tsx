@@ -18,7 +18,7 @@ export default async function DemoProduct({ params }: { params: Promise<{ id: st
   return (
     <div className="wrap page stack">
       <DemoBanner t={translator(lang)} />
-      <ProductScreen key={p.id} {...productProps(shop.user, p, shop.history(p.id), { rivals: shop.rivals.filter((r) => r.product_id === p.id), changes: shop.changes.filter((c) => c.product_id === p.id), days: shop.rivalDays }, shop.products.filter((x) => x.external_product === p.external_product), await currentMarket(), shop, demoAt())} demo />
+      <ProductScreen key={p.id} {...productProps(shop.user, p, shop.history(p.id), { rivals: shop.rivals.filter((r) => r.product_id === p.id), changes: shop.changes.filter((c) => c.product_id === p.id), days: shop.rivalDays }, shop.products.filter((x) => x.external_product === p.external_product), await currentMarket(), shop, demoAt())} kin={shop.kin(p)} demo />
     </div>
   );
 }
