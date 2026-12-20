@@ -15,7 +15,7 @@ import { Pic } from "./pic";
 /** Boshqa do'konlar buyurtma, rasm va tur sonini yozmaydi: yozilmagani "yo'q" deb ko'rsatilmaydi. */
 const onUzum = (o: KinOffer) => (o.source ?? "uzum") === "uzum";
 /** Har do'kondan nechta topilgani va narxi qayerdan qayergacha. Topilmaganlari ham aytiladi: qidirilgani ko'rinib tursin. */
-const byShop = (list: KinOffer[]) => [...Map.groupBy(list, (o) => o.source ?? "uzum")].map(([id, l]) => ({ id, n: l.length, low: Math.min(...l.map((o) => o.price)), high: Math.max(...l.map((o) => o.price)) })).sort((a, b) => b.n - a.n);
+const byShop = (list: KinOffer[]) => [...new Set(list.map((o) => o.source ?? "uzum"))].map((id) => [id, list.filter((o) => (o.source ?? "uzum") === id)] as const).map(([id, l]) => ({ id, n: l.length, low: Math.min(...l.map((o) => o.price)), high: Math.max(...l.map((o) => o.price)) })).sort((a, b) => b.n - a.n);
 const shopOf = (o: KinOffer) => o.shop.replace(/, Uzum$/, "");
 const show = (t: Translator, id: SignId, n: number | null) =>
   n === null ? t("vs.none") : id === "orders" ? atLeast(n) : id === "rating" ? times10(n) : num(n);

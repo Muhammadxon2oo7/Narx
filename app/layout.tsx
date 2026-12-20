@@ -41,6 +41,15 @@ const EARLY_TAP = `(function(){var tap=null;function live(b){for(var k in b)if(k
 addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||live(b)||(b.form&&b.type==="submit"))return;var first=!tap;tap=b;if(!first)return;
 var n=0;setTimeout(function wait(){if(!n&&live(tap)){tap=null;return}if(++n>200||!tap.isConnected){tap=null;return}if(live(tap)){var t=tap;tap=null;t.click();return}setTimeout(wait,50)},0)},true)})()`;
 
+/**
+ * Kuchsiz qurilmada shaffof xiralik va sahifa almashish harakati kadrni to'xtatib qo'yadi: ular o'chiriladi, ma'lumot o'zgarmaydi.
+ * Xotirasi va yadrosi kami darrov, qolgani birinchi aylantirishda o'lchanib aniqlanadi.
+ */
+const LITE = `(function(){var h=document.documentElement,n=navigator,c=n.connection||{};function on(){h.setAttribute("data-yengil","");try{sessionStorage.setItem("yengil","1")}catch(e){}}
+try{if(sessionStorage.getItem("yengil"))return on()}catch(e){}
+if(c.saveData||(n.deviceMemory&&(n.deviceMemory<=3||(n.deviceMemory<=4&&n.hardwareConcurrency<=4))))return on();
+addEventListener("scroll",function(){var t=[],last=0,end=0;requestAnimationFrame(function f(now){if(!end)end=now+900;else t.push(now-last);last=now;if(now<end)return requestAnimationFrame(f);t.sort(function(a,b){return a-b});if(document.visibilityState==="visible"&&t.length>3&&t[t.length>>1]>30)on()})},{once:true,passive:true})})();`;
+
 export default async function Layout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const t = translator(lang);
@@ -54,9 +63,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const jar = await cookies();
   const theme = jar.get(THEME)?.value;
   return (
-    <html lang={LANGS.find((l) => l.code === lang)!.html} data-theme={theme === "dark" || theme === "light" ? theme : undefined}>
+    <html lang={LANGS.find((l) => l.code === lang)!.html} data-theme={theme === "dark" || theme === "light" ? theme : undefined} suppressHydrationWarning>
       <body>
-        <script nonce={(await headers()).get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EARLY_TAP }} />
+        <script nonce={(await headers()).get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LITE + EARLY_TAP }} />
         <I18n lang={lang} dict={messages(lang)}>
           <a className="skip" href="#asosiy">{t("nav.skip")}</a>
           <header className="top">
