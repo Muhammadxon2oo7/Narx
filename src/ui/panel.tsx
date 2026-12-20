@@ -45,7 +45,7 @@ const Left = ({ t, o }: { t: Translator; o: Overview }) => o.left30 === null && 
   <li>
     <Link className="tile" href="/tahlil" transitionTypes={["yon"]}>
       <span>{t(o.left30 !== null && o.left30 < 0 ? "kpi.left.loss" : "kpi.left")}</span>
-      {o.left30 === null ? <b>{t("kpi.none")}</b> : <b className={o.left30 < 0 ? "loss" : ""}>{num(Math.round(Math.abs(o.left30) / 1_000) * 1_000)}<small>{t("som", { n: "" }).trim()}</small></b>}
+      {o.left30 === null ? <b>{t("kpi.none")}</b> : <b className={o.left30 < 0 ? "sum loss" : "sum"}>{num(Math.round(Math.abs(o.left30) / 1_000) * 1_000)}<small>{t("som", { n: "" }).trim()}</small></b>}
       <span className="muted">{t(o.left30 !== null ? "kpi.left.text" : "shop.left30.none")}</span>
     </Link>
   </li>

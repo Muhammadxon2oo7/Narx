@@ -291,6 +291,7 @@ details > .body { display: grid; gap: 20px; padding: 4px 0 22px; animation: appe
 .tile:active { transform: scale(0.985); }
 .tile > span:first-child { font-weight: 540; line-height: 1.3; }
 .tile b { margin-top: auto; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.15; letter-spacing: -0.028em; font-weight: 640; }
+.tiles > li { container-type: inline-size; } .tile b.sum { font-size: min(clamp(1.5rem, 1.2rem + 1vw, 2rem), 11.5cqi); white-space: nowrap; }
 .tile b small { display: inline-block; margin-left: 0.3em; font-size: 0.5em; letter-spacing: 0; font-weight: 520; color: var(--ink-3); }
 .tile .muted { line-height: 1.35; font-size: 0.8125rem; }
 .board { display: grid; gap: 16px; align-items: start; }
@@ -663,8 +664,8 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .pickfile input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Narxlar poygasi: sizniki to'q, tanlangan raqobatchi o'rtacha, qolganlari och */
-.race .plot { height: 220px; margin-left: 52px; }
-.race .ends { margin-left: 52px; } .race .clip { inset: 0 -6px 0 -58px; padding: 0 6px 0 58px; }
+.race .plot { height: 220px; margin-left: 64px; }
+.race .ends { margin-left: 64px; } .race .clip { inset: 0 -6px 0 -76px; padding: 0 6px 0 76px; }
 .race path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .race .l-you { stroke: var(--ink); stroke-width: 2.75; } .race .l-lead { stroke: var(--warn); stroke-width: 2; } .race .l-them { stroke: var(--line-2); stroke-width: 1.5; } .race .l-floor { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .race .grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
