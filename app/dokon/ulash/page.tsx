@@ -11,7 +11,7 @@ import { HandForm } from "@/ui/hand-form";
 import { CopyText } from "@/ui/parts";
 import { TableForm } from "@/ui/table-form";
 
-type Props = { searchParams: Promise<{ y?: string | string[]; m?: string | string[]; d?: string | string[] }> };
+type Props = { searchParams: Promise<{ y?: string | string[]; m?: string | string[]; d?: string | string[]; nom?: string | string[] }> };
 const WAYS = ["qol", "jadval", "kalit"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +22,7 @@ export default async function Add({ searchParams }: Props) {
   const lang = await currentLang();
   const t = translator(lang);
   const o = await me();
-  const { y, m, d } = await searchParams;
+  const { y, m, d, nom } = await searchParams;
   const old = o?.shops.find((s) => s.id === Number(d) && s.byHand);
   const way = old ? "jadval" : (WAYS.find((w) => w === y) ?? (isMarket(m) ? "jadval" : "qol"));
   const market = old?.marketplace ?? (isMarket(m) ? m : "uzum");
@@ -39,7 +39,7 @@ export default async function Add({ searchParams }: Props) {
           {WAYS.map((w) => <Link key={w} href={`/dokon/ulash?y=${w}`} replace scroll={false} aria-current={w === way ? "page" : undefined}>{t(`add.${w}`)}</Link>)}
         </nav>
       )}
-      {way === "qol" && <HandForm popular={popularCategories(lang).slice(0, 6)} fees={feePack()} margin={o?.user.margin ?? DEFAULT_MARGIN} start={isMarket(m) ? m : "uzum"} prefs={o && { tax: o.user.tax_regime, ads: o.user.ads, returns: o.user.returns, payout: o.user.payout }} />}
+      {way === "qol" && <HandForm name={typeof nom === "string" ? nom.slice(0, 200) : ""} popular={popularCategories(lang).slice(0, 6)} fees={feePack()} margin={o?.user.margin ?? DEFAULT_MARGIN} start={isMarket(m) ? m : "uzum"} prefs={o && { tax: o.user.tax_regime, ads: o.user.ads, returns: o.user.returns, payout: o.user.payout }} />}
       {way === "jadval" && (
         <div className="decide">
           <section className="sheet stack" style={{ gap: 24 }}>

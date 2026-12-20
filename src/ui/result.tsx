@@ -17,7 +17,7 @@ export function ResultScreen({ t, result: r, params, real }: { t: Translator; re
         <header className="answer">
           <h1>{t(`an.q.${r.id}`)}</h1>
           <p className="lead">{r.headline}</p>
-          {r.impact && <p><b>{impactText(t, r.impact)}</b> <span className="muted">{t(`an.kind.${r.impact.kind}`)}, {t("an.per30")}</span></p>}
+          {r.impact && <p><b>{impactText(t, r.impact)}</b> <span className="muted">{t(`an.kind.${r.impact.kind}`)}, {t("an.per30")}.{r.impact.low < 0 && ` ${t("an.if", { n: t.som(-r.impact.low) })}`}</span></p>}
         </header>
       </div>
       {r.fields && (

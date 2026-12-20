@@ -525,13 +525,8 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .edge { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.875rem; }
 .edge i { flex: none; width: 22px; height: 12px; border-right: 1.5px solid var(--bad); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 42%, transparent) 0 1.5px, transparent 1.5px 7px); }
 /* Har ish yonida uning natijasi: so'z emas, dasturning o'zidan chiqqan son. */
-.jobs { display: grid; gap: 28px 24px; }
-.jobs > li { display: grid; align-content: start; grid-template-rows: auto 1fr auto; gap: 8px; }
 .window { display: grid; gap: 16px; padding: clamp(14px, 2vw, 24px); border-radius: var(--r-l); background: var(--sunk); }
-.jobs h3 { font-size: 1.25rem; letter-spacing: -0.016em; line-height: 1.25; }
-.jobs .proof { margin-top: 8px; }
-.jobs p { color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
-@media (min-width: 900px) { .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .jobs > li { grid-row: span 3; grid-template-rows: subgrid; } .faq { columns: 2; column-gap: 40px; } .faq details { break-inside: avoid; } }
+@media (min-width: 900px) { .faq { columns: 2; column-gap: 40px; } .faq details { break-inside: avoid; } }
 .proof { padding: 6px 18px; border-radius: var(--r-m); background: var(--sheet); box-shadow: var(--lift); }
 .proof > * { padding: 12px 0; }
 .proof > * + * { border-top: 1px solid var(--line); }
@@ -724,7 +719,7 @@ li + li > .alert { border-top: 1px solid var(--line); }
 .ways b { font-weight: 600; } .ways small { color: var(--ink-2); font-size: 0.875rem; line-height: 1.35; }
 .halves { display: grid; gap: 12px; } @media (min-width: 480px) { .halves { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 .foebox { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; } .foebox legend { padding: 0; font-weight: 600; }
-.decide > .beside { display: none; } .inline:empty { display: none; } .inline > section { padding-top: 18px; border-top: 1px solid var(--line); }
+.decide > .beside { display: none; } .inline:empty { display: none; } .inline > * + * { margin-top: 18px; } .inline > :is(section, .quote) { padding-top: 18px; border-top: 1px solid var(--line); }
 @media (min-width: 1080px) { .decide > .beside { display: grid; position: sticky; top: 84px; } .inline { display: none; } }
 .sample { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-s); }
 .sample table { width: 100%; border-collapse: collapse; font-size: 0.875rem; text-align: left; white-space: nowrap; }
@@ -739,17 +734,17 @@ blockquote { margin: 0; }
 @media (min-width: 1080px) { .board.even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 899px) { .sellers tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foes.sellers td:last-child { grid-column: auto; } }
 .window h2 { font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.012em; }
-@media (max-width: 1079px) { .window .widest { display: none; } .window .places li:nth-child(n + 5) { display: none; } }
+@media (max-width: 1079px) { .window .places li:nth-child(n + 5) { display: none; } }
 
 /* Manbalar reestri va do'konlardan topilgan narxlar */
-.srcs th:first-child { width: 21%; } .srcs .law { width: 43%; } .srcs tbody th b { font-weight: 600; } .srcs thead th { padding-block: 12px; color: var(--ink-2); font-size: 0.8125rem; font-weight: 540; }
+.srcs tbody th b { font-weight: 600; } .srcs thead th { padding-block: 12px; color: var(--ink-2); font-size: 0.8125rem; font-weight: 540; }
 .srcs small { margin-top: 3px; text-wrap: pretty; } .srcs small.attention { color: var(--warn); }
 .light { display: inline-flex; align-items: center; gap: 8px; font-weight: 560; }
 .light::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.light.idle::before { background: var(--ink-3); }
 .light.yellow::before { background: var(--warn); border-radius: 2px; } .light.red::before { background: var(--bad); border-radius: 2px; transform: rotate(45deg); }
 .rates { grid-template-columns: repeat(auto-fit, minmax(8rem, auto)); }
 .offer { flex-wrap: nowrap; align-items: flex-start; } .offer > span { justify-items: end; flex: none; } .offer .who small { overflow-wrap: anywhere; }
-@media (max-width: 899px) { .srcs .law { grid-column: 1 / -1; } .srcs th:first-child, .srcs .law { width: auto; } }
 dl.promise { display: grid; gap: 14px; max-width: 68ch; } dl.promise dt { font-weight: 600; } dl.promise dd { color: var(--ink-2); font-size: 0.9375rem; text-wrap: pretty; }
 
 /* Bosh sahifa: nechta narx qaysi do'kondan */
@@ -832,3 +827,19 @@ dl.promise { display: grid; gap: 14px; max-width: 68ch; } dl.promise dt { font-w
 /* Manbalar: har do'kondan nechta tovar olingani va narx chiqqan tovarlar ro'yxati */
 .from { display: grid; gap: 0; } .from li { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1.4fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; } .from li:first-child { border-top: 0; } .from b { font-weight: 560; } .from span { color: var(--ink-2); } .from span:last-child { text-align: right; color: var(--ink); }
 .sourced { display: grid; } .sourced li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); } .sourced li:first-child { border-top: 0; } .sourced b { font-weight: 560; font-variant-numeric: tabular-nums; } .sourced a { overflow-wrap: anywhere; } .sourced small { display: block; color: var(--ink-2); font-size: 0.8125rem; }
+/* Bosh sahifadagi qidiruv va javobi. Javob joyi oldindan ochiq: natija almashganda sahifa sakramaydi. */
+.seekbox { display: grid; gap: 10px; margin-top: 12px; } .hero .chips { margin-bottom: 6px; } .hero .row { margin-top: 4px; }
+@media (min-width: 520px) { .seekbox { grid-template-columns: minmax(0, 1fr) auto; } .seekbox .btn { min-height: 54px; } }
+@media (max-width: 519px) { .hero .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 2px 16px; scrollbar-width: none; } .hero .chip { flex: none; } }
+.answerbox { display: grid; gap: 20px; align-content: space-between; min-height: 480px; scroll-margin-block: 76px 16px; transition: opacity var(--quick) var(--ease); } .answerbox[aria-busy="true"] { opacity: 0.5; }
+.quote { display: grid; gap: 18px; align-content: start; transition: opacity var(--quick) var(--ease); } @starting-style { .answerbox .quote { opacity: 0; } }
+.midprice { display: grid; gap: 8px; } .midprice > p:first-child { display: grid; gap: 2px; } .midprice > p:first-child > span { color: var(--ink-2); font-size: 0.9375rem; }
+.midprice b { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.625rem); line-height: 1.05; letter-spacing: -0.034em; font-weight: 620; } .midprice b .cur { font-size: 0.5em; letter-spacing: -0.01em; }
+.half { position: relative; height: 8px; border-radius: 4px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); } .half i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--sheet); }
+.hits li + li { border-top: 1px solid var(--line); } .hits a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; text-decoration: none; }
+.hits .txt { display: grid; } .hits .txt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hits small { color: var(--ink-3); font-size: 0.8125rem; } .hits b { font-weight: 600; white-space: nowrap; }
+@media (hover: hover) { .hits a:hover .txt > span { text-decoration: underline; text-underline-offset: 3px; } }
+dl.promise dt .light { margin-left: 12px; color: var(--ink-2); font-size: 0.875rem; font-weight: 480; }
+@media (min-width: 760px) { dl.promise.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; max-width: none; } }
+.section .versus > div > h2 { font-size: 1.375rem; letter-spacing: -0.016em; line-height: 1.2; }
+@media (max-width: 519px) { .versus .marks tr:first-child td { font-size: 1.0625rem; white-space: nowrap; } }

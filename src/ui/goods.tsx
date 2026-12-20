@@ -148,7 +148,7 @@ function One({ g, i, base, earns, place = false, kind = false, faces = false }: 
       </th>
       <td role="cell" className="n" data-l={t("g.price")}><b>{num(i.price)}</b></td>
       <td role="cell" className="n" data-l={t("g.market")}>
-        {i.low === null ? g.kin ? !kind && <>{num(g.kin.price)}<small>{kinNote(t, g.kin)}</small></> : <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t("g.one", { n: i.live })}{i.live > 1 && <span className="far">, {t("g.upto", { high: num(i.high!) })}</span>}</small></>}
+        {i.low === null ? g.kin ? !kind && <>{num(g.kin.price)}<small>{kinNote(t, g.kin)}</small></> : <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t(i.live > 1 ? "g.low" : "g.one", { n: i.live })}</small></>}
       </td>
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={kind ? groupGap([i], null) : gap([i], g)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} g={g} base={base} /></td>
@@ -158,6 +158,8 @@ function One({ g, i, base, earns, place = false, kind = false, faces = false }: 
   );
 }
 
+/** Son chiqmagan tavsiyaning sababi: "saqlang" deb, nega ekanini aytmay qo'ymaymiz. */
+const WHY = { stay: "g.why.stay", below_floor: "g.why.hold", far: "g.why.far", ask: "g.why.ask", wait: "g.why.wait" } as const;
 /** Tavsiya ustuni: son bo'lsa nusxalanadi, bo'lmasa nima qilish kerakligi bitta so'z bilan. */
 function Act({ i, g, base }: { i: RowView; g: GroupView; base: string }) {
   const t = useT();
@@ -175,7 +177,8 @@ function Act({ i, g, base }: { i: RowView; g: GroupView; base: string }) {
   }
   if (i.advice === "below_floor" && i.to !== null) return <><CopyButton value={i.to} short /><small>{t("g.even")}</small></>;
   if (i.advice === "no_rival") return <Link className="textbtn" href={`${base}/${i.id}#raqobatchilar`}>{t(i.watched > 0 ? "g.do.fresh" : "g.do.rival")}</Link>;
-  return <span className={i.advice === "stay" ? "" : "attention"}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "far" ? "g.far" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>;
+  const why = WHY[i.advice as keyof typeof WHY];
+  return <><span className={i.advice === "ask" || i.advice === "no_price" ? "attention" : ""}>{t(i.advice === "stay" ? "g.stay" : i.advice === "below_floor" ? "g.hold" : i.advice === "far" ? "g.far" : i.advice === "ask" ? "g.ask" : i.advice === "wait" ? "g.wait" : "g.noprice")}</span>{why && <small>{t(why)}</small>}</>;
 }
 
 function Many({ g, open, onOpen, base, earns, faces }: { faces: boolean; earns: boolean; base: string; g: GroupView; open: boolean; onOpen: () => void }) {

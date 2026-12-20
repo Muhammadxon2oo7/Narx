@@ -13,9 +13,8 @@ export default async function How() {
     <div className="wrap">
       <article className="prose">
         <header className="stack tight"><h1>{t("how.title")}</h1><p className="lead">{t("how.lead")}</p></header>
-        <p className="formula">{t("how.formula")}</p>
-        {([1, 2, 3, 4, 5, 6] as const).map((n) => (
-          <section key={n}><h2>{t(`how.${n}`)}</h2><p>{t(`how.${n}.text`)}</p></section>
+        {([2, 8, 7, 1, 3, 4, 5, 6] as const).map((n) => (
+          <section key={n}><h2>{t(`how.${n}`)}</h2>{n === 1 && <p className="formula">{t("how.formula")}</p>}<p>{t(`how.${n}.text`)}</p></section>
         ))}
         <Sources fees={feePack()} />
       </article>

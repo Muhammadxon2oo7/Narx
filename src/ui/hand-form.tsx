@@ -14,6 +14,7 @@ import { useT } from "./i18n";
 import { Times } from "./checks";
 import { Art } from "./icons";
 import { Choice, MoneyField, PercentField, Som } from "./parts";
+import { QuoteView, useQuote } from "./quote";
 import { AdviceCard } from "./rivals";
 
 type Extra = Pick<CalcForm, "tax" | "ads" | "returns" | "payout">;
@@ -21,10 +22,10 @@ interface Foe { name: string; price: number | null }
 const FOES = 3;
 
 /** Bitta tovarni qo'lda yozish. Javob yozish paytidayoq chiqadi, saqlash uchun kirish shart emas. */
-export function HandForm({ popular, fees, prefs, margin, start }: { popular: PickedCategory[]; fees: FeePack; prefs: Extra | null; margin: number; start: Market }) {
+export function HandForm({ popular, fees, prefs, margin, start, name = "" }: { /** Bosh sahifada qidirilgan nom: qayta yozilmasin. */ name?: string; popular: PickedCategory[]; fees: FeePack; prefs: Extra | null; margin: number; start: Market }) {
   const t = useT();
   const [market, setMarket] = useState<Market>(start);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(name);
   const [cat, setCat] = useState<PickedCategory | null>(null);
   const [commission, setCommission] = useState<number | null>(null);
   const [delivery, setDelivery] = useState<number | null>(null);
@@ -48,6 +49,7 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
     }, 300);
     return () => { clearTimeout(timer); stop.abort(); };
   }, [q, uzum]);
+  const quote = useQuote(q);
   const rate = uzum ? cat?.commission : commission;
   const own = !uzum || cat?.selfDelivery === true;
   const set = (i: number, v: Partial<Foe>) => setFoes((all) => all.map((f, n) => (n === i ? { ...f, ...v } : f)));
@@ -108,11 +110,11 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
           </div>
         </details>
         {/* Yozib turganida chiqqan javob klaviatura ostida qolib ketmasin: telefonda natija tugmadan oldin turadi. */}
-        <div className="inline"><Answer inline price={price} inputs={inputs} foes={known} margin={margin} /></div>
+        <div className="inline"><Answer inline price={price} inputs={inputs} foes={known} margin={margin} />{quote && <QuoteView q={q} quote={quote} most={3} />}</div>
         <p className="err" role="alert">{result?.error && (result.error !== "hand.need" || missing.length > 0) && <>{t(result.error)}{missing.length > 0 && result.error === "hand.need" && ` ${missing.map((m) => t(m).replace(/\?$/, "")).join(", ")}.`}</>}</p>
         <div className="row"><button className="btn" disabled={pending} aria-busy={pending}>{t("hand.save")}</button></div>
       </form>
-      <div className="beside"><Answer price={price} inputs={inputs} foes={known} margin={margin} /></div>
+      <div className="beside stack">{(price || !quote) && <Answer price={price} inputs={inputs} foes={known} margin={margin} />}{quote && <section className="sheet"><QuoteView q={q} quote={quote} most={4} /></section>}</div>
     </div>
   );
 }

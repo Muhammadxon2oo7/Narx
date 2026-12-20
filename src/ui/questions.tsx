@@ -36,7 +36,7 @@ export function Questions({ t, briefs, views }: { t: Translator; briefs: Brief[]
                 return b && (
                   <tr role="row" key={id}>
                     <th role="rowheader" scope="row"><Link href={`/tahlil/${id}`} transitionTypes={["ichkari"]}>{t(`an.q.${id}`)}</Link><span>{b.headline}</span></th>
-                    {money && <td role="cell" data-l={b.impact ? t("an.c.impact") : undefined}>{b.impact ? <>{impactText(t, b.impact)}<small>{t(`an.kind.${b.impact.kind}`)}</small></> : null}</td>}
+                    {money && <td role="cell" data-l={b.impact ? t("an.c.impact") : undefined}>{b.impact ? <>{impactText(t, b.impact)}<small>{t(`an.kind.${b.impact.kind}`)}{b.impact.low < 0 && <>. {t("an.if", { n: t.som(-b.impact.low) })}</>}</small></> : null}</td>}
                     {/* Hisob chiqmagan savolda ishonch va vaqt haqida gapirishning ma'nosi yo'q. */}
                     <td role="cell" data-l={b.count > 0 ? t("an.c.sure") : undefined}>{b.count > 0 && <span className={`sure ${b.confidence}`}>{t(`an.sure.${b.confidence}`)}</span>}</td>
                     <td role="cell" data-l={b.count > 0 ? t("an.c.asof") : undefined}>{b.count === 0 || b.asOf === null ? null : b.asOf.length > 10 ? momentName(t.lang, b.asOf) : dayName(t.lang, b.asOf)}</td>

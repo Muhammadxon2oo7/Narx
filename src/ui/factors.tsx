@@ -67,8 +67,8 @@ function Strip({ kin, t }: { kin: KinView; t: Translator }) {
   return (
     <figure className="crowd" aria-hidden="true">
       <div>
-        {peers.map((o) => <i key={o.id} style={{ left: `${at(o.price)}%`, ["--s" as string]: size(o.orders!) }} title={`${t.som(o.price)}, ${t("offer.orders", { n: atLeast(o.orders!) })}`} />)}
-        <i className="you" style={{ left: `${at(price)}%`, ["--s" as string]: size(kin.own?.orders ?? 0) }} />
+        {peers.map((o) => <i key={o.id} style={{ left: `${at(o.price).toFixed(2)}%`, ["--s" as string]: size(o.orders!) }} title={`${t.som(o.price)}, ${t("offer.orders", { n: atLeast(o.orders!) })}`} />)}
+        <i className="you" style={{ left: `${at(price).toFixed(2)}%`, ["--s" as string]: size(kin.own?.orders ?? 0) }} />
       </div>
       <figcaption className="muted"><span>{t.som(lo)}</span><span>{t("fx.crowd")}</span><span>{t.som(hi)}</span></figcaption>
     </figure>

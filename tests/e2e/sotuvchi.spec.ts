@@ -45,13 +45,27 @@ test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos", async ({ page
   expect(await left("ok")).toBeLessThan(await left("attention"));
   // Bosh sahifadagi panel namuna do'konning o'zi: sonlari ham bir xil.
   const tiles = await page.locator(".window .tile b").allInnerTexts();
-  await expect(page.locator(".proof .loss")).toContainText("zarar");
   await page.locator(".hero").getByRole("link", { name: "Namuna do\u02BBkonni ko\u02BBrish" }).click();
   await expect(page).toHaveURL(/namuna$/);
   await expect(page.locator(".tile b")).toHaveText(tiles.map((x) => new RegExp(x.replace(/\s+/g, "\\s*"))));
   await page.goto("/");
-  await page.locator(".hero").getByRole("link", { name: "Tovarimni tekshirish" }).click();
-  await expect(page.getByLabel("Tovar nomi")).toBeVisible();
+  // Qidiruv: bazadagi narxlar chiqadi, yozilgan nom tovar qo'shish sahifasiga o'tadi. Bazada yo'g'i ochiq aytiladi.
+  await page.getByRole("searchbox", { name: "Tovaringiz nomi" }).fill("JBL Go 4");
+  await page.getByRole("button", { name: "Narxini ko\u02BBrish" }).click();
+  const box = page.locator(".answerbox");
+  await expect(box.getByRole("heading", { name: "JBL Go 4" })).toBeVisible();
+  await expect(box.locator(".hits a").first()).toHaveAttribute("href", "https://asaxiy.uz/product/sinov-tovar");
+  await expect(page).toHaveURL(/\?q=JBL%20Go%204$/);
+  await page.getByRole("searchbox", { name: "Tovaringiz nomi" }).fill("Yo\u02BBq narsa 77");
+  await page.keyboard.press("Enter");
+  await expect(box).toContainText("hali bazada yo\u02BBq");
+  await page.reload();
+  await expect(box).toContainText("hali bazada yo\u02BBq");
+  await page.getByRole("searchbox", { name: "Tovaringiz nomi" }).fill("JBL Go 4");
+  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: "Mening narxim to\u02BBg\u02BBrimi" }).click();
+  await expect(page.getByLabel("Tovar nomi")).toHaveValue("JBL Go 4");
+  await expect(page.locator(".quote:visible")).toHaveCount(1);
   // Bitta tovarga ikki sahifada ikki xil narx aytilmaydi.
   await page.goto("/namuna/2");
   await expect(page.locator(".advice b").first()).toContainText(new RegExp(String(advice).replace(/\B(?=(\d{3})+$)/g, "\\s*")));
@@ -567,10 +581,13 @@ test("narxlar qayerdan: ochiq bazaning oyi, manbasi va ro'yxati ko'rinadi, tovar
   await page.goto("/kalkulyator");
   await page.locator(".foot").getByRole("link", { name: "Ma\u02BClumot manbalari" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Ma\u02BClumot manbalari");
-  await expect(page.getByRole("row", { name: /^Asaxiy/ })).toContainText("Ruxsat bor");
-  await expect(page.getByRole("row", { name: /^Uzum Market/ })).toContainText("Egasi qarori bilan");
-  await expect(page.getByRole("row", { name: /^Texnomart/ })).toContainText("Qaror kutyapti");
-  await expect(page.getByRole("row", { name: /^OLX/ })).toContainText("Olinmaydi");
+  await expect(page.getByRole("row", { name: /^Asaxiy/ })).toContainText("O\u02BBqilyapti");
+  // Hali bir marta ham o'qilmagan do'kon "o'qilyapti" deb yozilmaydi.
+  await expect(page.getByRole("row", { name: /^Uzum Market/ })).toContainText("Navbatda");
+  await expect(page.getByRole("row", { name: /^OLX/ })).toHaveCount(0);
+  await page.getByText("O\u02BBqilmaydigan do\u02BBkonlar va sababi").click();
+  await expect(page.locator("details[open]").filter({ hasText: "O\u02BBqilmaydigan" })).toContainText("OLX");
+  await page.getByText("Bozor narxi", { exact: true }).click();
   await expect(page.getByRole("link", { name: "siat.stat.uz" })).toHaveAttribute("href", "https://siat.stat.uz");
   await expect(page.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
   await page.getByText("Do\u02BBkonlardagi o\u02BBrtacha narxlar").click();
