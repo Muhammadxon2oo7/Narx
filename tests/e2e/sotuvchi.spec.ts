@@ -697,6 +697,8 @@ test("botda ulangan do'kon saytda ham ochiladi: Telegramda raqam tanlanadi, sahi
   const link = page.getByRole("link", { name: "Telegram orqali kirish" });
   await expect(link).toHaveAttribute("href", /^https:\/\/t\.me\/sinov_bot\?start=a-/);
   const code = Number(await page.locator(".asknum b").innerText());
+  // Havola bilan o'tilganda sahifa nomi mazmunidan bir lahza keyin yoziladi.
+  await expect(page).toHaveTitle(/Narxla/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // Sahifa yangilansa, o'sha raqam turadi: odam Telegramdan qaytganda adashmaydi.
   await page.reload();
