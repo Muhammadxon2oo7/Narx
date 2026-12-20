@@ -4,7 +4,7 @@ import { Fragment, useDeferredValue, useState } from "react";
 import type { Market } from "@/core/market";
 import { effort } from "@/core/effort";
 import { FILTERS, groupGap, inFilter, type Filter } from "@/core/portfolio";
-import { num, signed } from "@/i18n/format";
+import { num, signed, type Translator } from "@/i18n/format";
 import { factorLine } from "@/i18n/factor";
 import type { GroupView, RowView } from "@/server/board";
 import { useT } from "./i18n";
@@ -25,7 +25,8 @@ const COLUMNS: Column<Key>[] = [
   { key: "profit", label: "g.profit", n: true, first: "up" },
   { key: "sold", label: "g.sold", n: true },
 ];
-/** Raqobatchi kuzatilmasa, o'xshash tovarlardan ko'p sotilganlarining narxi bilan solishtiriladi va shunday deb yoziladi. */
+/** Raqobatchi kuzatilmasa, o'xshash tovarlarning o'rtasi bilan solishtiriladi va qaysi do'konlardan ekani yoziladi. */
+const kinNote = (t: Translator, k: NonNullable<GroupView["kin"]>) => `${k.few ? t("g.kin.few", { n: k.few }) : t("g.kin")}: ${k.from.slice(0, 2).join(", ")}${k.from.length > 2 ? ` +${k.from.length - 2}` : ""}`;
 const gap = (items: RowView[], g: GroupView) => groupGap(items, g.kin?.price ?? null);
 const most = (list: (number | null)[], pick: (...n: number[]) => number) => { const known = list.filter((x) => x !== null); return known.length > 0 ? pick(...known) : null; };
 const value = (g: GroupView, key: Key): string | number | null => {
@@ -147,7 +148,7 @@ function One({ g, i, base, earns, place = false, kind = false, faces = false }: 
       </th>
       <td role="cell" className="n" data-l={t("g.price")}><b>{num(i.price)}</b></td>
       <td role="cell" className="n" data-l={t("g.market")}>
-        {i.low === null ? g.kin ? !kind && <>{num(g.kin.price)}<small>{g.kin.few ? t("g.kin.few", { n: g.kin.few }) : t("g.kin")}</small></> : <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t("g.one", { n: i.live })}{i.live > 1 && <span className="far">, {t("g.upto", { high: num(i.high!) })}</span>}</small></>}
+        {i.low === null ? g.kin ? !kind && <>{num(g.kin.price)}<small>{kinNote(t, g.kin)}</small></> : <span className="none">{t(i.watched > 0 ? "g.stale" : "g.bare")}</span> : <>{num(i.low)}<small>{t("g.one", { n: i.live })}{i.live > 1 && <span className="far">, {t("g.upto", { high: num(i.high!) })}</span>}</small></>}
       </td>
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={kind ? groupGap([i], null) : gap([i], g)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}><Act i={i} g={g} base={base} /></td>
@@ -195,7 +196,7 @@ function Many({ g, open, onOpen, base, earns, faces }: { faces: boolean; earns: 
         </div>
       </th>
       <td role="cell" className="n" data-l={t("g.price")}><b>{span(g.items.map((i) => i.price))}</b></td>
-      <td role="cell" className="n" data-l={t("g.market")}>{span(g.items.map((i) => i.low)) ?? (g.kin && <>{num(g.kin.price)}<small>{g.kin.few ? t("g.kin.few", { n: g.kin.few }) : t("g.kin")}</small></>) ?? <span className="none">{t("g.bare")}</span>}</td>
+      <td role="cell" className="n" data-l={t("g.market")}>{span(g.items.map((i) => i.low)) ?? (g.kin && <>{num(g.kin.price)}<small>{kinNote(t, g.kin)}</small></>) ?? <span className="none">{t("g.bare")}</span>}</td>
       <td role="cell" className="n" data-l={t("g.gap")}><Gap bp={gap(g.items, g)} /></td>
       <td role="cell" className="n act" data-l={t("g.advice")}>{tips > 0 ? <button type="button" className="textbtn" onClick={onOpen}>{t("g.tips", { n: tips })}</button> : g.kin?.factor ? <Link className="textbtn" href={`${base}/${g.items[0]!.id}#omillar`} title={factorLine(t, g.kin.factor)}>{t(`fx.do.${g.kin.factor.id}`)}</Link> : g.kin ? <Link className="textbtn" href={`${base}/${g.items[0]!.id}#omillar`}>{t("g.do.look")}</Link> : g.items.some((i) => i.need === "cost") ? <Link className="textbtn" href={`${base}/${g.items[0]!.id}`}>{t("g.do.cost")}</Link> : <span className="none">{t("g.unknown")}</span>}</td>
       {earns && <td role="cell" className="n" data-l={t("g.profit")}>{span(profit) === null ? <span className="none">{t("g.nocost")}</span> : <span className={profit.some((p) => p !== null && p < 0) ? "loss" : ""}>{span(profit)}</span>}</td>}

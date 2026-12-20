@@ -8,7 +8,9 @@ import { breakdown, COST_KEYS, floorPrice, type CostInputs, type CostKey } from 
 import { ASSUMED_LITRES, ASSUMPTION_RANGES } from "@/core/form";
 import { checkOldPrice, guessDiscountStart } from "@/core/oldPrice";
 import { comparePrices, floorRange, suggest, verdictOf } from "@/core/scenarios";
+import { middle } from "@/core/factors";
 import { gapOf } from "@/core/portfolio";
+import { counted } from "@/core/worth";
 import { dayName, num, pct, pctNum, times10 } from "@/i18n/format";
 import type { MarketView } from "@/market/pack";
 import type { ProductView } from "@/server/board";
@@ -82,14 +84,16 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const ruled = !sizeFirst && (alike || advice.kind === "fair" || (advice.kind === "wait" && view.worth !== null) || (view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale))) && !(rule === "keep" && advice.kind === "stay");
   const act = (job: () => Promise<Outcome>) => start(async () => { await job().catch(() => undefined); router.refresh(); });
   const pickRule = (r: Rule) => { setRule(r); if (!demo) act(() => saveRule(view.id, r)); };
-  const range = inputs ? floorRange(inputs, [ASSUMPTION_RANGES.ads, ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
+  const range = inputs ? floorRange(inputs, [...((view.origins.ads ?? "assumed") === "assumed" ? [ASSUMPTION_RANGES.ads] : []), ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
   const notes: Partial<Record<CostKey, string>> = {
     goods: cost === view.uzumCost && view.cost === null ? t("origin.uzum") : t("origin.you"),
     commission: t(`origin.${factCommission ? view.origins.commission! : "table"}`),
     logistics: t(`origin.${factLogistics ? (view.origins.logistics ?? "assumed") : litres === null ? "assumed" : "table"}`),
-    ads: t("origin.assumed"),
+    ads: t(`origin.${view.origins.ads ?? "assumed"}`),
     returns: t(`origin.${view.origins.returns ?? "assumed"}`),
   };
+  // O'lchanmagan xarajatlar foydaning yonida nomi bilan turadi: taxmin aniq son bo'lib ko'rinmasin.
+  const guessed = inputs ? (["logistics", "ads", "returns"] as const).filter((k) => notes[k] === t("origin.assumed") && inputs[k] > 0).map((k) => t(`guess.${k}`)) : [];
   /** Arzonlashtirish tavsiya qilinsa, buning narxi ham aytiladi: shuncha foyda uchun qancha ko'p sotish kerak. */
   const dearer = (to: number) => {
     const times = inputs && to < view.price ? comparePrices(inputs, view.price, to).salesTimes10 : null;
@@ -136,7 +140,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const lowest = live.length > 0 ? Math.min(...live) : null;
   const gap = lowest === null ? null : gapOf(view.price, lowest);
   // Raqobatchi kuzatilmasa, o'rniga o'xshashlarining o'rtacha narxi turadi va shunday deb yoziladi.
-  const peers = view.worth?.mid ?? kin?.found.factors.find((f) => f.id === "price")?.top ?? null;
+  const peers = view.worth?.mid ?? (kin ? middle(counted(kin).map((o) => o.price)) : null);
   const kinGap = peers === null ? 0 : gapOf(view.price, peers);
   const risky = view.oldPrice === "too_high";
   // Sahifada bitta tavsiya narx bor: kartadagi va chiziqdagi son har doim bir xil.
@@ -169,15 +173,15 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         <section className="sheet stack" style={{ gap: 20 }} aria-label={t("place.to")}>
           <dl className="three">
             <div><dt>{t("item.now")}</dt><dd><Som n={view.price} /></dd></div>
-            <div><dt>{t(lowest === null && peers !== null ? (view.worth ? "item.kin.mid" : "item.kin") : "item.low")}</dt><dd>{lowest === null ? peers !== null ? <><Som n={peers} />{kinGap !== 0 && <small className={kinGap > 0 ? "attention" : "unknown"}>{t(kinGap > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(kinGap)) })}</small>}</> : <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
-            <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <Som n={Math.abs(now.profit)} /> : <a className="textbtn todo" href="#malumot">{t(needCost ? "g.do.cost" : "g.do.category")}</a>}</dd></div>
+            <div><dt>{t(lowest === null && peers !== null ? "item.kin.mid" : "item.low")}</dt><dd>{lowest === null ? peers !== null ? <><Som n={peers} />{kinGap !== 0 && <small className={kinGap > 0 ? "attention" : "unknown"}>{t(kinGap > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(kinGap)) })}</small>}</> : <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
+            <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <><Som n={Math.abs(now.profit)} />{guessed.length > 0 && <small className="unknown">{t("item.guess", { list: guessed.join(", ") })}</small>}</> : <a className="textbtn todo" href="#malumot">{t(needCost ? "g.do.cost" : "g.do.category")}</a>}</dd></div>
           </dl>
           {facts.length > 0 && <p className="muted">{facts.join(", ").replace(/^./, (c) => c.toUpperCase())}.</p>}
           {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
           {!inputs && !formFirst && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
           {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
           {ruled && (alike || advice.kind === "fair" || advice.kind === "wait" || (inputs && floor?.ok)) && (!floor || floor.ok) && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
-          {view.worth && alike && <section className="stack tight"><h3>{t("worth.title")}</h3><WorthParts w={view.worth} price={view.price} to={whole} hint={view.worth.traits.length === 0 ? t(view.byHand && uzum ? "worth.bare.link" : "worth.bare") : undefined} /></section>}
+          {view.worth && alike && <section className="stack tight"><h3>{t("worth.title")}</h3><WorthParts w={view.worth} price={view.price} to={whole} goods={kin ? counted(kin) : []} /></section>}
           {best && !ruled && (
             <div className="row between advice">
               <p><b>{peers === null ? t("item.alone") : t("item.alone.kin", { price: t.som(peers) })}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.round(best.margin / 10) * 10) })}</span></p>
@@ -204,7 +208,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           {/* Yolg'iz va o'zgarmagan narxning tekis chizig'i hech nima aytmaydi. */}
           {(view.rivals.length > 0 || floor?.ok || view.history.some((h) => h.low !== view.price || h.high !== view.price)) && <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />}
           {kin && kin.list.length === 0 && !offers?.list.length && <NoKin kin={kin} demo={demo} />}
-          {view.worth && !alike && <section className="sheet folds"><Fold title={t("worth.other")} value={t.som(view.worth.mid)}><WorthParts w={view.worth} price={view.price} /></Fold></section>}
+          {view.worth && !alike && <section className="sheet folds"><Fold title={t("worth.other")} value={t.som(view.worth.mid)}><WorthParts w={view.worth} price={view.price} goods={kin ? counted(kin) : []} /></Fold></section>}
           {/* Brendsiz tovar nomi bo'yicha topilmaydi: o'xshashlari ko'rsatilgan bo'lsa, bo'sh bo'lim chalg'itadi. */}
           {offers && (offers.list.length > 0 || !kin?.list.length) && <Offers productId={view.id} offers={offers} demo={demo} />}
           <section className="sheet folds">

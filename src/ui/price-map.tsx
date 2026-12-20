@@ -1,4 +1,3 @@
-import type { TraitId } from "@/core/worth";
 import { num, type Translator } from "@/i18n";
 import { StateIcon } from "./icons";
 
@@ -8,7 +7,7 @@ export interface PriceMapData {
   /** Bozorga qaramasdan qo'yilgan ikki narx va tavsiya. */
   high: { price: number; cheaper: number };
   low: { price: number; loss: number };
-  advice: { price: number; profit: number; /** Eng arzon do'kondan yuqori bo'lsa, sababi. */ above?: TraitId };
+  advice: { price: number; profit: number; /** Eng arzon do'kondan yuqori bo'lsa, sababi reyting. */ above?: true };
 }
 
 /**
@@ -37,7 +36,7 @@ export function PriceMap({ data: { floor, rivals, high, low, advice }, t }: { da
       {lane("shops", t("map.shops"), rivals, t("map.shops.text"))}
       {lane("attention", t("map.high"), [high.price], t("map.high.text", { n: high.cheaper }))}
       {lane("loss", t("map.low"), [low.price], t("map.low.text", { n: t.som(low.loss) }))}
-      {lane("ok", t("map.advice"), [advice.price], over > 0 && advice.above ? t("map.advice.above", { d: t.som(over), why: t(`above.${advice.above}`), n: profit }) : t("map.advice.text", { n: profit }))}
+      {lane("ok", t("map.advice"), [advice.price], over > 0 && advice.above ? t("map.advice.above", { d: t.som(over), n: profit }) : t("map.advice.text", { n: profit }))}
       <li className="edge"><i aria-hidden="true" />{t("map.floor", { price: t.som(floor) })}</li>
     </ul>
   );

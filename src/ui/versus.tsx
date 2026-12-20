@@ -9,10 +9,13 @@ import { FactorTable } from "./factors";
 import { Fold } from "./fold";
 import { useFollow } from "./follow";
 import { useT } from "./i18n";
+import { shopName } from "@/sources/registry";
 import { Pic } from "./pic";
 
 /** Boshqa do'konlar buyurtma, rasm va tur sonini yozmaydi: yozilmagani "yo'q" deb ko'rsatilmaydi. */
 const onUzum = (o: KinOffer) => (o.source ?? "uzum") === "uzum";
+/** Har do'kondan nechta topilgani va narxi qayerdan qayergacha. Topilmaganlari ham aytiladi: qidirilgani ko'rinib tursin. */
+const byShop = (list: KinOffer[]) => [...Map.groupBy(list, (o) => o.source ?? "uzum")].map(([id, l]) => ({ id, n: l.length, low: Math.min(...l.map((o) => o.price)), high: Math.max(...l.map((o) => o.price)) })).sort((a, b) => b.n - a.n);
 const shopOf = (o: KinOffer) => o.shop.replace(/, Uzum$/, "");
 const show = (t: Translator, id: SignId, n: number | null) =>
   n === null ? t("vs.none") : id === "orders" ? atLeast(n) : id === "rating" ? times10(n) : num(n);
@@ -24,7 +27,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
   const [pick, setPick] = useState(list[0]!.id);
   const rival = list.find((o) => o.id === pick) ?? list[0]!;
   const rows = compare(own ? { ...own, price } : { price, orders: null, week: null, reviews: null, rating: null, photos: null, kinds: null as unknown as number, out: 0 }, rival).filter((r) => onUzum(rival) || (r.them !== null && r.id !== "kinds"));
-  const p = kin.progress;
+  const p = kin.progress, shops = byShop(list), empty = (kin.empty ?? []).map(shopName);
   useFollow(!demo && p != null && p.looked < p.shops);
   const first = f.factors.find((x) => x.id === f.first);
   const words = (who: "you" | "them") => rows.filter((r) => r.who === who && r.id !== "orders" && r.id !== "week").map((r) => t(`vs.w.${r.id as "price"}`)).join(", ");
@@ -33,7 +36,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
     <section className="sheet stack versus" aria-labelledby="omillar">
       <div className="stack tight">
         <h2 id="omillar">{t("vs.title")}</h2>
-        <p className="muted">{t("vs.lead", { n: num(list.length), m: num(new Set(list.map((o) => o.source ?? "uzum")).size) })} {f.place !== null && f.known >= 2 && t("fx.lead.place", { n: num(f.place), m: num(f.known + 1) })} {!demo && p && p.looked < p.shops && t("vs.more", { n: num(p.looked), m: num(p.shops) })}</p>
+        <p className="muted">{t("vs.lead", { n: num(list.length), m: num(shops.length) })} {f.place !== null && f.known >= 2 && t("fx.lead.place", { n: num(f.place), m: num(f.known + 1) })} {!demo && p && p.looked > 0 && p.looked < p.shops && t("vs.more", { n: num(p.looked), m: num(p.shops) })}</p>
       </div>
       <div className="duel">
         <Side tag={t("vs.you")} name={title} pic={own?.image ?? null} />
@@ -50,9 +53,16 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
             ))}
           </tbody>
         </table>
-        <Side tag={shopOf(rival)} name={rival.title} pic={rival.image} url={rival.url}><Watch key={rival.id} productId={productId} o={rival} demo={demo} /></Side>
+        <Side tag={rival.shop} name={rival.title} pic={rival.image} url={rival.url}><Watch key={rival.id} productId={productId} o={rival} demo={demo} /></Side>
       </div>
       {(them || you) && <p className="sayso" role="status">{them && <span>{t("vs.them", { list: them })}</span>} {you && <span>{t("vs.mine", { list: you })}</span>}</p>}
+      <div className="stack tight">
+        <h3 id="marketlar">{t("vs.from")}</h3>
+        <ul className="from" aria-labelledby="marketlar">
+          {shops.map((s) => <li key={s.id}><b>{shopName(s.id)}</b><span>{t("pcs", { n: num(s.n) })}</span><span>{s.low === s.high ? num(s.low) : t("map.span", { low: num(s.low), high: num(s.high) })}</span></li>)}
+        </ul>
+        {empty.length > 0 && <p className="muted">{t("vs.empty", { list: empty.join(", ") })}</p>}
+      </div>
       {list.length > 1 && (
         <div className="stack tight">
           <h3 id="boshqalari">{t("vs.others")}</h3>
@@ -62,7 +72,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
                 <button type="button" aria-pressed={o.id === rival.id} onClick={() => setPick(o.id)}>
                   <Pic src={o.image} size="m" />
                   <b>{num(o.price)}</b>
-                  <small>{o.orders ? t("offer.orders", { n: atLeast(o.orders) }) : onUzum(o) ? t("vs.noorders") : shopOf(o)}</small>
+                  <small>{shopName(o.source ?? "uzum")}</small>{onUzum(o) && <small>{o.orders ? t("offer.orders", { n: atLeast(o.orders) }) : t("vs.noorders")}</small>}
                   <span className="vh">{shopOf(o)}, {o.title}</span>
                 </button>
               </li>
