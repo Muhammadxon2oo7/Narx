@@ -32,6 +32,7 @@ import { Race } from "./race";
 import { AdviceCard, Rivals } from "./rivals";
 import { Sources } from "./sources";
 import { Versus } from "./versus";
+import { WorthParts } from "./worth";
 
 const round = (n: number) => Math.round(n / 100) * 100;
 type Patch = Parameters<typeof saveItem>[1];
@@ -74,9 +75,11 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const ifSized = view.noSize && inputs ? breakdown({ ...inputs, logistics: sizedLogistics, returnCost: sizedLogistics }, view.price).profit : null;
   const sizeFirst = ifSized !== null && ifSized > 0;
   const best = inputs && floor?.ok && !sizeFirst ? suggest(inputs, margin) : null;
-  const advice = advise({ inputs, price: view.price, dayStart: view.dayStart, movesToday: view.movesToday, rule, margin, rivals: view.rivals, now: view.now });
+  const advice = advise({ inputs, price: view.price, dayStart: view.dayStart, movesToday: view.movesToday, rule, margin, rivals: view.rivals, market: view.worth, now: view.now });
   // Raqobatchi qo'shilgan bo'lsa, tavsiya bitta va u qoidaga bo'ysunadi: ikki xil raqam odamni adashtiradi.
-  const ruled = !sizeFirst && view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale) && !(rule === "keep" && advice.kind === "stay");
+  // Raqobatchi yo'q, lekin o'xshashlari topilgan bo'lsa, tavsiya o'shalardan chiqadi.
+  const alike = advice.kind === "fair" ? advice.rival === null : "by" in advice && advice.by === "market";
+  const ruled = !sizeFirst && (alike || advice.kind === "fair" || (view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale))) && !(rule === "keep" && advice.kind === "stay");
   const act = (job: () => Promise<Outcome>) => start(async () => { await job().catch(() => undefined); router.refresh(); });
   const pickRule = (r: Rule) => { setRule(r); if (!demo) act(() => saveRule(view.id, r)); };
   const range = inputs ? floorRange(inputs, [ASSUMPTION_RANGES.ads, ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
@@ -121,6 +124,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         {!demo && view.siblings.length > 0 && <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.currentTarget.checked)} /><span>{t("item.cost.all", { n: view.siblings.length })}</span></label>}
         {!demo && <div><button className="btn small" disabled={!cost || (cost === view.cost && !all) || pending} aria-busy={pending}>{t("save")}</button></div>}
       </form>
+      {hand && uzum && <LinkField page={view.page} busy={pending} save={(link) => save({ link })} />}
       {uzum && !factCommission && <CategoryPicker label={t("item.category")} value={cat} popular={popular} onPick={(c) => { setCat(c); if (c?.id) save({ category_id: c.id }); }} />}
       {!factLogistics && <LitreField value={litres} onChange={setLitres} onCommit={(v) => save({ litres: v })} fees={fees} />}
       {!uzum && view.base && <p className="muted">{t("item.terms", { p: pct(view.base.commission), fee: t.som(view.base.logistics) })} {!demo && <Link className="textbtn" href={`/dokon/ulash?d=${view.shopId}`}>{t("item.terms.change")}</Link>}</p>}
@@ -131,12 +135,14 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   const live = view.rivals.filter((r) => r.in_stock && r.fresh).map((r) => r.price);
   const lowest = live.length > 0 ? Math.min(...live) : null;
   const gap = lowest === null ? null : gapOf(view.price, lowest);
-  // Raqobatchi kuzatilmasa, o'rniga ko'p sotilgan o'xshashlarining narxi turadi va shunday deb yoziladi.
-  const peers = kin?.found.factors.find((f) => f.id === "price")?.top ?? null;
+  // Raqobatchi kuzatilmasa, o'rniga o'xshashlarining o'rtacha narxi turadi va shunday deb yoziladi.
+  const peers = view.worth?.mid ?? kin?.found.factors.find((f) => f.id === "price")?.top ?? null;
   const kinGap = peers === null ? 0 : gapOf(view.price, peers);
   const risky = view.oldPrice === "too_high";
   // Sahifada bitta tavsiya narx bor: kartadagi va chiziqdagi son har doim bir xil.
-  const aim = ruled ? (advice.kind === "move" || (advice.kind === "below_floor" && state === "loss") ? advice.price : null) : (best?.price ?? null);
+  const aim = ruled ? (advice.kind === "move" || advice.kind === "fair" || (advice.kind === "below_floor" && state === "loss") ? advice.price : null) : (best?.price ?? null);
+  // Kunlik chegara narxni bo'lib beradi, ro'yxat esa oxirgi narxni tushuntiradi: foyda uchun ko'tarilgani alohida qator.
+  const whole = advice.kind === "move" && advice.held && !advice.limited ? advice.price : null;
   const base = demo ? "/namuna" : "/dokon";
   const last = proof?.last ?? null;
   // Uzumning o'zi yozgan sonlar. Yo'g'i aytilmaydi.
@@ -163,14 +169,15 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         <section className="sheet stack" style={{ gap: 20 }} aria-label={t("place.to")}>
           <dl className="three">
             <div><dt>{t("item.now")}</dt><dd><Som n={view.price} /></dd></div>
-            <div><dt>{t(lowest === null && peers !== null ? "item.kin" : "item.low")}</dt><dd>{lowest === null ? peers !== null ? <><Som n={peers} />{kinGap !== 0 && <small className={kinGap > 0 ? "attention" : "unknown"}>{t(kinGap > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(kinGap)) })}</small>}</> : <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
+            <div><dt>{t(lowest === null && peers !== null ? (view.worth ? "item.kin.mid" : "item.kin") : "item.low")}</dt><dd>{lowest === null ? peers !== null ? <><Som n={peers} />{kinGap !== 0 && <small className={kinGap > 0 ? "attention" : "unknown"}>{t(kinGap > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(kinGap)) })}</small>}</> : <span className="unknown">{t("item.low.none")}</span> : <><Som n={lowest} />{gap !== 0 && <small className={gap! > 0 ? "attention" : "unknown"}>{t(gap! > 0 ? "item.you.dearer" : "item.you.cheaper", { p: pctNum(Math.abs(gap!)) })}</small>}</>}</dd></div>
             <div><dt>{t(now && now.profit < 0 ? "item.loss" : "item.left")}</dt><dd className={now && now.profit < 0 ? "loss" : ""}>{now ? <Som n={Math.abs(now.profit)} /> : <a className="textbtn todo" href="#malumot">{t(needCost ? "g.do.cost" : "g.do.category")}</a>}</dd></div>
           </dl>
           {facts.length > 0 && <p className="muted">{facts.join(", ").replace(/^./, (c) => c.toUpperCase())}.</p>}
           {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
           {!inputs && !formFirst && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
           {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-          {ruled && inputs && floor?.ok && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
+          {ruled && (alike || advice.kind === "fair" || (inputs && floor?.ok)) && (!floor || floor.ok) && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
+          {view.worth && alike && <section className="stack tight"><h3>{t("worth.title")}</h3><WorthParts w={view.worth} price={view.price} to={whole} hint={view.worth.traits.length === 0 ? t(view.byHand && uzum ? "worth.bare.link" : "worth.bare") : undefined} /></section>}
           {best && !ruled && (
             <div className="row between advice">
               <p><b>{peers === null ? t("item.alone") : t("item.alone.kin", { price: t.som(peers) })}</b><span className="muted">{t("item.alone.text", { price: t.som(best.price), p: pctNum(Math.round(best.margin / 10) * 10) })}</span></p>
@@ -196,7 +203,8 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
         <div>
           {/* Yolg'iz va o'zgarmagan narxning tekis chizig'i hech nima aytmaydi. */}
           {(view.rivals.length > 0 || floor?.ok || view.history.some((h) => h.low !== view.price || h.high !== view.price)) && <Race history={view.history} rivals={view.rivals} price={view.price} floor={floor?.ok ? floor.price : null} now={view.now} />}
-          {kin && kin.list.length === 0 && <NoKin kin={kin} />}
+          {kin && kin.list.length === 0 && !offers?.list.length && <NoKin kin={kin} demo={demo} />}
+          {view.worth && !alike && <section className="sheet folds"><Fold title={t("worth.other")} value={t.som(view.worth.mid)}><WorthParts w={view.worth} price={view.price} /></Fold></section>}
           {/* Brendsiz tovar nomi bo'yicha topilmaydi: o'xshashlari ko'rsatilgan bo'lsa, bo'sh bo'lim chalg'itadi. */}
           {offers && (offers.list.length > 0 || !kin?.list.length) && <Offers productId={view.id} offers={offers} demo={demo} />}
           <section className="sheet folds">
@@ -249,6 +257,23 @@ function Why({ state, inputs, price, floor }: { state: ReturnType<typeof verdict
       <h3>{t("item.why")}</h3>
       <p>{t(`item.why.${state}`, { gap: t.som(Math.abs(price - floor)), a: name(a!), b: name(c!), p: pctNum(share), m: pctNum(Math.round(b.margin / 10) * 10) })}</p>
     </div>
+  );
+}
+
+/** Qo'lda yozilgan tovarning Uzumdagi sahifasi: havolasi berilsa, reytingi, sharhi va buyurtmasi ham solishtiriladi. */
+function LinkField({ page, busy, save }: { page: number | null; busy: boolean; save: (link: string) => void }) {
+  const t = useT();
+  const id = useId();
+  const [link, setLink] = useState("");
+  return (
+    <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (link.trim()) { save(link); setLink(""); } }}>
+      <div className="field">
+        <label htmlFor={id}>{t("hand.link")}</label>
+        <input id={id} className="input" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={600} value={link} aria-describedby={`${id}h`} onChange={(e) => setLink(e.currentTarget.value)} />
+        <span className="hint" id={`${id}h`}>{t(page === null ? "hand.link.hint" : "hand.link.set", { n: String(page ?? "") })}</span>
+      </div>
+      <div><button className="btn small" disabled={!link.trim() || busy} aria-busy={busy}>{t("save")}</button></div>
+    </form>
   );
 }
 

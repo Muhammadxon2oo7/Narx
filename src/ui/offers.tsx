@@ -1,24 +1,16 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { watchOffer, type Outcome } from "../../app/actions";
 import { atLeast, momentName, num, times10 } from "@/i18n/format";
 import type { OffersView, OfferView } from "@/server/offers";
+import { useFollow } from "./follow";
 import { useT } from "./i18n";
 import { Som } from "./parts";
 
 /** Ochiq do'kon sahifalaridan topilgan narxlar. Raqobatchi qilib qo'shish har doim sotuvchining qarori. */
 export function Offers({ productId, offers, demo }: { productId: number; offers: OffersView; demo: boolean }) {
   const t = useT();
-  const router = useRouter();
-  const waiting = !demo && offers.looked < offers.shops;
-  // Yangi tovar birinchi daqiqalarda qidiriladi: natija sahifani yangilamasdan chiqadi. Ko'rinmay turgan sahifa so'ramaydi.
-  useEffect(() => {
-    if (!waiting) return;
-    let left = 12;
-    const id = setInterval(() => { if (left-- <= 0) clearInterval(id); else if (!document.hidden) router.refresh(); }, 15_000);
-    return () => clearInterval(id);
-  }, [waiting, router]);
+  useFollow(!demo && offers.looked < offers.shops);
   const same = offers.list.filter((o) => o.same), alike = offers.list.filter((o) => !o.same);
   // Bitta sotuvchi bo'lsa, uni eng ko'p deb aytib bo'lmaydi.
   const counted = same.filter((o) => o.orders && o.inStock && !o.odd).sort((a, b) => b.orders! - a.orders! || a.price - b.price);

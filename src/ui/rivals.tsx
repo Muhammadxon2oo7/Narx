@@ -14,14 +14,15 @@ export function AdviceCard({ advice, rivals, demo, onTrust, more, losing = false
   const t = useT();
   // Zarardagi tovarga "ergashmang" deyish kam: undan chiqish narxi ham aytiladi.
   const out = losing && advice.kind === "below_floor" ? advice : null;
-  const said = out ? { head: t("advice.out", { price: t.som(out.price) }), text: t("advice.out.text", { rival: t.som(out.rival) }) } : adviceText(t, advice);
+  const said = out ? { head: t("advice.out", { price: t.som(out.price) }), text: t(out.by ? "advice.out.market" : "advice.out.text", { rival: t.som(out.rival) }) } : adviceText(t, advice);
   if (!said) return null;
   const who = advice.kind === "ask" && advice.prev !== null && !demo ? rivals.find((r) => r.price === advice.rival && r.prev === advice.prev) : undefined;
+  const to = advice.kind === "move" || advice.kind === "fair" ? advice.price : out?.price;
   return (
     <div className="row between advice">
       <p><b>{said.head}</b><span className="muted">{said.text}{more && <> {more}</>}</span></p>
-      {(advice.kind === "move" || out) && <CopyButton value={advice.kind === "move" ? advice.price : out!.price} />}
-      {(advice.kind === "move" || out) && onSet && <button type="button" className="textbtn" onClick={() => onSet(advice.kind === "move" ? advice.price : out!.price)}>{t("hand.placed")}</button>}
+      {to !== undefined && <CopyButton value={to} />}
+      {to !== undefined && onSet && <button type="button" className="textbtn" onClick={() => onSet(to)}>{t("hand.placed")}</button>}
       {who && <button type="button" className="btn soft small" onClick={() => onTrust(who.id)}>{t("advice.trust")}</button>}
     </div>
   );

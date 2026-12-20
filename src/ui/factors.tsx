@@ -2,15 +2,19 @@
 import { num, times10, atLeast, type Translator } from "@/i18n/format";
 import type { Factor } from "@/core/factors";
 import type { KinView } from "@/server/kin";
+import { useFollow } from "./follow";
 import { useT } from "./i18n";
 import { StateIcon } from "./icons";
 
 const TONE = { behind: "attention", even: "unknown", ahead: "ok" } as const;
 
 /** O'xshashi topilmagan tovar: nega solishtirilmagani va nima kutish kerakligi. */
-export function NoKin({ kin }: { kin: KinView }) {
+export function NoKin({ kin, demo = false }: { kin: KinView; demo?: boolean }) {
   const t = useT();
-  return <section className="sheet stack tight" aria-labelledby="omillar"><h2 id="omillar">{t("vs.title")}</h2><p className="muted">{t(!kin.looked ? "fx.wait" : kin.own ? "fx.none" : "fx.nopage")}</p></section>;
+  const p = kin.progress;
+  const wait = !demo && (p ? p.looked < p.shops : !kin.looked && p !== null);
+  useFollow(wait);
+  return <section className="sheet stack tight" aria-labelledby="omillar"><h2 id="omillar">{t("vs.title")}</h2><p className="muted">{p === null && !kin.looked ? t("fx.blind") : wait ? t("fx.wait", { n: num(p?.looked ?? 0), m: num(p?.shops ?? 0) }) : t("fx.none", { m: num(p?.shops ?? 1) })}</p></section>;
 }
 
 /** Sotuvga nima ta'sir qilyapti: tovar ko'p sotilganlarining va qolganlarining o'rtachasi bilan. */

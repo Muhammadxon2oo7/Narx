@@ -7,9 +7,12 @@ import { atLeast, momentName, num, times10, type Translator } from "@/i18n/forma
 import type { KinOffer, KinView } from "@/server/kin";
 import { FactorTable } from "./factors";
 import { Fold } from "./fold";
+import { useFollow } from "./follow";
 import { useT } from "./i18n";
 import { Pic } from "./pic";
 
+/** Boshqa do'konlar buyurtma, rasm va tur sonini yozmaydi: yozilmagani "yo'q" deb ko'rsatilmaydi. */
+const onUzum = (o: KinOffer) => (o.source ?? "uzum") === "uzum";
 const shopOf = (o: KinOffer) => o.shop.replace(/, Uzum$/, "");
 const show = (t: Translator, id: SignId, n: number | null) =>
   n === null ? t("vs.none") : id === "orders" ? atLeast(n) : id === "rating" ? times10(n) : num(n);
@@ -20,7 +23,9 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
   const { own, found: f, list } = kin;
   const [pick, setPick] = useState(list[0]!.id);
   const rival = list.find((o) => o.id === pick) ?? list[0]!;
-  const rows = compare(own && { ...own, price }, rival);
+  const rows = compare(own ? { ...own, price } : { price, orders: null, week: null, reviews: null, rating: null, photos: null, kinds: null as unknown as number, out: 0 }, rival).filter((r) => onUzum(rival) || (r.them !== null && r.id !== "kinds"));
+  const p = kin.progress;
+  useFollow(!demo && p != null && p.looked < p.shops);
   const first = f.factors.find((x) => x.id === f.first);
   const words = (who: "you" | "them") => rows.filter((r) => r.who === who && r.id !== "orders" && r.id !== "week").map((r) => t(`vs.w.${r.id as "price"}`)).join(", ");
   const [them, you] = [words("them"), words("you")];
@@ -28,7 +33,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
     <section className="sheet stack versus" aria-labelledby="omillar">
       <div className="stack tight">
         <h2 id="omillar">{t("vs.title")}</h2>
-        <p className="muted">{t("vs.lead", { n: num(list.length) })} {f.place !== null && f.known >= 2 && t("fx.lead.place", { n: num(f.place), m: num(f.known + 1) })}</p>
+        <p className="muted">{t("vs.lead", { n: num(list.length), m: num(new Set(list.map((o) => o.source ?? "uzum")).size) })} {f.place !== null && f.known >= 2 && t("fx.lead.place", { n: num(f.place), m: num(f.known + 1) })} {!demo && p && p.looked < p.shops && t("vs.more", { n: num(p.looked), m: num(p.shops) })}</p>
       </div>
       <div className="duel">
         <Side tag={t("vs.you")} name={title} pic={own?.image ?? null} />
@@ -38,7 +43,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className={r.who === "you" ? "win" : r.who === "them" ? "lose" : ""}>{show(t, r.id, r.you)}{r.who === "you" && <span className="vh">, {t("vs.better")}</span>}</td>
+                <td className={r.who === "you" ? "win" : r.who === "them" ? "lose" : ""}>{r.you === null && !own ? "" : show(t, r.id, r.you)}{r.who === "you" && <span className="vh">, {t("vs.better")}</span>}</td>
                 <th scope="row">{t(`vs.r.${r.id}`)}</th>
                 <td className={r.who === "them" ? "win" : r.who === "you" ? "lose" : ""}>{show(t, r.id, r.them)}{r.who === "them" && <span className="vh">, {t("vs.better")}</span>}</td>
               </tr>
@@ -57,7 +62,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
                 <button type="button" aria-pressed={o.id === rival.id} onClick={() => setPick(o.id)}>
                   <Pic src={o.image} size="m" />
                   <b>{num(o.price)}</b>
-                  <small>{o.orders ? t("offer.orders", { n: atLeast(o.orders) }) : t("vs.noorders")}</small>
+                  <small>{o.orders ? t("offer.orders", { n: atLeast(o.orders) }) : onUzum(o) ? t("vs.noorders") : shopOf(o)}</small>
                   <span className="vh">{shopOf(o)}, {o.title}</span>
                 </button>
               </li>
@@ -67,7 +72,7 @@ export function Versus({ kin, title, price, productId, demo }: { kin: KinView; t
       )}
       {f.leaders > 0 && (
         <>
-          <p className="finding">{first ? <><b>{t(`fx.first.${first.id}`)}</b> {factorLine(t, first)}.{first.id !== "stock" && ` ${t(first.proven ? "fx.proven" : "fx.unproven")}`}</> : t(f.leads ? "fx.leads" : "fx.fine")}</p>
+          {(own || first) && <p className="finding">{first ? <><b>{t(`fx.first.${first.id}`)}</b> {factorLine(t, first)}.{first.id !== "stock" && ` ${t(first.proven ? "fx.proven" : "fx.unproven")}`}</> : t(f.leads ? "fx.leads" : "fx.fine")}</p>}
           <div className="folds"><Fold title={t("vs.all")} value={f.place === null ? "" : t("fx.place", { n: num(f.place), m: num(f.known + 1) })}><div className="stack"><FactorTable kin={kin} /></div></Fold></div>
         </>
       )}

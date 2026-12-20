@@ -160,6 +160,9 @@ function One({ g, i, base, earns, place = false, kind = false, faces = false }: 
 /** Tavsiya ustuni: son bo'lsa nusxalanadi, bo'lmasa nima qilish kerakligi bitta so'z bilan. */
 function Act({ i, g, base }: { i: RowView; g: GroupView; base: string }) {
   const t = useT();
+  // O'xshashlaridan chiqqan narx tannarxsiz ham aytiladi, faqat foydasi tekshirilmagani yozib qo'yiladi.
+  if (i.mid !== null && i.to !== null && !i.noSize) return <><CopyButton value={i.to} short /><small>{i.gain === null ? t("g.nocheck") : t(i.to > i.price ? "g.up" : "g.down")}</small></>;
+  if (i.advice === "fair" && i.to !== null && !i.noSize) return <><CopyButton value={i.to} short /><small>{t("g.nocheck")}</small></>;
   if (i.low === null && g.kin?.factor) return <Link className="textbtn" href={`${base}/${i.id}#omillar`} title={factorLine(t, g.kin.factor)}>{t(`fx.do.${g.kin.factor.id}`)}</Link>;
   // Tannarxi yo'q tovarda ham qiladigan ish bor: raqobatchisini ko'rish.
   if (i.low === null && g.kin && i.need === "cost") return <Link className="textbtn" href={`${base}/${i.id}#omillar`}>{t("g.do.look")}</Link>;
@@ -182,7 +185,7 @@ function Many({ g, open, onOpen, base, earns, faces }: { faces: boolean; earns: 
   };
   const sold = value(g, "sold");
   const profit = g.items.map((i) => i.profit);
-  const tips = g.items.filter((i) => i.advice === "move").length;
+  const tips = g.items.filter((i) => (i.advice === "move" || i.advice === "fair") && i.to !== null).length;
   return (
     <tr role="row" className="good many">
       <th role="rowheader" scope="row">

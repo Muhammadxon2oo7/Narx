@@ -11,7 +11,7 @@ import { CopyButton } from "./parts";
 const FIRST = 3;
 /** Narxni bundan ko'p ko'tarish sotuvni qiyinlashtiradi: nusxalashga avval zararsiz narx beriladi. */
 const steep = (x: { price: number; to: number | null }) => x.to !== null && x.to * 10 > x.price * 13;
-const TONE = { size: "loss", loss: "loss", check: "attention", rival: "attention", far: "attention", hold: "attention", thin: "attention", promo: "unknown", cost: "unknown" } as const;
+const TONE = { size: "loss", loss: "loss", check: "attention", rival: "attention", far: "attention", fair: "unknown", hold: "attention", thin: "attention", promo: "unknown", cost: "unknown" } as const;
 
 /** Do'kondagi hamma tekshiruvdan chiqqan bitta ro'yxat. Narxni odam o'zi qo'yadi, biz nusxalab beramiz. */
 export function Todo({ tasks, fees, base }: { tasks: Task[]; fees: { now: number; after: number }; base: "/namuna" | "/dokon" }) {
@@ -45,9 +45,9 @@ function Row({ x, fees, base }: { x: Task; fees: { now: number; after: number };
   }
   const times = (x.kind === "rival" && !raise) || x.kind === "far" ? effort(x) : null;
   const som = (n: number | null) => (n === null ? "" : t.som(n));
-  const v = { price: t.som(x.price), floor: som(x.floor), profit: t.som(Math.abs(x.profit)), to: som(x.to), gain: som(x.gain), rival: som(x.rival), now: t.som(fees.now), after: t.som(fees.after), k: times === null ? "" : String(times).replace(".", ",") };
+  const v = { price: t.som(x.price), floor: som(x.floor), profit: t.som(Math.abs(x.profit)), to: som(x.to), gain: som(x.gain), rival: som(x.rival), mid: som(x.mid), now: t.som(fees.now), after: t.som(fees.after), k: times === null ? "" : String(times).replace(".", ",") };
   // Bozor noma'lum bo'lsa, buni yashirmaymiz: son faqat o'z xarajatingizdan chiqqan.
-  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : x.kind === "check" && x.rival !== null && x.rival > x.price ? "todo.check.up" : x.step ? "todo.thin.step" : `todo.${x.kind}.text` as const)
+  const why = x.kind !== "loss" ? (raise ? "todo.raise.text" : x.kind === "check" && x.rival !== null && x.rival > x.price ? "todo.check.up" : x.kind === "fair" ? (x.rival !== null ? "todo.fair.rival" : x.gain === null ? "todo.fair.nocost" : "todo.fair.text") : x.step ? "todo.thin.step" : `todo.${x.kind}.text` as const)
     : x.floor === null ? "todo.loss.none" : x.gain !== null ? "todo.loss.market" : x.rival !== null ? "todo.loss.hold" : "todo.loss.alone";
   const value = x.kind === "loss" && x.gain === null && x.floor !== null && steep(x) ? x.floor : x.to;
   return (

@@ -30,19 +30,19 @@ test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos", async ({ page
   await page.goto("/");
   await expect(page.locator(".hero")).toContainText("marketlarda sotadigan tadbirkorlar uchun");
   const n = (s: string) => Number(s.replace(/\D/g, ""));
-  // Chizmada nuqtalar o'rni yozilgan narx va zarar chegarasiga mos: qimmat eng o'ngda, arzon zarar hududida, tavsiya hamma do'kondan arzon.
+  // Chizmada nuqtalar o'rni yozilgan narx va zarar chegarasiga mos: qimmat eng o'ngda, arzon zarar hududida, tavsiya do'konlar oralig'idan chiqmaydi. Eng arzonidan yuqori bo'lsa, sababi yozilgan.
   const prices = async (kind: string) => (await page.locator(`.pricemap .${kind} > b`).innerText()).split(/,| dan /).map(n);
   const [shops, [high], [low], [advice]] = await Promise.all([prices("shops"), prices("attention"), prices("loss"), prices("ok")]);
   const floor = n(await page.locator(".pricemap .edge").innerText());
   expect(shops!.length).toBeGreaterThan(1);
   expect(low!).toBeLessThan(floor);
   expect(advice!).toBeGreaterThan(floor);
-  expect(advice!).toBeLessThan(Math.min(...shops!));
+  expect(advice!).toBeLessThan(Math.max(...shops!));
+  if (advice! > Math.min(...shops!)) await expect(page.locator(".pricemap .ok small")).toContainText("chunki");
   await expect(page.locator(".pricemap .attention small")).toContainText(/^[2-9] ta do\u02BBkon/);
   const left = async (kind: string) => (await page.locator(`.pricemap .${kind} .axis .pin`).first().boundingBox())!.x;
   expect(await left("loss")).toBeLessThan(await left("ok"));
-  expect(await left("ok")).toBeLessThan(await left("shops"));
-  expect(await left("shops")).toBeLessThan(await left("attention"));
+  expect(await left("ok")).toBeLessThan(await left("attention"));
   // Bosh sahifadagi panel namuna do'konning o'zi: sonlari ham bir xil.
   const tiles = await page.locator(".window .tile b").allInnerTexts();
   await expect(page.locator(".proof .loss")).toContainText("zarar");
@@ -52,6 +52,9 @@ test("bosh sahifa: muammo chizmada ko'rinadi, sonlar hisobga mos", async ({ page
   await page.goto("/");
   await page.locator(".hero").getByRole("link", { name: "Tovarimni tekshirish" }).click();
   await expect(page.getByLabel("Tovar nomi")).toBeVisible();
+  // Bitta tovarga ikki sahifada ikki xil narx aytilmaydi.
+  await page.goto("/namuna/2");
+  await expect(page.locator(".advice b").first()).toContainText(new RegExp(String(advice).replace(/\B(?=(\d{3})+$)/g, "\\s*")));
   // Eski ulashilgan havolalar ham ochiladi.
   await page.goto("/?h=h-buzilgan&l=uz");
   await expect(page).toHaveURL(/kalkulyator\?h=h-buzilgan&l=uz$/);
@@ -248,7 +251,7 @@ test("siz va raqobatchi: rasmi bilan yonma-yon turadi, boshqasi tanlansa sonlari
   await others.nth(1).click();
   await expect(others.nth(1)).toHaveAttribute("aria-pressed", "true");
   expect(await rival()).not.toBe(first);
-  await expect(duel.getByRole("link", { name: "Uzumda ochish" })).toHaveAttribute("href", /^https:\/\/uzum\.uz\//);
+  await expect(duel.getByRole("link", { name: "Sahifasini ochish" })).toHaveAttribute("href", /^https:\/\/uzum\.uz\//);
   // Namuna do'konda ham birinchi ochiladigani o'xshash tovarlar.
   await page.getByRole("link", { name: "Hamma raqobatchilar" }).click();
   await expect(page).toHaveURL(/namuna\/bozor$/);
@@ -311,6 +314,12 @@ test("kirmagan odam: faqat nomi va narxi bilan ham tovar saqlanadi", async ({ pa
   await page.locator('a[href="/dokon/ulash"]').filter({ visible: true }).click();
   await page.getByLabel("Tovar nomi").fill("Zzqx buyum");
   await page.getByLabel("Hozirgi narxingiz").fill("139000");
+  // O'z sahifasining havolasi ixtiyoriy, lekin boshqa saytniki jim qabul qilinmaydi.
+  await page.getByText("Qo\u02BBshimcha (ixtiyoriy)").click();
+  await page.getByLabel("Uzumdagi sahifangiz havolasi").fill("https://example.com/tovar/1");
+  await page.getByRole("button", { name: "Saqlash", exact: true }).click();
+  await expect(page.locator("main [role=alert]")).toContainText("havolasiga o\u02BBxshamaydi");
+  await page.getByLabel("Uzumdagi sahifangiz havolasi").fill("https://uzum.uz/uz/product/zzqx-buyum-424242");
   await page.getByRole("button", { name: "Saqlash", exact: true }).click();
   await page.waitForURL(/dokon\/\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Zzqx buyum");

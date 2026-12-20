@@ -31,6 +31,7 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
   const [price, setPrice] = useState<number | null>(null);
   const [cost, setCost] = useState<number | null>(null);
   const [foes, setFoes] = useState<Foe[]>([{ name: "", price: null }]);
+  const [link, setLink] = useState("");
   const [result, setResult] = useState<Outcome | null>(null);
   const [pending, send] = useTransition();
   const uzum = market === "uzum";
@@ -63,7 +64,7 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
   const save = () => {
     if (missing.length > 0 || !price) return setResult({ ok: false, error: "hand.need" });
     send(async () => {
-      const r = await addGood({ market, title, price, cost, category_id: uzum ? (cat?.id ?? null) : null, commission: uzum && cat?.id != null ? null : (rate ?? null), delivery: own ? delivery : null, rivals: known }).catch((): Outcome => ({ ok: false, error: "error.save" }));
+      const r = await addGood({ market, title, price, cost, category_id: uzum ? (cat?.id ?? null) : null, commission: uzum && cat?.id != null ? null : (rate ?? null), delivery: own ? delivery : null, rivals: known, link: uzum ? link : "" }).catch((): Outcome => ({ ok: false, error: "error.save" }));
       // Saqlansa, server tovar sahifasiga o'tkazadi va bu yerga javob qaytmaydi.
       if (r) setResult(r);
     });
@@ -86,6 +87,13 @@ export function HandForm({ popular, fees, prefs, margin, start }: { popular: Pic
           <summary>{t("hand.more")}</summary>
           <div className="body">
             <Choice legend={t("connect.market")} value={market} onChange={setMarket} options={OFFERED.map((value) => ({ value, label: t(`market.${value}`) }))} />
+            {uzum && (
+              <div className="field">
+                <label htmlFor="sahifa">{t("hand.link")}</label>
+                <input id="sahifa" className="input" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={600} value={link} aria-describedby="sahifah" aria-invalid={result?.error === "hand.badlink" || undefined} onChange={(e) => { setLink(e.currentTarget.value); setResult(null); }} />
+                <span className="hint" id="sahifah">{t("hand.link.hint")}</span>
+              </div>
+            )}
             {own && <MoneyField label={t("table.delivery")} hint={t("table.delivery.hint")} value={delivery} onChange={setDelivery} />}
             <fieldset className="foebox">
               <legend>{t("hand.foes")}</legend>
