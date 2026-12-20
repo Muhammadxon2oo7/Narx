@@ -13,8 +13,9 @@ const plus = (n: Som) => `${n > 0 ? "+" : "\u2212"}${num(Math.abs(n))}`;
 /** Bozorga mos narx nimadan yig'ilgani: o'xshashlarining o'rtasidan boshlanadi, har omil qancha qo'shgani yoki ayirgani ko'rinadi. */
 export function WorthParts({ w, price, to = null, hint }: { w: Worth; /** Hozirgi narx. */ price: Som; /** Foyda yoki zarar chegarasi sabab boshqa narx tavsiya qilingan bo'lsa. */ to?: Som | null; hint?: string | undefined }) {
   const t = useT();
-  const moved = w.traits.filter((x) => x.som !== 0), even = w.traits.filter((x) => x.som === 0);
+  const moved = w.traits.filter((x) => x.som !== 0), held = w.traits.filter((x) => x.held), even = w.traits.filter((x) => x.som === 0 && !x.held);
   const [from, till] = [Math.min(w.low, price, w.price, to ?? w.price), Math.max(w.high, price, w.price, to ?? w.price)];
+  const names = (list: Trait[]) => list.map((x) => t(`worth.${x.id}`).toLowerCase()).join(", ");
   const at = (n: number) => `${till === from ? 50 : 2 + (96 * (n - from)) / (till - from)}%`;
   return (
     <div className="stack worth">
@@ -26,9 +27,10 @@ export function WorthParts({ w, price, to = null, hint }: { w: Worth; /** Hozirg
           <li key={x.id}><span className="key">{t(`worth.${x.id}`)}<small>{said(t, x)}</small></span><span className="dots" aria-hidden="true" /><span className={x.som > 0 ? "up" : "down"}>{plus(x.som)}</span></li>
         ))}
         {to !== null && to !== w.price && <li><span className="key">{t("worth.wish")}</span><span className="dots" aria-hidden="true" /><span className={to > w.price ? "up" : "down"}>{plus(to - w.price)}</span></li>}
-        <li className="total"><span className="key yours">{t("worth.total")}</span><span className="dots" aria-hidden="true" /><span>{num(to ?? w.price)}</span></li>
+        <li className="total"><span className="key yours">{t(to !== null && to !== w.price ? "worth.total" : "worth.fit")}</span><span className="dots" aria-hidden="true" /><span>{num(to ?? w.price)}</span></li>
       </ul>}
-      {even.length > 0 && <p className="muted">{t("worth.even", { list: even.map((x) => t(`worth.${x.id}`).toLowerCase()).join(", ") })}</p>}
+      {even.length > 0 && <p className="muted">{t("worth.even", { list: names(even) })}</p>}
+      {held.length > 0 && <p className="muted">{t("worth.held", { list: names(held) })}</p>}
       {hint && <p className="muted">{hint}</p>}
     </div>
   );

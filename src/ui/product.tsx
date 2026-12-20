@@ -79,7 +79,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
   // Raqobatchi qo'shilgan bo'lsa, tavsiya bitta va u qoidaga bo'ysunadi: ikki xil raqam odamni adashtiradi.
   // Raqobatchi yo'q, lekin o'xshashlari topilgan bo'lsa, tavsiya o'shalardan chiqadi.
   const alike = advice.kind === "fair" ? advice.rival === null : "by" in advice && advice.by === "market";
-  const ruled = !sizeFirst && (alike || advice.kind === "fair" || (view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale))) && !(rule === "keep" && advice.kind === "stay");
+  const ruled = !sizeFirst && (alike || advice.kind === "fair" || (advice.kind === "wait" && view.worth !== null) || (view.rivals.length > 0 && (advice.kind !== "no_rival" || advice.stale))) && !(rule === "keep" && advice.kind === "stay");
   const act = (job: () => Promise<Outcome>) => start(async () => { await job().catch(() => undefined); router.refresh(); });
   const pickRule = (r: Rule) => { setRule(r); if (!demo) act(() => saveRule(view.id, r)); };
   const range = inputs ? floorRange(inputs, [ASSUMPTION_RANGES.ads, ...(view.origins.returns === "assumed" ? [ASSUMPTION_RANGES.returns] : [])]) : null;
@@ -176,7 +176,7 @@ export function ProductScreen({ view, proof, fees, market, margin, demo, popular
           {view.noSize && <div className="verdict loss"><b><StateIcon state="loss" />{t("item.nosize")}</b><span>{t("item.nosize.text", { now: t.som(fees.logistics.noDimensions), after: t.som(sizedLogistics) })}{sizeFirst && ` ${t("item.nosize.left", { profit: t.som(ifSized) })}`}</span></div>}
           {!inputs && !formFirst && <p>{t(needCost ? "shop.needcost" : "shop.needcommission")}</p>}
           {inputs && floor && !floor.ok && <div className="verdict loss"><b>{t("res.none")}</b><span>{t("res.none.text")}</span></div>}
-          {ruled && (alike || advice.kind === "fair" || (inputs && floor?.ok)) && (!floor || floor.ok) && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
+          {ruled && (alike || advice.kind === "fair" || advice.kind === "wait" || (inputs && floor?.ok)) && (!floor || floor.ok) && <AdviceCard advice={advice} rivals={view.rivals} demo={demo} losing={state === "loss"} onTrust={(id) => act(() => trustRival(id))} more={advice.kind === "move" ? dearer(advice.price) : null} onSet={hand ? move : undefined} />}
           {view.worth && alike && <section className="stack tight"><h3>{t("worth.title")}</h3><WorthParts w={view.worth} price={view.price} to={whole} hint={view.worth.traits.length === 0 ? t(view.byHand && uzum ? "worth.bare.link" : "worth.bare") : undefined} /></section>}
           {best && !ruled && (
             <div className="row between advice">
