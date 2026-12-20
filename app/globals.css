@@ -861,3 +861,16 @@ dl.promise dt .light { margin-left: 12px; color: var(--ink-2); font-size: 0.875r
 }
 /* Eng kichik telefonlar. */
 @media (max-width: 359px) { .lang button { min-width: 36px; padding: 0 6px; } .top .wrap { gap: 6px; } }
+
+/* Paketlar */
+.period { justify-self: start; width: min(100%, 380px); }
+.plans { display: grid; gap: 14px; } @media (min-width: 620px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 1024px) { .plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.plans > li { display: grid; gap: 18px; align-content: space-between; grid-template-rows: auto 1fr auto; padding: 22px 20px 20px; border-radius: var(--r-l); background: var(--sheet); box-shadow: var(--lift); }
+.plans > .main { box-shadow: inset 0 0 0 2px var(--ink), var(--lift); }
+.plans h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; font-size: 1.125rem; } .plans h3 small { color: var(--ink-2); font-size: 0.8125rem; font-weight: 500; }
+.plans .sum { color: var(--ink-2); } .plans .sum b { display: block; color: var(--ink); font-size: 2rem; line-height: 1.15; letter-spacing: -0.028em; font-weight: 640; }
+.plans li ul { display: grid; gap: 9px; align-content: start; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.35; text-wrap: pretty; } .plans li small { color: var(--ink-3); } .plans li li small { display: block; font-size: 0.8125rem; }
+.plans .btn { width: 100%; }
+.tariffs { gap: 28px; } .tariffs .section { margin-top: 20px; gap: 16px; } .tariffs .section h2 { font-size: 1.375rem; letter-spacing: -0.016em; line-height: 1.2; }
+.plantable :is(td, thead th:not(:first-child)) { text-align: center; } .plantable thead th { padding-block: 14px; font-weight: 600; } .plantable tbody th { text-wrap: pretty; } .plantable { table-layout: fixed; } .plantable th:first-child { width: 36%; }
+@media (max-width: 1023px) { .plantable { display: none; } .tariffs .tablebox { display: none; } .tariffs .section:has(.plantable) { display: none; } }

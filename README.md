@@ -10,6 +10,14 @@ Uzum do'koni kalit bilan ulanadi. Wildberries, Ozon yoki boshqa joydagi tovarlar
 
 Narxla do'kondagi narxni o'zgartirmaydi. Uzum bilan faqat o'qish uchun gaplashadi, yozadigan kod yo'q.
 
+| | Manzil |
+| --- | --- |
+| Sayt (shu repo) | [narxla.e-investment.uz](https://narxla.e-investment.uz) |
+| **Server (backend)** | **[github.com/Muhammadxon2oo7/Narxla-api](https://github.com/Muhammadxon2oo7/Narxla-api)**: baza, narx yig'ish, hisob, Telegram bot |
+| Telegram bot | [@uznarxlabot](https://t.me/uznarxlabot) |
+
+Sahifalarni Vercel chizadi va ma'lumotni serverdan oladi. Kalitlar va baza faqat serverda turadi.
+
 ## Ishga tushirish
 
 Node.js 22.13 yoki yangiroq kerak.
@@ -42,11 +50,12 @@ Bot, do'kon ulash va server sozlamasi: [docs/ishga-tushirish.md](docs/ishga-tush
 | Savdo natijasi | 30 kunda qancha qoladi, pul qayerga ketadi, narx o'zgarishining natijasi |
 | Brauzer kengaytmasi | O'zingiz ochgan raqobatchi sahifasidagi narxni yozib qo'yadi, Uzumda ham, boshqa do'konda ham |
 | Raqobatchilar jadvali | Ko'p raqobatchi narxi bitta faylda yuklanadi |
-| Do'konlarda shu tovar | Olti ochiq do'kondan topilgan narx, har biri havolasi va o'qilgan vaqti bilan |
+| Do'konlarda shu tovar | Ochiq do'konlardan topilgan narx, har biri havolasi va o'qilgan vaqti bilan |
 | Manbalar | Har manbaning holati, huquqiy asosi va yangiligi bitta sahifada |
 | Bozorda narxlar | Shu turdagi tovar bir yilda qancha o'zgargani, rasmiy ochiq statistikadan |
 | Eski narx tekshiruvi | Chizilgan narxni chegirmadan oldingi 30 kunlik eng past narx bilan solishtiradi |
 | Telegram bot | Xuddi shu hisob suhbatda, raqobatchi havolasini qabul qiladi, tavsiya va xavf haqida yozadi |
+| Tariflar | To'rt paket va ularning farqi. Hozir hamma imkoniyat bepul, to'lov olinmaydi |
 
 Uch xil yozuvda: o'zbekcha lotin, o'zbekcha kirill, rus tili.
 

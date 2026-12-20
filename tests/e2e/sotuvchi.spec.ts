@@ -785,7 +785,7 @@ test("begona saytdan kelgan so'rov rad etiladi, sarlavhalar joyida", async ({ re
   expect(h["x-content-type-options"]).toBe("nosniff");
 });
 
-for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/namuna/tovarlar", "/namuna/bozor", "/namuna/bozor?k=oxshash", "/namuna/bozor?k=dokonlar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/foyda?t=1,2", "/tahlil/import?narx=45&soni=200", "/tahlil/eski-narx", "/tahlil/lugat", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/dokon/ulash?y=kalit", "/sozlamalar", "/hisob", "/manbalar", "/brend", "/kirish", "/tg", "/yoq"]) {
+for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/namuna/3", "/namuna/tovarlar", "/namuna/bozor", "/namuna/bozor?k=oxshash", "/namuna/bozor?k=dokonlar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/foyda?t=1,2", "/tahlil/import?narx=45&soni=200", "/tahlil/eski-narx", "/tahlil/lugat", "/kengaytma", "/xabarlar", "/dokon/ulash", "/dokon/ulash?m=wildberries", "/dokon/ulash?y=kalit", "/sozlamalar", "/hisob", "/manbalar", "/tariflar", "/brend", "/kirish", "/tg", "/yoq"]) {
   test(`qulaylik va eniga siljish: ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path === "/kalkulyator") {
@@ -804,7 +804,17 @@ for (const path of ["/", "/kalkulyator", "/namuna", "/namuna/1", "/namuna/2", "/
 
 test("qulaylik va eniga siljish: egasining ekranlari", async ({ page }) => {
   await enter(page, 7);
-  for (const path of ["/dokon", "/dokon/tovarlar", "/dokon/bozor", "/dokon/tannarx", "/dokon/raqobatchilar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/xarid", "/sozlamalar", "/dokon/ulash?m=other"]) {
+  // Paket tanlanadi, saqlanadi va sozlamada ko'rinadi. Kaliti bor do'konga mosi Pro.
+  await page.goto("/tariflar");
+  const pro = page.locator(".plans > li").filter({ has: page.getByRole("heading", { name: /^Pro/ }) });
+  await expect(pro).toContainText("sizga mos");
+  await pro.getByRole("button", { name: "Shuni tanlash" }).click();
+  await expect(pro.getByRole("button", { name: "Tanlangan" })).toBeDisabled();
+  await page.getByRole("button", { name: "Yillik, 2 oy bepul" }).click();
+  await expect(pro).toContainText("207\u00A0500");
+  await page.goto("/sozlamalar");
+  await expect(page.getByText("Pro paketi tanlangan", { exact: false })).toBeVisible();
+  for (const path of ["/dokon", "/dokon/tovarlar", "/dokon/bozor", "/dokon/tannarx", "/dokon/raqobatchilar", "/tahlil", "/tahlil?b=savdo", "/tahlil/orin", "/tahlil/xarid", "/sozlamalar", "/tariflar", "/dokon/ulash?m=other"]) {
     await page.goto(path);
     for (const s of await page.locator("summary").all()) await s.click();
     // Oxirgi bosishdan keyin sahifa siljigan bo'ladi: yopishib turgan sarlavha ostidagi havola kichik deb o'lchanmasin.

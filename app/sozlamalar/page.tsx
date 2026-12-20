@@ -39,6 +39,11 @@ export default async function SettingsPage() {
               ))}
               <div><Link className="btn soft small" href="/dokon/ulash">{t("shop.add")}</Link></div>
             </section>
+            <section className="sheet stack tight">
+              <h2>{t("plan.mine")}</h2>
+              <p>{o.user.plan ? t("plan.saved", { name: t(`plan.${o.user.plan}`) }) : t("plan.open")}</p>
+              <div><Link className="btn soft small" href="/tariflar">{t("plan.see")}</Link></div>
+            </section>
             <section className="sheet stack tight"><b>{o.user.guest ? t("keep.title") : t("account.now", { name: accountName(o.user) })}</b>{o.user.guest === 1 && <p className="muted">{t("keep.text")}</p>}<Account guest={o.user.guest === 1} /></section>
           </div>
         </div>

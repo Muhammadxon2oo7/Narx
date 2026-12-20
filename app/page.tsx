@@ -13,6 +13,7 @@ import { firstLook } from "@/server/first-look";
 import { currentLang, me } from "@/server/web";
 import { Find } from "@/ui/find";
 import { Places, Tiles } from "@/ui/panel";
+import { Plans } from "@/ui/plans";
 import { PriceMap } from "@/ui/price-map";
 import { Versus } from "@/ui/versus";
 
@@ -102,6 +103,12 @@ export default async function Home({ searchParams }: Props) {
           </section>
         )}
       </div>
+
+      <section className="section" aria-labelledby="narxi">
+        <div className="stack tight"><h2 id="narxi">{t("plan.home")}</h2><p className="lead">{t("plan.lead")}</p></div>
+        <Plans brief />
+        <p><Link className="textbtn" href="/tariflar" transitionTypes={["yon"]}>{t("plan.compare")}</Link></p>
+      </section>
 
       <section className="section">
         <h2>{t("home.faq")}</h2>

@@ -1,18 +1,8 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { pct } from "@/i18n/format";
+import type { PickedCategory } from "@/server/picked";
 import { useT } from "./i18n";
-
-export interface PickedCategory {
-  id: number | null;
-  name: string;
-  /** Uzum jadvalidagi nomi. */
-  official: string;
-  path: string;
-  /** Uzum ombori orqali; yopiq bo'lsa o'zi yetkazish stavkasi. */
-  commission: number;
-  selfDelivery: boolean;
-}
 
 export function CategoryPicker({ value, popular, onPick, label, autoNext }: { autoNext?: string; value: PickedCategory | null; popular: PickedCategory[]; onPick: (c: PickedCategory | null) => void; label: string }) {
   const t = useT();

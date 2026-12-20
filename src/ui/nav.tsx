@@ -109,7 +109,7 @@ export function TopNav({ guest }: { guest: boolean }) {
   const t = useT();
   const path = usePathname();
   if (APP.test(path)) return null;
-  const list = [[guest ? "nav.demo" : "nav.shop", guest ? "/namuna" : "/dokon"], ["nav.calc", "/kalkulyator"], ["market.more", "/manbalar"]] as const;
+  const list = [[guest ? "nav.demo" : "nav.shop", guest ? "/namuna" : "/dokon"], ["nav.calc", "/kalkulyator"], ["plan.title", "/tariflar"], ["market.more", "/manbalar"]] as const;
   return <nav className="nav" aria-label={t("nav.main")}>{list.map(([key, href]) => <Link key={href} href={href} transitionTypes={["yon"]} aria-current={path === href ? "page" : undefined}>{t(key)}</Link>)}</nav>;
 }
 

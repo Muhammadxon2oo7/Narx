@@ -118,6 +118,9 @@ export async function dropView(id: number): Promise<Outcome> {
 export async function markSeen() {
   await api.markSeen().catch(() => null);
 }
+export async function pickPlan(id: string): Promise<Outcome> {
+  return run(api.pickPlan(id), fail("error.save"), "/sozlamalar");
+}
 export async function leave() {
   await api.leave().catch(() => null);
   await dropSession();
