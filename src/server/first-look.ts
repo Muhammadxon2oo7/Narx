@@ -13,7 +13,7 @@ function hold<T>(key: string, ask: () => Promise<T | null>): Promise<T | null> {
   held.set(key, { until: now + KEEP, value });
   return value;
 }
-const soon = <T>(p: Promise<T | null>) => Promise.race([p, new Promise<null>((r) => setTimeout(r, 2_500, null))]);
+const soon = <T>(p: Promise<T | null>) => Promise.race([p, new Promise<null>((r) => setTimeout(r, 4_000, null))]);
 
 /** Bosh sahifa ochilganda qidiruvning birinchi javobi tayyor turadi. Server kechiksa, sahifa javobsiz ochiladi. */
 export async function firstLook(title: string): Promise<Look> {

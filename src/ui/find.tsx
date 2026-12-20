@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Quote } from "@/server/ready";
 import { useT } from "./i18n";
 import { Art } from "./icons";
@@ -32,6 +32,13 @@ export function Find({ initial, asked, head, foot }: { initial: { q: string; quo
     const top = box.current?.getBoundingClientRect().top ?? 0;
     if (top > innerHeight * 0.75) box.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
+  // Sahifa javobsiz ochilgan bo'lsa (server kechikkan), birinchi javobni brauzerning o'zi so'raydi.
+  useEffect(() => {
+    if (initial || asked.length < 2) return;
+    const stop = (last.current = new AbortController());
+    askQuote(asked, stop.signal).then((got) => { if (!stop.signal.aborted && got && got !== "busy") setState({ q: asked, quote: got }); }, () => undefined);
+    return () => stop.abort();
+  }, [initial, asked]);
   const q = busy ?? state?.q ?? asked;
   return (
     <div className="intro">
