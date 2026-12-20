@@ -18,7 +18,7 @@ export default async function MyGoods({ searchParams }: { searchParams: Promise<
   const { shops, groups, resting } = data;
   return (
     <div className="wrap stack page">
-      <ShopStatus t={t} shops={shops} />
+      <ShopStatus t={t} shops={shops} empty={groups.length === 0} />
       {groups.length === 0 ? <EmptyShop t={t} shops={shops} /> : (
         <GoodsScreen t={t} v={data} base="/dokon" f={f}>
           {resting > 0 && <p className="muted">{t("shop.rest", { n: resting })}</p>}

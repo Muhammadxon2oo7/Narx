@@ -743,6 +743,8 @@ test("yig'ilgan dastur: ulash, o'qish va uzishda Uzumga faqat GET chiqadi, yozis
   await page.getByRole("button", { name: "Do\u02BBkonni ulash" }).click();
   await page.waitForURL("**/dokon");
   await expect.poll(async () => { await page.goto("/dokon/tovarlar"); return page.getByText("Soxta termos").count(); }, { timeout: 15_000 }).toBeGreaterThan(0);
+  // Tovarlar sotuvlar o'qilishini kutmaydi: sotuv so'rovi keyinroq ketadi.
+  await expect.poll(() => readFileSync("var/e2e/tarmoq.jsonl", "utf8"), { timeout: 15_000 }).toContain("/finance/orders");
   writeFileSync("var/e2e/urinish", "");
   await expect.poll(() => existsSync("var/e2e/urinish.json")).toBe(true);
   const tries = JSON.parse(readFileSync("var/e2e/urinish.json", "utf8")) as Record<string, string>;

@@ -18,7 +18,7 @@ export default async function Shop() {
   const synced = shops.map((s) => s.synced_at).filter((x) => x !== null).sort()[0];
   return (
     <div className="wrap stack page">
-      <ShopStatus t={t} shops={shops} />
+      <ShopStatus t={t} shops={shops} empty={groups.length === 0} />
       {groups.length === 0 ? <EmptyShop t={t} shops={shops} /> : (
         <HomeScreen t={t} v={data} found={data.found} base="/dokon" title={shops.length === 1 ? shops[0]!.name : t("nav.shop")} action={shops.some((s) => s.byHand) && <Link className="btn small" href="/dokon/ulash?y=qol">{t("hand.add")}</Link>} note={synced && t("shop.updated", { when: momentName(t.lang, synced) })} />
       )}
